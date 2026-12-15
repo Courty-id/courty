@@ -156,291 +156,249 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
 </head>
-<body class="bg-light-surface text-light-on-surface font-body antialiased">
-  <div class="min-h-[884px] max-w-md mx-auto bg-light-surface flex flex-col pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+<body data-app-page="home" class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen max-w-md lg:max-w-none mx-auto bg-light-surface flex flex-col pb-28 lg:pb-16">
 
-    <!-- Header: Lokasi Surabaya & Profil -->
-    <header class="sticky top-0 z-20 bg-light-surface border-b border-light-outline-variant px-page-margin py-gutter-md flex items-center justify-between gap-gutter-md">
-      <button id="location-btn" type="button" class="flex items-center gap-gutter-sm text-left min-h-[44px] rounded-full pr-3 hover:bg-light-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary">
-        <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-primary text-light-on-primary">
-          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">location_on</span>
+    <!-- Header HP: lokasi, notifikasi, profil -->
+    <header class="lg:hidden sticky top-0 z-20 bg-light-surface border-b border-light-outline-variant px-page-margin py-gutter-md flex items-center justify-between gap-gutter-md">
+      <button id="location-btn" type="button" class="flex items-center gap-gutter-sm text-left min-h-[44px] rounded-full pr-3 hover:bg-light-surface-container-low">
+        <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-primary text-light-on-primary"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">location_on</span></span>
+        <span>
+          <span class="block font-label text-label-sm text-light-on-surface-variant">Lokasi Anda</span>
+          <span class="flex items-center gap-1 font-title text-title-md text-light-on-surface"><span data-region-label>Surabaya Pusat</span><span class="material-symbols-outlined text-[18px]" aria-hidden="true">expand_more</span></span>
         </span>
-        <div>
-          <span class="block font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Lokasi Anda</span>
-          <span id="current-area" class="flex items-center gap-1 font-title text-title-md text-light-on-surface" data-design-text-token="title-md">
-            Surabaya Pusat
-            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">expand_more</span>
-          </span>
-        </div>
       </button>
-
       <div class="flex items-center gap-gutter-sm">
-        <button id="notif-btn" type="button" aria-label="Notifikasi" class="relative inline-flex items-center justify-center w-11 h-11 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low">
+        <button type="button" data-open-notif aria-label="Notifikasi" class="relative inline-flex items-center justify-center w-11 h-11 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low">
           <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
-          <span class="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-light-secondary"></span>
+          <span data-notif-badge class="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-light-error"></span>
         </button>
-        <a href="#profil" aria-label="Profil Rizky" class="inline-flex items-center justify-center w-11 h-11 rounded-full overflow-hidden border border-light-outline-variant">
-          <img src="/assets/img/avatar-rizky.svg" alt="Rizky Pratama" class="w-full h-full object-cover">
-        </a>
+        <a href="/customer-profile/Profil.html" aria-label="Profil saya" data-user-avatar class="inline-flex w-11 h-11 rounded-full overflow-hidden border border-light-outline-variant"></a>
       </div>
     </header>
 
-    <main class="flex-1 px-page-margin pt-gutter-lg flex flex-col gap-gutter-xl">
-
-      <!-- Sapaan & Pencarian Cepat -->
-      <section class="flex flex-col gap-gutter-md">
+    <!-- Hero + pencarian -->
+    <section class="relative lg:mb-gutter-xl">
+      <div class="hidden lg:block absolute inset-0 h-[360px] overflow-hidden">
+        <img src="/assets/img/badminton-hall.jpg" alt="" class="w-full h-full object-cover">
+        <div class="absolute inset-0 bg-gradient-to-r from-light-primary via-light-primary/85 to-light-primary/40"></div>
+      </div>
+      <div class="relative px-page-margin lg:px-6 pt-gutter-lg lg:pt-12 max-w-6xl mx-auto flex flex-col gap-gutter-md lg:gap-gutter-xl">
         <div>
-          <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Halo, Rizky Pratama</p>
-          <h1 class="font-headline text-display-lg-mobile text-light-on-surface text-balance" data-design-text-token="display-lg-mobile">Mau main olahraga apa hari ini?</h1>
+          <p class="font-body text-body-md lg:text-body-lg text-light-on-surface-variant lg:text-light-on-primary-container">Halo, <span data-user-name>Rizky Pratama</span> 👋</p>
+          <h1 class="font-headline text-display-lg-mobile lg:text-display-lg text-light-on-surface lg:text-light-on-primary text-balance">Mau main olahraga apa hari ini?</h1>
+          <p class="hidden lg:block font-body text-body-lg text-light-on-primary-container mt-1">Cek jadwal kosong, bandingkan harga, dan booking lapangan di seluruh Surabaya.</p>
         </div>
 
-        <form action="../customer-explore/CariLapangan.html" method="get" class="relative flex items-center">
-          <span class="material-symbols-outlined absolute left-4 text-[20px] text-light-on-surface-variant pointer-events-none" aria-hidden="true">search</span>
-          <input type="search" name="q" placeholder="Cari GOR, badminton, futsal di Surabaya..." aria-label="Cari lapangan di Surabaya" class="w-full min-h-[48px] pl-11 pr-4 py-3 rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none font-body text-body-md">
+        <!-- Kotak pencarian (gaya Traveloka / tiket.com) -->
+        <form id="search-form" action="/customer-explore/CariLapangan.html" method="get" class="bg-light-surface-container-lowest rounded-lg lg:rounded-xl border border-light-outline-variant lg:border-0 shadow-sm lg:shadow-lg p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="hidden lg:flex items-center gap-1 -mt-1">
+            <span class="inline-flex items-center gap-1.5 min-h-[36px] px-4 rounded-full bg-light-surface-variant text-light-primary font-label text-label-lg"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">stadium</span>Sewa Lapangan</span>
+            <a href="/customer-blind-game/BlindGame.html" class="inline-flex items-center gap-1.5 min-h-[36px] px-4 rounded-full text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">groups</span>Blind Game</a>
+          </div>
+          <div class="grid grid-cols-2 lg:grid-cols-[1.4fr_1.2fr_1fr_0.9fr_auto] gap-gutter-sm lg:gap-0 lg:border lg:border-light-outline-variant lg:rounded-lg lg:divide-x lg:divide-light-outline-variant">
+            <label class="col-span-2 lg:col-span-1 flex items-center gap-2 px-3 min-h-[56px] rounded lg:rounded-none bg-light-surface-container-low lg:bg-transparent">
+              <span class="material-symbols-outlined text-light-primary" aria-hidden="true">sports_tennis</span>
+              <span class="flex-1 min-w-0"><span class="block font-label text-label-sm text-light-on-surface-variant">Jenis olahraga</span>
+                <select name="sport" id="f-sport" class="w-full -ml-1 p-0 pl-1 border-0 bg-transparent font-title text-title-md text-light-on-surface focus:ring-0"></select></span>
+            </label>
+            <label class="col-span-2 lg:col-span-1 flex items-center gap-2 px-3 min-h-[56px] rounded lg:rounded-none bg-light-surface-container-low lg:bg-transparent">
+              <span class="material-symbols-outlined text-light-primary" aria-hidden="true">location_on</span>
+              <span class="flex-1 min-w-0"><span class="block font-label text-label-sm text-light-on-surface-variant">Lokasi / tempat</span>
+                <select name="region" id="f-region" class="w-full -ml-1 p-0 pl-1 border-0 bg-transparent font-title text-title-md text-light-on-surface focus:ring-0"></select></span>
+            </label>
+            <label class="flex items-center gap-2 px-3 min-h-[56px] rounded lg:rounded-none bg-light-surface-container-low lg:bg-transparent">
+              <span class="material-symbols-outlined text-light-primary" aria-hidden="true">calendar_month</span>
+              <span class="flex-1 min-w-0"><span class="block font-label text-label-sm text-light-on-surface-variant">Tanggal main</span>
+                <input type="date" name="date" id="f-date" class="w-full p-0 border-0 bg-transparent font-title text-title-md text-light-on-surface focus:ring-0"></span>
+            </label>
+            <label class="flex items-center gap-2 px-3 min-h-[56px] rounded lg:rounded-none bg-light-surface-container-low lg:bg-transparent">
+              <span class="material-symbols-outlined text-light-primary" aria-hidden="true">schedule</span>
+              <span class="flex-1 min-w-0"><span class="block font-label text-label-sm text-light-on-surface-variant">Jam mulai</span>
+                <select name="time" id="f-time" class="w-full -ml-1 p-0 pl-1 border-0 bg-transparent font-title text-title-md text-light-on-surface focus:ring-0"></select></span>
+            </label>
+            <div class="col-span-2 lg:col-span-1 lg:p-2">
+              <button type="submit" class="w-full h-full min-h-[48px] px-6 rounded-full lg:rounded-md bg-light-secondary-container text-light-on-secondary-container hover:brightness-95 font-label text-label-lg inline-flex items-center justify-center gap-2">
+                <span class="material-symbols-outlined" aria-hidden="true">search</span>Cari Lapangan
+              </button>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-label text-label-sm text-light-on-surface-variant">Populer:</span>
+            <a href="/customer-explore/CariLapangan.html?sport=Badminton&time=19:00" class="px-3 py-1 rounded-full bg-light-surface-container-low hover:bg-light-surface-variant font-label text-label-md text-light-on-surface">Badminton malam</a>
+            <a href="/customer-explore/CariLapangan.html?sport=Futsal" class="px-3 py-1 rounded-full bg-light-surface-container-low hover:bg-light-surface-variant font-label text-label-md text-light-on-surface">Futsal</a>
+            <a href="/customer-explore/CariLapangan.html?sport=Padel&region=Surabaya%20Barat" class="px-3 py-1 rounded-full bg-light-surface-container-low hover:bg-light-surface-variant font-label text-label-md text-light-on-surface">Padel Surabaya Barat</a>
+            <a href="/customer-explore/CariLapangan.html?env=Indoor" class="hidden sm:inline px-3 py-1 rounded-full bg-light-surface-container-low hover:bg-light-surface-variant font-label text-label-md text-light-on-surface">Indoor ber-AC</a>
+          </div>
         </form>
-      </section>
+      </div>
+    </section>
 
-      <!-- Kategori Olahraga (7 Cabang MVP) -->
+    <main class="flex-1 px-page-margin lg:px-6 pt-gutter-xl max-w-6xl w-full mx-auto flex flex-col gap-section">
+
+      <!-- Cabang olahraga -->
       <section aria-labelledby="sport-cat-heading" class="flex flex-col gap-gutter-md">
         <div class="flex items-center justify-between">
-          <h2 id="sport-cat-heading" class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Pilih Cabang Olahraga</h2>
-          <a href="../customer-explore/CariLapangan.html" class="font-label text-label-md text-light-primary hover:underline" data-design-text-token="label-md">Lihat Semua</a>
+          <h2 id="sport-cat-heading" class="font-headline text-title-lg lg:text-headline-md text-light-on-surface">Pilih Cabang Olahraga</h2>
+          <button type="button" data-open-sports class="font-label text-label-md lg:text-label-lg text-light-primary hover:underline">Lihat Semua (20)</button>
         </div>
-        <div class="grid grid-cols-4 gap-gutter-sm">
-          <a href="../customer-explore/CariLapangan.html?sport=Badminton" class="flex flex-col items-center gap-1.5 p-2 rounded-md bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-primary">
-            <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-variant text-light-primary">
-              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">sports_tennis</span>
-            </span>
-            <span class="font-label text-label-sm text-light-on-surface text-center" data-design-text-token="label-sm">Badminton</span>
-          </a>
-          <a href="../customer-explore/CariLapangan.html?sport=Futsal" class="flex flex-col items-center gap-1.5 p-2 rounded-md bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-primary">
-            <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-variant text-light-primary">
-              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">sports_soccer</span>
-            </span>
-            <span class="font-label text-label-sm text-light-on-surface text-center" data-design-text-token="label-sm">Futsal</span>
-          </a>
-          <a href="../customer-explore/CariLapangan.html?sport=Basketball" class="flex flex-col items-center gap-1.5 p-2 rounded-md bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-primary">
-            <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-variant text-light-primary">
-              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">sports_basketball</span>
-            </span>
-            <span class="font-label text-label-sm text-light-on-surface text-center" data-design-text-token="label-sm">Basket</span>
-          </a>
-          <a href="../customer-explore/CariLapangan.html?sport=Padel" class="flex flex-col items-center gap-1.5 p-2 rounded-md bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-primary">
-            <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-variant text-light-primary">
-              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">sports_baseball</span>
-            </span>
-            <span class="font-label text-label-sm text-light-on-surface text-center" data-design-text-token="label-sm">Padel</span>
-          </a>
-          <a href="../customer-explore/CariLapangan.html?sport=Tennis" class="flex flex-col items-center gap-1.5 p-2 rounded-md bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-primary">
-            <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-variant text-light-primary">
-              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">sports_tennis</span>
-            </span>
-            <span class="font-label text-label-sm text-light-on-surface text-center" data-design-text-token="label-sm">Tenis</span>
-          </a>
-          <a href="../customer-explore/CariLapangan.html?sport=Volleyball" class="flex flex-col items-center gap-1.5 p-2 rounded-md bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-primary">
-            <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-variant text-light-primary">
-              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">sports_volleyball</span>
-            </span>
-            <span class="font-label text-label-sm text-light-on-surface text-center" data-design-text-token="label-sm">Voli</span>
-          </a>
-          <a href="../customer-explore/CariLapangan.html?sport=Mini%20Soccer" class="flex flex-col items-center gap-1.5 p-2 rounded-md bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-primary">
-            <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-variant text-light-primary">
-              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">stadium</span>
-            </span>
-            <span class="font-label text-label-sm text-light-on-surface text-center" data-design-text-token="label-sm">Mini Soccer</span>
-          </a>
-          <a href="../customer-explore/CariLapangan.html" class="flex flex-col items-center gap-1.5 p-2 rounded-md bg-light-surface-container-low border border-light-outline-variant hover:border-light-primary">
-            <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-high text-light-on-surface">
-              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">apps</span>
-            </span>
-            <span class="font-label text-label-sm text-light-on-surface text-center" data-design-text-token="label-sm">Lainnya</span>
-          </a>
-        </div>
+        <div id="sport-grid" class="grid grid-cols-4 lg:grid-cols-8 gap-gutter-sm lg:gap-gutter-md"></div>
       </section>
 
-      <!-- Booking Mendatang -->
-      <section aria-labelledby="upcoming-heading" class="flex flex-col gap-gutter-sm">
-        <h2 id="upcoming-heading" class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Jadwal Main Mendatang</h2>
-        <div class="bg-light-primary text-light-on-primary rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
-          <div class="flex items-start justify-between gap-gutter-sm">
+      <div class="grid lg:grid-cols-[1fr_1.3fr] gap-section lg:gap-gutter-xl">
+        <!-- Booking mendatang -->
+        <section aria-labelledby="upcoming-heading" class="flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <h2 id="upcoming-heading" class="font-headline text-title-lg lg:text-headline-md text-light-on-surface">Jadwal Main Mendatang</h2>
+            <a href="/customer-bookings/BookingSaya.html" class="hidden lg:inline font-label text-label-lg text-light-primary hover:underline">Semua booking</a>
+          </div>
+          <div class="bg-light-primary text-light-on-primary rounded-lg p-gutter-lg flex flex-col gap-gutter-md lg:h-full">
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm mb-1.5"><span class="material-symbols-outlined text-[14px]" aria-hidden="true">qr_code_2</span>Terkonfirmasi</span>
+                <h3 class="font-title text-title-lg">GOR Sudirman Badminton</h3>
+                <p class="font-body text-body-md text-light-on-primary-container">Lapangan 2 (Karpet BWF) • Genteng</p>
+              </div>
+              <span class="font-mono text-mono-sm tabular-nums bg-light-primary-container px-2.5 py-1 rounded-full">GOR-8492</span>
+            </div>
+            <div class="flex items-center justify-between pt-2 mt-auto border-t border-light-primary-container">
+              <div class="flex items-center gap-1.5 font-mono text-mono-md tabular-nums"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">calendar_today</span>Sab, 6 Des • 19:00 WIB</div>
+              <a href="/customer-checkout/Pembayaran.html?mode=ticket" class="inline-flex items-center justify-center min-h-[36px] px-4 rounded-full bg-light-surface-container-lowest text-light-primary font-label text-label-md hover:bg-light-surface-container-low">Lihat Tiket</a>
+            </div>
+          </div>
+        </section>
+
+        <!-- Blind game -->
+        <section aria-labelledby="blindgame-heading" class="flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
             <div>
-              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm mb-1.5" data-design-text-token="label-sm">
-                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">qr_code_2</span>
-                Terkonfirmasi
-              </span>
-              <h3 class="font-title text-title-lg text-light-on-primary" data-design-text-token="title-lg">GOR Sudirman Badminton</h3>
-              <p class="font-body text-body-md text-light-on-primary-container" data-design-text-token="body-md">Lapangan 2 (Karpet BWF) • Genteng</p>
+              <h2 id="blindgame-heading" class="font-headline text-title-lg lg:text-headline-md text-light-on-surface">Blind Game di Sekitarmu</h2>
+              <p class="font-body text-body-md text-light-on-surface-variant">Kurang teman main? Gabung sesi terbuka</p>
             </div>
-            <span class="font-mono text-mono-sm tabular-nums bg-light-primary-container px-2.5 py-1 rounded-full text-light-on-primary" data-design-text-token="mono-sm">GOR-8492</span>
+            <a href="/customer-blind-game/BlindGame.html" class="font-label text-label-md lg:text-label-lg text-light-primary hover:underline">Semua Sesi</a>
           </div>
-          <div class="flex items-center justify-between pt-2 border-t border-light-primary-container">
-            <div class="flex items-center gap-1.5 font-mono text-mono-md tabular-nums text-light-on-primary" data-design-text-token="mono-md">
-              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">calendar_today</span>
-              Sab, 6 Des • 19:00 WIB
-            </div>
-            <a href="../customer-checkout/Pembayaran.html?mode=ticket" class="inline-flex items-center justify-center min-h-[36px] px-4 rounded-full bg-light-surface-container-lowest text-light-primary font-label text-label-md hover:bg-light-surface-container-low" data-design-text-token="label-md">
-              Lihat Tiket
-            </a>
-          </div>
-        </div>
-      </section>
+          <div id="session-list" class="grid lg:grid-cols-2 gap-gutter-md"></div>
+        </section>
+      </div>
 
-      <!-- Blind Game Preview -->
-      <section aria-labelledby="blindgame-heading" class="flex flex-col gap-gutter-md">
-        <div class="flex items-center justify-between">
-          <div>
-            <h2 id="blindgame-heading" class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Blind Game di Sekitarmu</h2>
-            <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Kurang teman main? Gabung sesi terbuka</p>
-          </div>
-          <a href="../customer-blind-game/BlindGame.html" class="font-label text-label-md text-light-primary hover:underline" data-design-text-token="label-md">Semua Sesi</a>
-        </div>
-
-        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
-          <div class="flex items-start justify-between gap-gutter-sm">
-            <div>
-              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-tertiary-container text-light-on-tertiary-container font-label text-label-sm mb-1.5" data-design-text-token="label-sm">Badminton • Menengah</span>
-              <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Mabar Sabtu Malam Gubeng</h3>
-              <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">GOR Kertajaya • 20:00–22:00 WIB</p>
-            </div>
-            <span class="px-2.5 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md" data-design-text-token="label-md">2 Slot Sisa</span>
-          </div>
-          <div class="flex items-center justify-between pt-2 border-t border-light-outline-variant">
-            <span class="font-mono text-mono-md tabular-nums text-light-primary" data-design-text-token="mono-md">Rp 35.000/org</span>
-            <a href="../customer-blind-game/BlindGame.html" class="inline-flex items-center justify-center min-h-[40px] px-5 rounded-full bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container" data-design-text-token="label-md">
-              Gabung Sesi
-            </a>
-          </div>
-        </article>
-      </section>
-
-      <!-- Venue Populer di Surabaya -->
+      <!-- Rekomendasi venue -->
       <section aria-labelledby="nearby-heading" class="flex flex-col gap-gutter-md">
         <div class="flex items-center justify-between">
-          <h2 id="nearby-heading" class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Rekomendasi di Surabaya</h2>
-          <a href="../customer-explore/CariLapangan.html" class="font-label text-label-md text-light-primary hover:underline" data-design-text-token="label-md">Jelajahi</a>
+          <h2 id="nearby-heading" class="font-headline text-title-lg lg:text-headline-md text-light-on-surface">Rekomendasi di <span data-region-label>Surabaya Pusat</span></h2>
+          <a href="/customer-explore/CariLapangan.html" id="explore-link" class="font-label text-label-md lg:text-label-lg text-light-primary hover:underline">Jelajahi</a>
         </div>
-
-        <div class="flex flex-col gap-gutter-md">
-          <!-- Venue 1 -->
-          <a href="../customer-venue/DetailVenue.html?venue=sudirman" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant overflow-hidden hover:border-light-primary transition-colors duration-state-change">
-            <div class="relative h-40">
-              <img src="/assets/img/badminton-hall.jpg" alt="Lapangan indoor GOR Sudirman Badminton Surabaya" class="w-full h-full object-cover">
-              <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm border border-light-outline-variant" data-design-text-token="label-sm">Indoor • 6 Lapangan</span>
-              <span class="absolute top-3 right-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-light-surface-container-lowest text-light-on-surface font-label text-label-md" data-design-text-token="label-md">
-                <span class="material-symbols-outlined text-[16px] text-warning" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
-                4.8
-              </span>
-            </div>
-            <div class="p-gutter-lg flex flex-col gap-1.5">
-              <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">GOR Sudirman Badminton</h3>
-              <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Jl. Panglima Sudirman, Genteng • 1,8 km</p>
-              <div class="flex items-center justify-between pt-2 mt-1 border-t border-light-outline-variant">
-                <span class="font-label text-label-md text-success" data-design-text-token="label-md">Tersedia hari ini</span>
-                <span class="font-mono text-mono-md tabular-nums text-light-primary" data-design-text-token="mono-md">Rp 85.000/jam</span>
-              </div>
-            </div>
-          </a>
-
-          <!-- Venue 2 -->
-          <a href="../customer-venue/DetailVenue.html?venue=pakuwon-padel" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant overflow-hidden hover:border-light-primary transition-colors duration-state-change">
-            <div class="relative h-40">
-              <img src="/assets/img/padel-court.jpg" alt="Lapangan Padel Pakuwon Surabaya Barat" class="w-full h-full object-cover">
-              <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm border border-light-outline-variant" data-design-text-token="label-sm">Outdoor • 4 Lapangan</span>
-              <span class="absolute top-3 right-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-light-surface-container-lowest text-light-on-surface font-label text-label-md" data-design-text-token="label-md">
-                <span class="material-symbols-outlined text-[16px] text-warning" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
-                4.9
-              </span>
-            </div>
-            <div class="p-gutter-lg flex flex-col gap-1.5">
-              <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Pakuwon Padel Club</h3>
-              <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Wiyung, Surabaya Barat • 6,4 km</p>
-              <div class="flex items-center justify-between pt-2 mt-1 border-t border-light-outline-variant">
-                <span class="font-label text-label-md text-success" data-design-text-token="label-md">3 slot sore tersisa</span>
-                <span class="font-mono text-mono-md tabular-nums text-light-primary" data-design-text-token="mono-md">Rp 260.000/jam</span>
-              </div>
-            </div>
-          </a>
-        </div>
+        <div id="venue-grid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md lg:gap-gutter-lg"></div>
       </section>
 
-      <!-- Promo Banner -->
-      <section class="rounded-lg bg-light-secondary-container text-light-on-secondary-container p-gutter-lg flex items-center justify-between gap-gutter-md">
+      <!-- Promo -->
+      <section class="rounded-lg lg:rounded-xl bg-light-secondary-container text-light-on-secondary-container p-gutter-lg lg:p-gutter-xl flex items-center justify-between gap-gutter-md">
         <div>
-          <span class="font-label text-label-sm uppercase tracking-wider" data-design-text-token="label-sm">Promo Surabaya</span>
-          <h3 class="font-title text-title-md mt-0.5" data-design-text-token="title-md">Diskon Rp 25.000 Booking Pertama</h3>
-          <p class="font-body text-body-md mt-0.5" data-design-text-token="body-md">Gunakan kode <span class="font-mono font-bold">GORBARU</span> saat checkout.</p>
+          <span class="font-label text-label-sm uppercase tracking-wider">Promo Surabaya</span>
+          <h3 class="font-title text-title-md lg:text-headline-md mt-0.5">Diskon Rp 25.000 Booking Pertama</h3>
+          <p class="font-body text-body-md mt-0.5">Gunakan kode <button type="button" id="promo-copy" class="font-mono font-bold underline decoration-dotted" title="Salin kode">GORBARU</button> saat checkout.</p>
         </div>
-        <a href="../customer-explore/CariLapangan.html" class="shrink-0 inline-flex items-center justify-center min-h-[40px] px-4 rounded-full bg-light-primary text-light-on-primary font-label text-label-md" data-design-text-token="label-md">Pakai</a>
+        <a href="/customer-explore/CariLapangan.html" class="shrink-0 inline-flex items-center justify-center min-h-[40px] px-5 rounded-full bg-light-primary text-light-on-primary font-label text-label-md">Pakai</a>
       </section>
-
     </main>
 
-    <!-- Edge-Darkening Gradient Backdrop + Floating Blur Bottom Navigation -->
+    <!-- Navigasi bawah (HP) -->
     <div aria-hidden="true" class="pointer-events-none fixed bottom-0 left-0 right-0 z-20 max-w-md mx-auto h-28 bg-gradient-to-t from-light-on-surface/55 via-light-on-surface/20 to-transparent"></div>
     <nav aria-label="Navigasi utama" class="fixed bottom-4 left-4 right-4 z-30 max-w-[358px] mx-auto rounded-full bg-light-surface-container-lowest/85 backdrop-blur-md border border-light-outline-variant shadow-lg px-2 py-1.5 grid grid-cols-5 items-center">
-      <a href="../customer-home/Beranda.html" aria-current="page" class="flex flex-col items-center justify-center min-h-[48px] text-light-primary">
-        <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">home</span>
-        <span class="font-label text-label-sm mt-0.5" data-design-text-token="label-sm">Beranda</span>
-      </a>
-      <a href="../customer-explore/CariLapangan.html" class="flex flex-col items-center justify-center min-h-[48px] text-light-on-surface-variant hover:text-light-primary">
-        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">explore</span>
-        <span class="font-label text-label-sm mt-0.5" data-design-text-token="label-sm">Cari</span>
-      </a>
-      <a href="../customer-blind-game/BlindGame.html" class="flex flex-col items-center justify-center min-h-[48px] text-light-on-surface-variant hover:text-light-primary">
-        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">groups</span>
-        <span class="font-label text-label-sm mt-0.5" data-design-text-token="label-sm">Blind Game</span>
-      </a>
-      <a href="../customer-bookings/BookingSaya.html" class="flex flex-col items-center justify-center min-h-[48px] text-light-on-surface-variant hover:text-light-primary">
-        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">confirmation_number</span>
-        <span class="font-label text-label-sm mt-0.5" data-design-text-token="label-sm">Booking</span>
-      </a>
-      <a href="../customer-profile/Profil.html" id="nav-profil" class="flex flex-col items-center justify-center min-h-[48px] text-light-on-surface-variant hover:text-light-primary">
-        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">person</span>
-        <span class="font-label text-label-sm mt-0.5" data-design-text-token="label-sm">Profil</span>
-      </a>
+      <a href="/customer-home/Beranda.html" aria-current="page" class="flex flex-col items-center justify-center min-h-[48px] text-light-primary"><span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">home</span><span class="font-label text-label-sm mt-0.5">Beranda</span></a>
+      <a href="/customer-explore/CariLapangan.html" class="flex flex-col items-center justify-center min-h-[48px] text-light-on-surface-variant hover:text-light-primary"><span class="material-symbols-outlined text-[22px]" aria-hidden="true">explore</span><span class="font-label text-label-sm mt-0.5">Cari</span></a>
+      <a href="/customer-blind-game/BlindGame.html" class="flex flex-col items-center justify-center min-h-[48px] text-light-on-surface-variant hover:text-light-primary"><span class="material-symbols-outlined text-[22px]" aria-hidden="true">groups</span><span class="font-label text-label-sm mt-0.5">Blind Game</span></a>
+      <a href="/customer-bookings/BookingSaya.html" class="flex flex-col items-center justify-center min-h-[48px] text-light-on-surface-variant hover:text-light-primary"><span class="material-symbols-outlined text-[22px]" aria-hidden="true">confirmation_number</span><span class="font-label text-label-sm mt-0.5">Booking</span></a>
+      <a href="/customer-profile/Profil.html" class="flex flex-col items-center justify-center min-h-[48px] text-light-on-surface-variant hover:text-light-primary"><span class="material-symbols-outlined text-[22px]" aria-hidden="true">person</span><span class="font-label text-label-sm mt-0.5">Profil</span></a>
     </nav>
-
-    <!-- Location Picker Modal -->
-    <div id="location-modal" class="hidden fixed inset-0 z-40 bg-light-on-surface/40 flex items-end justify-center max-w-md mx-auto">
-      <div class="w-full bg-light-surface-container-lowest rounded-t-xl p-gutter-xl flex flex-col gap-gutter-md">
-        <div class="flex items-center justify-between">
-          <h3 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Pilih Wilayah Surabaya</h3>
-          <button id="close-location" type="button" aria-label="Tutup" class="w-10 h-10 rounded-full flex items-center justify-center hover:bg-light-surface-container-low">
-            <span class="material-symbols-outlined" aria-hidden="true">close</span>
-          </button>
-        </div>
-        <div class="flex flex-col gap-gutter-sm">
-          <button type="button" data-area="Surabaya Pusat" class="area-opt w-full text-left px-4 py-3 rounded bg-light-surface-container-low hover:bg-light-surface-variant font-label text-label-lg text-light-on-surface">Surabaya Pusat (Genteng, Gubeng)</button>
-          <button type="button" data-area="Surabaya Timur" class="area-opt w-full text-left px-4 py-3 rounded bg-light-surface-container-low hover:bg-light-surface-variant font-label text-label-lg text-light-on-surface">Surabaya Timur (Mulyorejo, Rungkut)</button>
-          <button type="button" data-area="Surabaya Barat" class="area-opt w-full text-left px-4 py-3 rounded bg-light-surface-container-low hover:bg-light-surface-variant font-label text-label-lg text-light-on-surface">Surabaya Barat (Wiyung, Citraland)</button>
-          <button type="button" data-area="Surabaya Selatan" class="area-opt w-full text-left px-4 py-3 rounded bg-light-surface-container-low hover:bg-light-surface-variant font-label text-label-lg text-light-on-surface">Surabaya Selatan (Wonokromo, Gayungan)</button>
-        </div>
-      </div>
-    </div>
-
   </div>
 
+  <script src="/assets/courty.js"></script>
   <script>
     (function () {
-      const locBtn = document.getElementById('location-btn');
-      const locModal = document.getElementById('location-modal');
-      const closeLoc = document.getElementById('close-location');
-      const areaLabel = document.getElementById('current-area');
+      var C = window.Courty;
+      var region = 'Surabaya Pusat';
+      try { region = localStorage.getItem('courty.region') || region; } catch (e) {}
 
-      locBtn.addEventListener('click', function () {
-        locModal.classList.remove('hidden');
+      // ----- Form pencarian -----
+      var fSport = document.getElementById('f-sport'), fRegion = document.getElementById('f-region'), fDate = document.getElementById('f-date'), fTime = document.getElementById('f-time');
+      fSport.innerHTML = '<option value="">Semua olahraga</option>' + C.SPORTS.map(function (s) { return '<option value="' + C.esc(s.name) + '">' + C.esc(s.label) + (s.ready ? '' : ' (segera)') + '</option>'; }).join('');
+      fRegion.innerHTML = '<option value="">Seluruh Surabaya</option>' + C.REGIONS.map(function (r) { return '<option>' + r + '</option>'; }).join('');
+      fTime.innerHTML = '<option value="">Kapan saja</option>' + C.TIMES.map(function (t) { return '<option>' + t + '</option>'; }).join('');
+      fDate.value = C.todayISO(0); fDate.min = C.todayISO(0); fDate.max = C.todayISO(60);
+      document.getElementById('search-form').addEventListener('submit', function () {
+        [fSport, fRegion, fTime].forEach(function (el) { el.disabled = !el.value; }); // URL bersih tanpa parameter kosong
+        setTimeout(function () { [fSport, fRegion, fTime].forEach(function (el) { el.disabled = false; }); }, 0);
       });
-      closeLoc.addEventListener('click', function () {
-        locModal.classList.add('hidden');
+
+      // ----- Wilayah (tombol lokasi di HP) -----
+      function setRegion(r) {
+        region = r; try { localStorage.setItem('courty.region', r); } catch (e) {}
+        document.querySelectorAll('[data-region-label]').forEach(function (el) { el.textContent = r; });
+        fRegion.value = r;
+        document.getElementById('explore-link').href = '/customer-explore/CariLapangan.html?region=' + encodeURIComponent(r);
+        renderVenues();
+      }
+      document.getElementById('location-btn').addEventListener('click', function () {
+        var w = C.sheet('Pilih Wilayah Surabaya', '<div class="flex flex-col gap-gutter-sm">' + C.REGIONS.map(function (r) {
+          return '<button type="button" data-r="' + r + '" class="w-full text-left px-4 py-3 rounded ' + (r === region ? 'bg-light-surface-variant text-light-primary' : 'bg-light-surface-container-low') + ' hover:bg-light-surface-variant font-label text-label-lg flex items-center justify-between">' + r + (r === region ? '<span class="material-symbols-outlined" aria-hidden="true">check</span>' : '') + '</button>';
+        }).join('') + '</div>');
+        w.querySelectorAll('[data-r]').forEach(function (b) { b.addEventListener('click', function () { setRegion(b.getAttribute('data-r')); C.closeLayer(); C.toast('Lokasi diubah ke ' + region); }); });
       });
-      document.querySelectorAll('.area-opt').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          areaLabel.childNodes[0].textContent = btn.getAttribute('data-area') + ' ';
-          locModal.classList.add('hidden');
-        });
+
+      // ----- Cabang olahraga -----
+      var grid = document.getElementById('sport-grid');
+      var shown = C.SPORTS.filter(function (s) { return s.ready; });
+      grid.innerHTML = shown.map(function (s) {
+        return '<a href="/customer-explore/CariLapangan.html?sport=' + encodeURIComponent(s.name) + '" class="flex flex-col items-center gap-1.5 p-2 lg:p-gutter-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-primary hover:shadow-sm transition">' +
+          '<span class="inline-flex items-center justify-center w-10 h-10 lg:w-12 lg:h-12 rounded-full bg-light-surface-variant text-light-primary"><span class="material-symbols-outlined text-[20px] lg:text-[24px]" aria-hidden="true">' + s.icon + '</span></span>' +
+          '<span class="font-label text-label-sm lg:text-label-md text-light-on-surface text-center">' + C.esc(s.label) + '</span></a>';
+      }).join('') +
+        '<button type="button" data-open-sports class="flex flex-col items-center gap-1.5 p-2 lg:p-gutter-md rounded-md bg-light-surface-container-low border border-light-outline-variant hover:border-light-primary">' +
+          '<span class="inline-flex items-center justify-center w-10 h-10 lg:w-12 lg:h-12 rounded-full bg-light-surface-container-high text-light-on-surface"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">apps</span></span>' +
+          '<span class="font-label text-label-sm lg:text-label-md text-light-on-surface">Lainnya</span></button>';
+
+      // ----- Sesi blind game -----
+      var sessions = [
+        { title: 'Mabar Sabtu Malam Gubeng', sport: 'Badminton • Menengah', venue: 'GOR Kertajaya • 20:00–22:00 WIB', left: 2, price: 35000 },
+        { title: 'Futsal Fun Match MERR', sport: 'Futsal • Semua Level', venue: 'MERR Arena Futsal • Min 19:00 WIB', left: 4, price: 45000 }
+      ];
+      document.getElementById('session-list').innerHTML = sessions.map(function (s, i) {
+        return '<article class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md' + (i ? ' hidden lg:flex' : '') + '">' +
+          '<div class="flex items-start justify-between gap-gutter-sm"><div>' +
+            '<span class="inline-flex px-2.5 py-0.5 rounded-full bg-light-tertiary-container text-light-on-tertiary-container font-label text-label-sm mb-1.5">' + s.sport + '</span>' +
+            '<h3 class="font-title text-title-md text-light-on-surface">' + s.title + '</h3>' +
+            '<p class="font-body text-body-md text-light-on-surface-variant">' + s.venue + '</p></div>' +
+            '<span class="shrink-0 px-2.5 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md">' + s.left + ' Slot Sisa</span></div>' +
+          '<div class="flex items-center justify-between pt-2 mt-auto border-t border-light-outline-variant">' +
+            '<span class="font-mono text-mono-md tabular-nums text-light-primary">' + C.rp(s.price) + '/org</span>' +
+            '<a href="/customer-blind-game/BlindGame.html" class="inline-flex items-center justify-center min-h-[40px] px-5 rounded-full bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container">Gabung Sesi</a></div></article>';
+      }).join('');
+
+      // ----- Rekomendasi venue (dari Supabase) -----
+      var venues = C.FALLBACK_VENUES;
+      function renderVenues() {
+        var list = venues.slice().sort(function (a, b) { return (b.region === region) - (a.region === region) || b.rating - a.rating; }).slice(0, 4);
+        document.getElementById('venue-grid').innerHTML = list.map(function (v, i) {
+          var left = C.slotsLeft(v, C.todayISO(0), '19:00');
+          return '<a href="/customer-venue/DetailVenue.html?venue=' + encodeURIComponent(v.id) + '" class="' + (i > 1 ? 'hidden sm:flex' : 'flex') + ' flex-col bg-light-surface-container-lowest rounded-lg border border-light-outline-variant overflow-hidden hover:border-light-primary hover:shadow-md transition">' +
+            '<div class="relative h-40"><img src="' + C.esc(v.img) + '" alt="' + C.esc(v.name) + '" loading="lazy" class="w-full h-full object-cover">' +
+              '<span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm border border-light-outline-variant">' + C.esc(v.env) + ' • ' + C.esc(C.sportLabel(v.sport)) + '</span>' +
+              '<span class="absolute top-3 right-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-light-surface-container-lowest font-label text-label-md"><span class="material-symbols-outlined text-[16px] text-warning" style="font-variation-settings: \'FILL\' 1;" aria-hidden="true">star</span>' + v.rating + '</span></div>' +
+            '<div class="p-gutter-lg flex flex-col gap-1 flex-1">' +
+              '<h3 class="font-title text-title-lg text-light-on-surface">' + C.esc(v.name) + '</h3>' +
+              '<p class="font-body text-body-md text-light-on-surface-variant">' + C.esc(v.area) + ' • ' + String(v.distance).replace('.', ',') + ' km</p>' +
+              '<div class="flex items-center justify-between pt-2 mt-auto border-t border-light-outline-variant">' +
+                '<span class="font-label text-label-md ' + (left ? 'text-success' : 'text-light-error') + '">' + (left ? left + ' lapangan kosong 19:00' : 'Penuh 19:00') + '</span>' +
+                '<span class="font-mono text-mono-md tabular-nums text-light-primary">' + C.rp(v.price) + '</span></div></div></a>';
+        }).join('');
+      }
+      setRegion(region);
+      C.getVenues().then(function (v) { venues = v; renderVenues(); });
+
+      document.getElementById('promo-copy').addEventListener('click', function () {
+        try { navigator.clipboard.writeText('GORBARU'); } catch (e) {}
+        C.toast('Kode GORBARU disalin');
       });
     })();
   </script>
-
-
 </body></html>
