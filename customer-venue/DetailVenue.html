@@ -173,8 +173,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     .animate-status-in { animation: statusSlideInRight 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
   </style>
 </head>
-<body class="bg-light-surface text-light-on-surface font-body antialiased">
-  <div class="min-h-[884px] max-w-md mx-auto bg-light-surface flex flex-col pb-28" data-stitch-vh="min-h-[884px]===min-h-screen">
+<body data-app-page="venue" class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="app-root min-h-[884px] max-w-md mx-auto bg-light-surface flex flex-col pb-28" data-stitch-vh="min-h-[884px]===min-h-screen">
 
     <!-- Contextual Header -->
     <header class="sticky top-0 z-20 bg-light-surface border-b border-light-outline-variant px-page-margin py-gutter-sm flex items-center justify-between gap-gutter-sm">
@@ -558,7 +558,21 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         const isFav = icon.textContent === 'favorite';
         icon.textContent = isFav ? 'favorite_border' : 'favorite';
         icon.style.fontVariationSettings = isFav ? "'FILL' 0" : "'FILL' 1";
+        // Simpan ke daftar Venue Favorit (dibaca di halaman Profil).
+        try {
+          const id = new URLSearchParams(location.search).get('venue') || 'sudirman';
+          let favs = JSON.parse(localStorage.getItem('courty.favs') || '[]').filter(function (x) { return x !== id; });
+          if (!isFav) favs.push(id);
+          localStorage.setItem('courty.favs', JSON.stringify(favs));
+          if (window.Courty) window.Courty.toast(isFav ? 'Dihapus dari favorit' : 'Disimpan ke Venue Favorit');
+        } catch (e) {}
       });
+      try {
+        const vid = new URLSearchParams(location.search).get('venue') || 'sudirman';
+        if (JSON.parse(localStorage.getItem('courty.favs') || '[]').indexOf(vid) >= 0) {
+          const ic = document.getElementById('fav-icon'); ic.textContent = 'favorite'; ic.style.fontVariationSettings = "'FILL' 1";
+        }
+      } catch (e) {}
 
       loadExportedLayoutIfAny();
       bindBlueprintCourts();
@@ -566,4 +580,28 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </script>
 
 
+  <script src="/assets/courty.js"></script>
+  <script>
+    // Isi detail venue sesuai ?venue= dari data Supabase (dengan cadangan lokal).
+    (function () {
+      var C = window.Courty; if (!C) return;
+      var P = new URLSearchParams(location.search), id = P.get('venue') || 'sudirman';
+      var ICON = { 'Parkir': 'local_parking', 'Ruang Bilas': 'shower', 'Shower': 'shower', 'Mushola': 'mosque', 'Kantin': 'restaurant', 'Kafe': 'local_cafe', 'Wi-Fi': 'wifi', 'Tribun': 'stadium', 'Locker': 'lock', 'AC Penuh': 'ac_unit', 'Lampu Malam': 'light_mode', 'Pro Shop': 'storefront', 'Lounge': 'weekend', 'Pelatih': 'sports', 'Ruang Ganti': 'checkroom', 'Rumput Sintetis': 'grass' };
+      function icon(f) { for (var k in ICON) if (f.indexOf(k) === 0) return ICON[k]; return 'check_circle'; }
+      C.getVenues().then(function (list) {
+        var v = list.filter(function (x) { return x.id === id; })[0]; if (!v) return;
+        document.title = v.name + ' — Courty';
+        var main = document.querySelector('main');
+        var img = main.querySelector('section.relative img'); if (img) { img.src = v.img; img.alt = v.name; }
+        var h2 = main.querySelector('h2'); if (h2) h2.textContent = v.name;
+        var badge = h2 && h2.parentNode.querySelector('span'); if (badge) badge.textContent = C.sportLabel(v.sport) + ' • ' + v.env;
+        var rating = h2 && h2.parentNode.parentNode.querySelector(':scope > span'); if (rating) rating.innerHTML = '<span class="material-symbols-outlined text-[16px] text-warning" style="font-variation-settings:\'FILL\' 1" aria-hidden="true">star</span>' + v.rating + ' (' + (v.reviews || 0) + ')';
+        var addr = h2 && h2.closest('section').querySelector('p'); if (addr) addr.textContent = v.area + ' • ' + String(v.distance).replace('.', ',') + ' km dari lokasimu • Buka ' + (v.open || '') + ' WIB';
+        var facs = addr && addr.nextElementSibling; if (facs) facs.innerHTML = v.facilities.map(function (f) {
+          return '<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-label text-label-sm"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">' + icon(f) + '</span> ' + C.esc(f) + '</span>';
+        }).join('');
+        var back = document.querySelector('header a[aria-label="Kembali ke pencarian"]'); if (back) back.href = '/customer-explore/CariLapangan.html?sport=' + encodeURIComponent(v.sport);
+      });
+    })();
+  </script>
 </body></html>

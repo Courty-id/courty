@@ -219,7 +219,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </div>
             <div class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md">
               <dt class="font-label text-label-sm text-light-on-surface-variant">Venue mitra</dt>
-              <dd class="font-mono text-mono-lg tabular-nums text-light-primary">4</dd>
+              <dd id="stat-venues" class="font-mono text-mono-lg tabular-nums text-light-primary">9</dd>
             </div>
             <div class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md">
               <dt class="font-label text-label-sm text-light-on-surface-variant">Rating rata-rata</dt>
@@ -538,6 +538,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             joined: x.joined, max: x.max_players, price: x.price_per_person, status: x.status, host: x.host, img: x.image_url };
         });
         if (cr.length) CREDITS = cr.map(function (x) { return { label: x.label, file: x.commons_file, author: x.author, license: x.license }; });
+        document.getElementById('stat-venues').textContent = ve.length;
         renderAll();
       }).catch(function (e) { console.warn('Supabase tidak terjangkau, memakai data bawaan.', e); });
 

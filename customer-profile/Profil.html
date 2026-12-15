@@ -156,122 +156,169 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
 </head>
-<body class="bg-light-surface text-light-on-surface font-body antialiased">
-  <div class="min-h-[884px] max-w-md mx-auto bg-light-surface flex flex-col pb-28" data-stitch-vh="min-h-[884px]===min-h-screen">
+<body data-app-page="profile" class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="app-root min-h-screen max-w-md mx-auto bg-light-surface flex flex-col pb-28 lg:pb-16">
 
-    <!-- Header -->
-    <header class="sticky top-0 z-20 bg-light-surface border-b border-light-outline-variant px-page-margin py-gutter-md flex items-center justify-between gap-gutter-md">
-      <h1 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Profil Saya</h1>
-      <button type="button" aria-label="Pengaturan" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low">
+    <header class="sticky top-0 z-20 bg-light-surface border-b border-light-outline-variant px-page-margin lg:px-6 py-gutter-md flex items-center justify-between gap-gutter-md">
+      <h1 class="font-headline text-headline-md text-light-on-surface">Profil Saya</h1>
+      <button type="button" data-action="settings" aria-label="Pengaturan" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-light-surface-container-lowest border border-light-outline-variant hover:bg-light-surface-container-low">
         <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>
       </button>
     </header>
 
-    <main class="flex-1 px-page-margin pt-gutter-lg flex flex-col gap-gutter-xl">
+    <main class="flex-1 px-page-margin lg:px-6 pt-gutter-lg lg:pt-gutter-xl grid lg:grid-cols-[360px_1fr] gap-gutter-xl lg:items-start">
 
-      <!-- Identity Card -->
-      <section class="flex items-center gap-gutter-md bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg">
-        <span class="inline-flex items-center justify-center w-16 h-16 rounded-full overflow-hidden border border-light-outline-variant shrink-0">
-          <img src="/assets/img/avatar-rizky.svg" alt="Rizky Pratama" class="w-full h-full object-cover">
-        </span>
-        <div class="min-w-0">
-          <h2 class="font-title text-title-lg text-light-on-surface truncate" data-design-text-token="title-lg">Rizky Pratama</h2>
-          <p class="font-body text-body-md text-light-on-surface-variant truncate" data-design-text-token="body-md">rizky.pratama@email.com</p>
-          <span class="inline-flex items-center gap-1 mt-1 px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm" data-design-text-token="label-sm">
-            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">verified</span>
-            Member Surabaya
-          </span>
+      <div class="flex flex-col gap-gutter-lg lg:sticky lg:top-[150px]">
+        <!-- Banner mode demo -->
+        <div data-demo-only class="hidden rounded-lg bg-info-container text-on-info-container p-gutter-md flex items-start gap-gutter-sm">
+          <span class="material-symbols-outlined" aria-hidden="true">info</span>
+          <p class="font-body text-body-md flex-1">Kamu sedang melihat <b>profil contoh</b>. Masuk agar booking dan favorit tersimpan di akunmu.</p>
+          <a href="/customer-auth/Auth.html" class="shrink-0 font-label text-label-lg underline">Masuk</a>
         </div>
-      </section>
 
-      <!-- Stats -->
-      <section class="grid grid-cols-3 gap-gutter-sm">
-        <div class="flex flex-col items-center gap-0.5 bg-light-surface-container-lowest rounded-md border border-light-outline-variant py-gutter-md">
-          <span class="font-mono text-mono-lg tabular-nums text-light-primary" data-design-text-token="mono-lg">24</span>
-          <span class="font-label text-label-sm text-light-on-surface-variant text-center" data-design-text-token="label-sm">Booking</span>
-        </div>
-        <div class="flex flex-col items-center gap-0.5 bg-light-surface-container-lowest rounded-md border border-light-outline-variant py-gutter-md">
-          <span class="font-mono text-mono-lg tabular-nums text-light-primary" data-design-text-token="mono-lg">7</span>
-          <span class="font-label text-label-sm text-light-on-surface-variant text-center" data-design-text-token="label-sm">Blind Game</span>
-        </div>
-        <div class="flex flex-col items-center gap-0.5 bg-light-surface-container-lowest rounded-md border border-light-outline-variant py-gutter-md">
-          <span class="font-mono text-mono-lg tabular-nums text-light-primary" data-design-text-token="mono-lg">4.9</span>
-          <span class="font-label text-label-sm text-light-on-surface-variant text-center" data-design-text-token="label-sm">Rating</span>
-        </div>
-      </section>
+        <!-- Identitas -->
+        <section class="flex lg:flex-col items-center lg:text-center gap-gutter-md bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg">
+          <span data-user-avatar class="inline-flex w-16 h-16 lg:w-24 lg:h-24 rounded-full overflow-hidden border border-light-outline-variant shrink-0"></span>
+          <div class="min-w-0 flex-1">
+            <h2 data-user-name class="font-title text-title-lg text-light-on-surface truncate">Rizky Pratama</h2>
+            <p data-user-email class="font-body text-body-md text-light-on-surface-variant truncate">rizky.pratama@email.com</p>
+            <span class="inline-flex items-center gap-1 mt-1 px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm"><span class="material-symbols-outlined text-[14px]" aria-hidden="true">verified</span><span id="provider-label">Member Surabaya</span></span>
+          </div>
+          <button type="button" data-action="edit" class="shrink-0 lg:w-full inline-flex items-center justify-center gap-1 min-h-[40px] px-4 rounded-full border border-light-outline-variant font-label text-label-md hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span><span class="hidden sm:inline lg:inline">Edit Profil</span></button>
+        </section>
 
-      <!-- Menu list -->
-      <section class="flex flex-col gap-gutter-sm">
-        <h3 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Akun</h3>
-        <nav class="flex flex-col bg-light-surface-container-lowest rounded-lg border border-light-outline-variant overflow-hidden">
-          <a href="../customer-bookings/BookingSaya.html" class="flex items-center gap-gutter-md px-gutter-lg py-gutter-md min-h-[56px] hover:bg-light-surface-container-low border-b border-light-outline-variant">
-            <span class="material-symbols-outlined text-[22px] text-light-primary" aria-hidden="true">confirmation_number</span>
-            <span class="flex-1 font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Riwayat Booking</span>
-            <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant" aria-hidden="true">chevron_right</span>
-          </a>
-          <a href="../customer-checkout/Pembayaran.html?mode=ticket" class="flex items-center gap-gutter-md px-gutter-lg py-gutter-md min-h-[56px] hover:bg-light-surface-container-low border-b border-light-outline-variant">
-            <span class="material-symbols-outlined text-[22px] text-light-primary" aria-hidden="true">qr_code_2</span>
-            <span class="flex-1 font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Tiket Digital Saya</span>
-            <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant" aria-hidden="true">chevron_right</span>
-          </a>
-          <a href="../customer-blind-game/BlindGame.html" class="flex items-center gap-gutter-md px-gutter-lg py-gutter-md min-h-[56px] hover:bg-light-surface-container-low border-b border-light-outline-variant">
-            <span class="material-symbols-outlined text-[22px] text-light-primary" aria-hidden="true">groups</span>
-            <span class="flex-1 font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Sesi Blind Game</span>
-            <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant" aria-hidden="true">chevron_right</span>
-          </a>
-          <button type="button" class="flex items-center gap-gutter-md px-gutter-lg py-gutter-md min-h-[56px] hover:bg-light-surface-container-low text-left w-full">
-            <span class="material-symbols-outlined text-[22px] text-light-primary" aria-hidden="true">favorite</span>
-            <span class="flex-1 font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Venue Favorit</span>
-            <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant" aria-hidden="true">chevron_right</span>
-          </button>
+        <!-- Statistik -->
+        <section class="grid grid-cols-3 gap-gutter-sm">
+          <a href="/customer-bookings/BookingSaya.html" class="flex flex-col items-center gap-0.5 bg-light-surface-container-lowest rounded-md border border-light-outline-variant py-gutter-md hover:border-light-primary"><span class="font-mono text-mono-lg tabular-nums text-light-primary">24</span><span class="font-label text-label-sm text-light-on-surface-variant">Booking</span></a>
+          <a href="/customer-blind-game/BlindGame.html" class="flex flex-col items-center gap-0.5 bg-light-surface-container-lowest rounded-md border border-light-outline-variant py-gutter-md hover:border-light-primary"><span class="font-mono text-mono-lg tabular-nums text-light-primary">7</span><span class="font-label text-label-sm text-light-on-surface-variant">Blind Game</span></a>
+          <button type="button" data-action="favorites" class="flex flex-col items-center gap-0.5 bg-light-surface-container-lowest rounded-md border border-light-outline-variant py-gutter-md hover:border-light-primary"><span id="fav-count" class="font-mono text-mono-lg tabular-nums text-light-primary">0</span><span class="font-label text-label-sm text-light-on-surface-variant">Favorit</span></button>
+        </section>
+      </div>
+
+      <div class="flex flex-col gap-gutter-sm">
+        <h3 class="font-headline text-title-lg text-light-on-surface">Akun</h3>
+        <nav aria-label="Menu akun" class="flex flex-col bg-light-surface-container-lowest rounded-lg border border-light-outline-variant overflow-hidden divide-y divide-light-outline-variant">
+          <a href="/customer-bookings/BookingSaya.html" class="flex items-center gap-gutter-md px-gutter-lg py-gutter-md min-h-[56px] hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-[22px] text-light-primary" aria-hidden="true">confirmation_number</span><span class="flex-1 font-label text-label-lg">Riwayat Booking</span><span class="material-symbols-outlined text-[20px] text-light-on-surface-variant" aria-hidden="true">chevron_right</span></a>
+          <a href="/customer-checkout/Pembayaran.html?mode=ticket" class="flex items-center gap-gutter-md px-gutter-lg py-gutter-md min-h-[56px] hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-[22px] text-light-primary" aria-hidden="true">qr_code_2</span><span class="flex-1 font-label text-label-lg">Tiket Digital Saya</span><span class="material-symbols-outlined text-[20px] text-light-on-surface-variant" aria-hidden="true">chevron_right</span></a>
+          <a href="/customer-blind-game/BlindGame.html" class="flex items-center gap-gutter-md px-gutter-lg py-gutter-md min-h-[56px] hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-[22px] text-light-primary" aria-hidden="true">groups</span><span class="flex-1 font-label text-label-lg">Sesi Blind Game</span><span class="material-symbols-outlined text-[20px] text-light-on-surface-variant" aria-hidden="true">chevron_right</span></a>
+          <button type="button" data-action="favorites" class="flex items-center gap-gutter-md px-gutter-lg py-gutter-md min-h-[56px] hover:bg-light-surface-container-low text-left w-full"><span class="material-symbols-outlined text-[22px] text-light-primary" aria-hidden="true">favorite</span><span class="flex-1 font-label text-label-lg">Venue Favorit</span><span class="material-symbols-outlined text-[20px] text-light-on-surface-variant" aria-hidden="true">chevron_right</span></button>
+          <button type="button" data-action="sports" class="flex items-center gap-gutter-md px-gutter-lg py-gutter-md min-h-[56px] hover:bg-light-surface-container-low text-left w-full"><span class="material-symbols-outlined text-[22px] text-light-primary" aria-hidden="true">sports_tennis</span><span class="flex-1 font-label text-label-lg">Olahraga Favorit</span><span id="sport-fav-label" class="font-body text-body-md text-light-on-surface-variant truncate max-w-[40%]"></span><span class="material-symbols-outlined text-[20px] text-light-on-surface-variant" aria-hidden="true">chevron_right</span></button>
+          <button type="button" data-action="settings" class="flex items-center gap-gutter-md px-gutter-lg py-gutter-md min-h-[56px] hover:bg-light-surface-container-low text-left w-full"><span class="material-symbols-outlined text-[22px] text-light-primary" aria-hidden="true">notifications_active</span><span class="flex-1 font-label text-label-lg">Pengaturan Notifikasi</span><span class="material-symbols-outlined text-[20px] text-light-on-surface-variant" aria-hidden="true">chevron_right</span></button>
         </nav>
 
-        <h3 class="font-headline text-title-lg text-light-on-surface mt-2" data-design-text-token="title-lg">Lainnya</h3>
-        <nav class="flex flex-col bg-light-surface-container-lowest rounded-lg border border-light-outline-variant overflow-hidden">
-          <button type="button" class="flex items-center gap-gutter-md px-gutter-lg py-gutter-md min-h-[56px] hover:bg-light-surface-container-low text-left w-full border-b border-light-outline-variant">
-            <span class="material-symbols-outlined text-[22px] text-light-on-surface-variant" aria-hidden="true">help</span>
-            <span class="flex-1 font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Bantuan &amp; Dukungan</span>
-            <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant" aria-hidden="true">chevron_right</span>
-          </button>
-          <button type="button" class="flex items-center gap-gutter-md px-gutter-lg py-gutter-md min-h-[56px] hover:bg-light-surface-container-low text-left w-full">
-            <span class="material-symbols-outlined text-[22px] text-light-on-surface-variant" aria-hidden="true">info</span>
-            <span class="flex-1 font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Tentang Courty</span>
-            <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant" aria-hidden="true">chevron_right</span>
-          </button>
+        <h3 class="font-headline text-title-lg text-light-on-surface mt-gutter-md">Lainnya</h3>
+        <nav aria-label="Menu lainnya" class="flex flex-col bg-light-surface-container-lowest rounded-lg border border-light-outline-variant overflow-hidden divide-y divide-light-outline-variant">
+          <button type="button" data-action="help" class="flex items-center gap-gutter-md px-gutter-lg py-gutter-md min-h-[56px] hover:bg-light-surface-container-low text-left w-full"><span class="material-symbols-outlined text-[22px] text-light-on-surface-variant" aria-hidden="true">help</span><span class="flex-1 font-label text-label-lg">Bantuan &amp; Dukungan</span><span class="material-symbols-outlined text-[20px] text-light-on-surface-variant" aria-hidden="true">chevron_right</span></button>
+          <button type="button" data-action="about" class="flex items-center gap-gutter-md px-gutter-lg py-gutter-md min-h-[56px] hover:bg-light-surface-container-low text-left w-full"><span class="material-symbols-outlined text-[22px] text-light-on-surface-variant" aria-hidden="true">info</span><span class="flex-1 font-label text-label-lg">Tentang Courty</span><span class="material-symbols-outlined text-[20px] text-light-on-surface-variant" aria-hidden="true">chevron_right</span></button>
+          <a href="/index.html" class="flex items-center gap-gutter-md px-gutter-lg py-gutter-md min-h-[56px] hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-[22px] text-light-on-surface-variant" aria-hidden="true">public</span><span class="flex-1 font-label text-label-lg">Kembali ke Landing Page</span><span class="material-symbols-outlined text-[20px] text-light-on-surface-variant" aria-hidden="true">chevron_right</span></a>
         </nav>
 
-        <a href="../customer-auth/Auth.html" class="flex items-center justify-center gap-2 mt-2 min-h-[48px] rounded-full border border-light-error text-light-error font-label text-label-lg hover:bg-light-error-container hover:text-light-on-error-container" data-design-text-token="label-lg">
-          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span>
-          Keluar
-        </a>
-      </section>
-
+        <button type="button" data-signout class="flex items-center justify-center gap-2 mt-gutter-md min-h-[48px] rounded-full border border-light-error text-light-error font-label text-label-lg hover:bg-light-error-container"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span><span id="signout-label">Keluar</span></button>
+      </div>
     </main>
 
-    <!-- Edge gradient + Floating Bottom Navigation -->
     <div aria-hidden="true" class="pointer-events-none fixed bottom-0 left-0 right-0 z-20 max-w-md mx-auto h-28 bg-gradient-to-t from-light-on-surface/55 via-light-on-surface/20 to-transparent"></div>
     <nav aria-label="Navigasi utama" class="fixed bottom-4 left-4 right-4 z-30 max-w-[358px] mx-auto rounded-full bg-light-surface-container-lowest/85 backdrop-blur-md border border-light-outline-variant shadow-lg px-2 py-1.5 grid grid-cols-5 items-center">
-      <a href="../customer-home/Beranda.html" class="flex flex-col items-center justify-center min-h-[48px] text-light-on-surface-variant hover:text-light-primary">
-        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">home</span>
-        <span class="font-label text-label-sm mt-0.5" data-design-text-token="label-sm">Beranda</span>
-      </a>
-      <a href="../customer-explore/CariLapangan.html" class="flex flex-col items-center justify-center min-h-[48px] text-light-on-surface-variant hover:text-light-primary">
-        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">explore</span>
-        <span class="font-label text-label-sm mt-0.5" data-design-text-token="label-sm">Cari</span>
-      </a>
-      <a href="../customer-blind-game/BlindGame.html" class="flex flex-col items-center justify-center min-h-[48px] text-light-on-surface-variant hover:text-light-primary">
-        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">groups</span>
-        <span class="font-label text-label-sm mt-0.5" data-design-text-token="label-sm">Blind Game</span>
-      </a>
-      <a href="../customer-bookings/BookingSaya.html" class="flex flex-col items-center justify-center min-h-[48px] text-light-on-surface-variant hover:text-light-primary">
-        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">confirmation_number</span>
-        <span class="font-label text-label-sm mt-0.5" data-design-text-token="label-sm">Booking</span>
-      </a>
-      <a href="../customer-profile/Profil.html" aria-current="page" class="flex flex-col items-center justify-center min-h-[48px] text-light-primary">
-        <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">person</span>
-        <span class="font-label text-label-sm mt-0.5" data-design-text-token="label-sm">Profil</span>
-      </a>
+      <a href="/customer-home/Beranda.html" class="flex flex-col items-center justify-center min-h-[48px] text-light-on-surface-variant hover:text-light-primary"><span class="material-symbols-outlined text-[22px]" aria-hidden="true">home</span><span class="font-label text-label-sm mt-0.5">Beranda</span></a>
+      <a href="/customer-explore/CariLapangan.html" class="flex flex-col items-center justify-center min-h-[48px] text-light-on-surface-variant hover:text-light-primary"><span class="material-symbols-outlined text-[22px]" aria-hidden="true">explore</span><span class="font-label text-label-sm mt-0.5">Cari</span></a>
+      <a href="/customer-blind-game/BlindGame.html" class="flex flex-col items-center justify-center min-h-[48px] text-light-on-surface-variant hover:text-light-primary"><span class="material-symbols-outlined text-[22px]" aria-hidden="true">groups</span><span class="font-label text-label-sm mt-0.5">Blind Game</span></a>
+      <a href="/customer-bookings/BookingSaya.html" class="flex flex-col items-center justify-center min-h-[48px] text-light-on-surface-variant hover:text-light-primary"><span class="material-symbols-outlined text-[22px]" aria-hidden="true">confirmation_number</span><span class="font-label text-label-sm mt-0.5">Booking</span></a>
+      <a href="/customer-profile/Profil.html" aria-current="page" class="flex flex-col items-center justify-center min-h-[48px] text-light-primary"><span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">person</span><span class="font-label text-label-sm mt-0.5">Profil</span></a>
     </nav>
-
   </div>
+
+  <script src="/assets/courty.js"></script>
+  <script>
+    (function () {
+      var C = window.Courty, esc = C.esc, user = null;
+      function store(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
+      function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+      function favs() { return store('courty.favs', []); }
+      function sportFavs() { return store('courty.sportFavs', ['Badminton', 'Futsal']); }
+      function syncCounts() {
+        document.getElementById('fav-count').textContent = favs().length;
+        document.getElementById('sport-fav-label').textContent = sportFavs().map(C.sportLabel).join(', ');
+      }
+      syncCounts();
+
+      C.getUser().then(function (u) {
+        user = u;
+        document.getElementById('provider-label').textContent = u.demo ? 'Profil contoh' : u.provider === 'google' ? 'Masuk dengan Google' : 'Member Surabaya';
+        document.getElementById('signout-label').textContent = u.demo ? 'Masuk / Daftar' : 'Keluar';
+      });
+
+      var actions = {
+        settings: function () {
+          var st = store('courty.settings', { push: true, email: true, promo: false, reminder: true });
+          var rows = [['push', 'Notifikasi aplikasi', 'Konfirmasi booking & Blind Game'], ['reminder', 'Pengingat jadwal main', '2 jam sebelum main'], ['email', 'Email ringkasan', 'Tiket & tanda terima'], ['promo', 'Promo & penawaran', 'Diskon venue di Surabaya']];
+          var w = C.sheet('Pengaturan', '<div class="flex flex-col divide-y divide-light-outline-variant">' + rows.map(function (r) {
+            return '<label class="flex items-center gap-gutter-md py-gutter-md cursor-pointer"><span class="flex-1"><span class="block font-label text-label-lg">' + r[1] + '</span><span class="block font-body text-body-md text-light-on-surface-variant">' + r[2] + '</span></span>' +
+              '<input type="checkbox" data-k="' + r[0] + '"' + (st[r[0]] ? ' checked' : '') + ' class="w-5 h-5 rounded text-light-primary focus:ring-light-primary"></label>';
+          }).join('') + '</div><button type="button" data-save class="w-full min-h-[48px] rounded-full bg-light-primary text-light-on-primary font-label text-label-lg">Simpan</button>');
+          w.querySelector('[data-save]').onclick = function () {
+            w.querySelectorAll('[data-k]').forEach(function (i) { st[i.getAttribute('data-k')] = i.checked; });
+            save('courty.settings', st); C.closeLayer(); C.toast('Pengaturan disimpan');
+          };
+        },
+        edit: function () {
+          if (!user || user.demo) { C.toast('Masuk dulu untuk mengubah profil'); setTimeout(function () { location.href = '/customer-auth/Auth.html'; }, 900); return; }
+          var w = C.sheet('Edit Profil', '<label class="flex flex-col gap-1"><span class="font-label text-label-md">Nama lengkap</span><input data-name value="' + esc(user.name) + '" class="min-h-[48px] px-4 rounded bg-light-surface-container-lowest border border-light-outline-variant font-body text-body-md focus:border-light-primary focus:outline-none"></label>' +
+            '<label class="flex flex-col gap-1"><span class="font-label text-label-md">Email</span><input disabled value="' + esc(user.email) + '" class="min-h-[48px] px-4 rounded bg-light-surface-container-low border border-light-outline-variant font-body text-body-md text-light-on-surface-variant"></label>' +
+            '<button type="button" data-save class="w-full min-h-[48px] rounded-full bg-light-primary text-light-on-primary font-label text-label-lg">Simpan</button>');
+          w.querySelector('[data-save]').onclick = function () {
+            var name = w.querySelector('[data-name]').value.trim(); if (!name) return C.toast('Nama tidak boleh kosong', 'error');
+            this.disabled = true;
+            C.client().then(function (c) { return c.auth.updateUser({ data: { full_name: name } }); })
+              .then(function (r) { if (r.error) throw r.error; user.name = name; C.bindUser(user); C.closeLayer(); C.toast('Profil diperbarui'); })
+              .catch(function (e) { C.toast('Gagal menyimpan: ' + e.message, 'error'); });
+          };
+        },
+        favorites: function () {
+          C.getVenues().then(function (vs) {
+            var ids = favs(), list = vs.filter(function (v) { return ids.indexOf(v.id) >= 0; });
+            var body = list.length ? '<ul class="flex flex-col gap-gutter-sm">' + list.map(function (v) {
+              return '<li class="flex items-center gap-gutter-md p-2 rounded-md border border-light-outline-variant"><img src="' + esc(v.img) + '" alt="" class="w-16 h-16 rounded object-cover">' +
+                '<a href="/customer-venue/DetailVenue.html?venue=' + encodeURIComponent(v.id) + '" class="flex-1 min-w-0"><span class="block font-title text-title-md truncate">' + esc(v.name) + '</span><span class="block font-body text-body-md text-light-on-surface-variant">' + esc(v.area) + ' • ' + C.rp(v.price) + '/jam</span></a>' +
+                '<button type="button" data-unfav="' + esc(v.id) + '" aria-label="Hapus dari favorit" class="w-10 h-10 rounded-full flex items-center justify-center text-light-error hover:bg-light-error-container"><span class="material-symbols-outlined" style="font-variation-settings:\'FILL\' 1" aria-hidden="true">favorite</span></button></li>';
+            }).join('') + '</ul>'
+              : '<div class="text-center py-gutter-xl flex flex-col items-center gap-gutter-md"><span class="material-symbols-outlined text-[40px] text-light-on-surface-variant" aria-hidden="true">favorite</span><p class="font-body text-body-md text-light-on-surface-variant">Belum ada venue favorit. Ketuk ikon hati di halaman detail venue untuk menyimpannya.</p><a href="/customer-explore/CariLapangan.html" class="min-h-[44px] px-6 inline-flex items-center rounded-full bg-light-primary text-light-on-primary font-label text-label-lg">Cari Venue</a></div>';
+            var w = C.sheet('Venue Favorit', body);
+            w.querySelectorAll('[data-unfav]').forEach(function (b) { b.onclick = function () { save('courty.favs', favs().filter(function (x) { return x !== b.getAttribute('data-unfav'); })); syncCounts(); actions.favorites(); }; });
+          });
+        },
+        sports: function () {
+          var sel = sportFavs();
+          var w = C.sheet('Olahraga Favorit', '<p class="font-body text-body-md text-light-on-surface-variant -mt-2">Dipakai untuk rekomendasi venue dan Blind Game.</p><div class="flex flex-wrap gap-2">' + C.SPORTS.map(function (s) {
+            var on = sel.indexOf(s.name) >= 0;
+            return '<button type="button" data-s="' + esc(s.name) + '" aria-pressed="' + on + '" class="inline-flex items-center gap-1 min-h-[40px] px-3 rounded-full border font-label text-label-md ' + (on ? 'bg-light-primary text-light-on-primary border-light-primary' : 'border-light-outline-variant') + '"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">' + s.icon + '</span>' + esc(s.label) + '</button>';
+          }).join('') + '</div><button type="button" data-save class="w-full min-h-[48px] rounded-full bg-light-primary text-light-on-primary font-label text-label-lg">Simpan</button>');
+          w.querySelectorAll('[data-s]').forEach(function (b) {
+            b.onclick = function () {
+              var on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on);
+              b.className = 'inline-flex items-center gap-1 min-h-[40px] px-3 rounded-full border font-label text-label-md ' + (on ? 'bg-light-primary text-light-on-primary border-light-primary' : 'border-light-outline-variant');
+            };
+          });
+          w.querySelector('[data-save]').onclick = function () {
+            save('courty.sportFavs', Array.prototype.map.call(w.querySelectorAll('[data-s][aria-pressed=true]'), function (b) { return b.getAttribute('data-s'); }));
+            syncCounts(); C.closeLayer(); C.toast('Olahraga favorit disimpan');
+          };
+        },
+        help: function () {
+          var faq = [['Bagaimana cara booking lapangan?', 'Cari venue di menu Cari Lapangan, pilih lapangan, tanggal, dan jam, lalu bayar dengan QRIS atau Virtual Account. Tiket QR langsung muncul di Booking Saya.'],
+            ['Bisakah saya membatalkan booking?', 'Bisa. Pembatalan gratis hingga 24 jam sebelum jadwal main lewat menu Booking Saya → Batalkan.'],
+            ['Apa itu Blind Game?', 'Sesi main bareng terbuka. Kamu bayar per orang dan bermain dengan pemain lain sesuai level, selalu di venue resmi.'],
+            ['Kode promo tidak bisa dipakai?', 'Pastikan kode ditulis benar (misalnya GORBARU) dan ini booking pertamamu di Courty.']];
+          C.sheet('Bantuan & Dukungan', '<div class="flex flex-col gap-2">' + faq.map(function (f) {
+            return '<details class="rounded-md border border-light-outline-variant p-gutter-md"><summary class="cursor-pointer font-label text-label-lg">' + f[0] + '</summary><p class="font-body text-body-md text-light-on-surface-variant mt-2">' + f[1] + '</p></details>';
+          }).join('') + '</div><p class="font-body text-body-md text-light-on-surface-variant">Butuh bantuan lain? Ini prototipe, jadi layanan pelanggan belum tersedia.</p>');
+        },
+        about: function () {
+          C.sheet('Tentang Courty', '<p class="font-body text-body-md text-light-on-surface-variant -mt-2">Courty adalah prototipe aplikasi booking lapangan olahraga untuk Surabaya: cari venue, cek jadwal kosong, bayar, dan gabung Blind Game.</p>' +
+            '<dl class="grid grid-cols-2 gap-2 font-body text-body-md"><dt class="text-light-on-surface-variant">Versi</dt><dd>Prototipe 0.3</dd><dt class="text-light-on-surface-variant">Data</dt><dd>Supabase (simulasi)</dd><dt class="text-light-on-surface-variant">Foto</dt><dd><a class="underline text-light-primary" href="/assets/img/CREDITS.md" target="_blank" rel="noopener">Wikimedia Commons</a></dd></dl>' +
+            '<a href="/index.html" class="w-full min-h-[48px] inline-flex items-center justify-center rounded-full bg-light-primary text-light-on-primary font-label text-label-lg">Lihat Landing Page</a>');
+        }
+      };
+      document.addEventListener('click', function (e) { var b = e.target.closest('[data-action]'); if (b && actions[b.getAttribute('data-action')]) actions[b.getAttribute('data-action')](); });
+    })();
+  </script>
 </body></html>

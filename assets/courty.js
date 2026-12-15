@@ -262,11 +262,27 @@
     document.addEventListener('click', function (e) { if (!menu.contains(e.target)) { panel.classList.add('hidden'); tog.setAttribute('aria-expanded', 'false'); } });
   }
 
+  // Penyesuaian desktop untuk halaman lama (dari export Stitch) tanpa menulis ulang markup-nya.
+  var DESKTOP_CSS =
+    '@media (min-width:1024px){' +
+      'body[data-app-page] header.sticky:not(#courty-desktop-nav){top:64px}' +
+      'body[data-app-page] .app-root{max-width:72rem;min-height:calc(100vh - 64px)}' +
+      'body[data-app-page] .app-root.app-narrow{max-width:48rem}' +
+      'body[data-app-page] [id$="-modal"]{max-width:none!important;align-items:center!important}' +
+      'body[data-app-page] [id$="-modal"]>div{max-width:32rem;border-radius:24px}' +
+      'body[data-app-page] .booking-panel.flex,body[data-app-page] #sessions-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}' +
+      'body[data-app-page] #floating-pay-bar,body[data-app-page] #floating-booking-bar{left:auto;right:max(2rem,calc((100vw - 72rem)/2));bottom:2rem;margin:0;max-width:400px}' +
+      'body[data-app-page] #pay-bar-backdrop{display:none}' +
+      'body[data-app-page="venue"] main>section.relative{height:420px;margin:24px 24px 0;border-radius:24px;overflow:hidden}' +
+      'body[data-app-page="venue"] main>div.px-page-margin{padding-left:24px;padding-right:24px}' +
+    '}';
+
   // ---------- Page boot ----------
   // <body data-app-page="home|explore|blind|bookings|profile|venue|checkout">
   function boot() {
     var page = document.body.getAttribute('data-app-page');
     if (page) {
+      var st = document.createElement('style'); st.textContent = DESKTOP_CSS; document.head.appendChild(st);
       mountDesktopNav(page);
       // Navigasi bawah & gradasinya hanya untuk HP/tablet.
       document.querySelectorAll('nav[aria-label="Navigasi utama"]').forEach(function (n) { if (!n.closest('#courty-desktop-nav')) n.classList.add('lg:hidden'); });

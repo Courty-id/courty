@@ -163,8 +163,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     .animate-nav-flip { animation: navFlipIn 360ms cubic-bezier(0.22, 1, 0.36, 1); }
   </style>
 </head>
-<body class="bg-light-surface text-light-on-surface font-body antialiased">
-  <div class="min-h-[884px] max-w-md mx-auto bg-light-surface flex flex-col pb-32" data-stitch-vh="min-h-[884px]===min-h-screen">
+<body data-app-page="checkout" class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="app-root app-narrow min-h-[884px] max-w-md mx-auto bg-light-surface flex flex-col pb-32" data-stitch-vh="min-h-[884px]===min-h-screen">
 
     <!-- Contextual Header -->
     <header class="sticky top-0 z-20 bg-light-surface border-b border-light-outline-variant px-page-margin py-gutter-sm flex items-center justify-between gap-gutter-sm">
@@ -308,7 +308,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
           <div class="w-full grid grid-cols-2 gap-gutter-sm pt-2">
             <a href="../customer-home/Beranda.html" class="inline-flex items-center justify-center min-h-[44px] px-4 rounded-full bg-light-surface-container-low text-light-on-surface font-label text-label-md">Ke Beranda</a>
-            <button type="button" onclick="alert(&#39;Pengingat ditambahkan ke kalender (simulasi).&#39;)" class="inline-flex items-center justify-center min-h-[44px] px-4 rounded-full bg-light-primary text-light-on-primary font-label text-label-md">Simpan Jadwal</button>
+            <button type="button" onclick="window.Courty ? Courty.toast(&#39;Pengingat ditambahkan ke kalender (simulasi)&#39;) : null" class="inline-flex items-center justify-center min-h-[44px] px-4 rounded-full bg-light-primary text-light-on-primary font-label text-label-md">Simpan Jadwal</button>
           </div>
         </div>
       </section>
@@ -416,4 +416,5 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </script>
 
 
+  <script src="/assets/courty.js"></script>
 </body></html>
