@@ -344,7 +344,8 @@
   }
 
   // ---------- Auth ----------
-  var DEMO_USER = { name: 'Rizky Pratama', email: 'rizky.pratama@email.com', avatar: '/assets/img/avatar-rizky.svg', demo: true };
+  // Pengunjung yang belum masuk ditampilkan sebagai Tamu (bukan akun contoh) agar tidak dikira akun orang lain.
+  var DEMO_USER = { name: 'Tamu', email: 'Belum masuk', avatar: '', demo: true, guest: true };
   var currentUser = null;
   function toProfile(u) {
     if (!u) return null;
@@ -357,11 +358,12 @@
       .catch(function () { currentUser = DEMO_USER; return currentUser; });
   }
   function signOut() {
-    return client().then(function (c) { return c.auth.signOut(); }).catch(function () {}).then(function () { location.href = '/customer-auth/Auth.html'; });
+    return client().then(function (c) { return c.auth.signOut({ scope: 'local' }); }).catch(function () {}).then(function () { location.href = '/customer-auth/Auth.html'; });
   }
   function initials(name) { return String(name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w[0].toUpperCase(); }).join(''); }
   function avatarHtml(u, size) {
     size = size || 40;
+    if (u && u.guest) return '<span class="w-full h-full flex items-center justify-center bg-light-surface-container-high text-light-on-surface-variant"><span class="material-symbols-outlined" style="font-size:' + Math.round(size * 0.6) + 'px" aria-hidden="true">person</span></span>';
     if (u && u.avatar) return '<img src="' + esc(u.avatar) + '" alt="' + esc(u.name) + '" referrerpolicy="no-referrer" class="w-full h-full object-cover">';
     return '<span class="w-full h-full flex items-center justify-center bg-light-primary text-light-on-primary font-headline" style="font-size:' + Math.round(size * 0.38) + 'px">' + esc(initials(u && u.name)) + '</span>';
   }
@@ -370,7 +372,8 @@
     document.querySelectorAll('[data-user-name]').forEach(function (el) { el.textContent = el.getAttribute('data-user-name') === 'first' ? String(u.name).split(' ')[0] : u.name; });
     document.querySelectorAll('[data-user-email]').forEach(function (el) { el.textContent = u.email || ''; });
     document.querySelectorAll('[data-user-avatar]').forEach(function (el) { el.innerHTML = avatarHtml(u, el.offsetWidth || 40); });
-    document.querySelectorAll('[data-demo-only]').forEach(function (el) { el.classList.toggle('hidden', !u.demo); });
+    document.querySelectorAll('[data-demo-only],[data-guest-only]').forEach(function (el) { el.classList.toggle('hidden', !u.demo); });
+    document.querySelectorAll('[data-auth-only]').forEach(function (el) { el.classList.toggle('hidden', !!u.demo); });
   }
 
   // ---------- UI helpers ----------
@@ -527,14 +530,15 @@
           '<button type="button" data-open-notif aria-label="Notifikasi" class="relative inline-flex items-center justify-center w-11 h-11 rounded-full border border-light-outline-variant hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span><span data-notif-badge data-count class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-light-error text-light-on-error text-[10px] font-label flex items-center justify-center">0</span></button>' +
           '<div class="relative" data-menu>' +
             '<button type="button" data-menu-toggle aria-haspopup="menu" aria-expanded="false" class="flex items-center gap-2 min-h-[44px] pl-1 pr-3 rounded-full border border-light-outline-variant hover:bg-light-surface-container-low">' +
-              '<span data-user-avatar class="w-9 h-9 rounded-full overflow-hidden inline-block"></span><span data-user-name="first" class="font-label text-label-lg text-light-on-surface">Rizky</span><span class="material-symbols-outlined text-[18px]" aria-hidden="true">expand_more</span></button>' +
+              '<span data-user-avatar class="w-9 h-9 rounded-full overflow-hidden inline-block"></span><span data-user-name="first" class="font-label text-label-lg text-light-on-surface"></span><span class="material-symbols-outlined text-[18px]" aria-hidden="true">expand_more</span></button>' +
             '<div data-menu-panel role="menu" class="hidden absolute right-0 mt-2 w-60 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-lg p-2">' +
               '<div class="px-3 py-2 border-b border-light-outline-variant mb-1"><p data-user-name class="font-title text-title-md text-light-on-surface truncate"></p><p data-user-email class="font-body text-label-md text-light-on-surface-variant truncate"></p></div>' +
               '<a role="menuitem" href="/customer-profile/Profil.html" class="flex items-center gap-2 px-3 py-2 rounded-md hover:bg-light-surface-container-low font-label text-label-lg"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">person</span>Profil Saya</a>' +
               '<a role="menuitem" href="/customer-bookings/BookingSaya.html" class="flex items-center gap-2 px-3 py-2 rounded-md hover:bg-light-surface-container-low font-label text-label-lg"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">confirmation_number</span>Booking Saya</a>' +
               '<a role="menuitem" href="/index.html?stay=1" class="flex items-center gap-2 px-3 py-2 rounded-md hover:bg-light-surface-container-low font-label text-label-lg"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">public</span>Landing Page</a>' +
               '<a role="menuitem" href="/admin/" class="flex items-center gap-2 px-3 py-2 rounded-md hover:bg-light-surface-container-low font-label text-label-lg"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">storefront</span>Panel Mitra Venue</a>' +
-              '<button role="menuitem" type="button" data-signout class="w-full flex items-center gap-2 px-3 py-2 rounded-md hover:bg-light-error-container text-light-error font-label text-label-lg"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span>Keluar</button>' +
+              '<a role="menuitem" data-guest-only href="/customer-auth/Auth.html" class="hidden flex items-center gap-2 px-3 py-2 rounded-md bg-light-primary text-light-on-primary font-label text-label-lg"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">login</span>Masuk / Daftar</a>' +
+              '<button role="menuitem" type="button" data-auth-only data-signout class="w-full flex items-center gap-2 px-3 py-2 rounded-md hover:bg-light-error-container text-light-error font-label text-label-lg"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span>Keluar</button>' +
             '</div></div>' +
         '</div></div>';
     document.body.insertBefore(nav, document.body.firstChild);
@@ -704,7 +708,17 @@
       t = e.target.closest('[data-signout]'); if (t) { e.preventDefault(); signOut(); return; }
     });
     syncBadges();
-    if (page) getUser().then(bindUser);
+    if (page) {
+      getUser().then(bindUser);
+      // Ikuti status login dari tab lain (masuk/keluar/perpanjang sesi) tanpa perlu muat ulang.
+      client().then(function (c) {
+        c.auth.onAuthStateChange(function (ev, sess) {
+          if (ev === 'INITIAL_SESSION') return;
+          var u = toProfile(sess && sess.user) || DEMO_USER;
+          if (!currentUser || u.id !== currentUser.id || u.name !== currentUser.name) { currentUser = u; bindUser(u); }
+        });
+      }).catch(function () {});
+    }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 

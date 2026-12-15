@@ -201,7 +201,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <script>
     (function () {
       var C = window.Courty, esc = C.esc, main = document.getElementById('main');
-      var SECTIONS = [['overview', 'dashboard', 'Ringkasan'], ['schedule', 'calendar_view_week', 'Jadwal'], ['bookings', 'receipt_long', 'Booking'], ['reviews', 'reviews', 'Ulasan'], ['courts', 'grid_view', 'Lapangan & Harga'], ['venue', 'storefront', 'Profil & Foto']];
+      var SECTIONS = [['overview', 'dashboard', 'Ringkasan'], ['scan', 'qr_code_scanner', 'Scan Tiket'], ['schedule', 'calendar_view_week', 'Jadwal'], ['bookings', 'receipt_long', 'Booking'], ['reviews', 'reviews', 'Ulasan'], ['courts', 'grid_view', 'Lapangan & Harga'], ['venue', 'storefront', 'Profil & Foto']];
       var state = { section: (location.hash || '#overview').slice(1), venueId: null, date: C.todayISO(0) };
       var sb = null, myVenues = [], V = null, courts = [], bookings = [];
 
@@ -654,12 +654,147 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         };
       }
 
+
+      // ---------- Scan tiket QR (tanda pemesan sudah datang) ----------
+      var scanner = { stream: null, raf: 0, detector: null, last: '', lastAt: 0 }, checkedLog = [];
+      var JSQR = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';
+      function loadJsQR() {
+        if (window.jsQR) return Promise.resolve();
+        return new Promise(function (res, rej) { var sc = document.createElement('script'); sc.src = JSQR; sc.onload = res; sc.onerror = function () { rej(new Error('Pembaca QR gagal dimuat.')); }; document.head.appendChild(sc); });
+      }
+      function stopScanner() {
+        cancelAnimationFrame(scanner.raf); scanner.raf = 0;
+        if (scanner.stream) { scanner.stream.getTracks().forEach(function (t) { t.stop(); }); scanner.stream = null; }
+      }
+      function parseCode(txt) {
+        txt = String(txt || '').trim();
+        var m = txt.match(/^COURTY\|(.+)$/i); if (m) txt = m[1];
+        return txt.toUpperCase().replace(/\s+/g, '');
+      }
+      function buzz(p) { try { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(p); } catch (e) {} }
+      function nowJkt() { var d = new Date(Date.now() + 7 * 3600e3); return d.getUTCHours() + d.getUTCMinutes() / 60; }
+      function scanView() {
+        main.innerHTML =
+          '<div class="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-gutter-lg items-start">' +
+            '<section class="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">' +
+              '<div class="flex items-center justify-between gap-2"><h2 class="font-title text-title-lg">Scan QR tiket</h2><span id="cam-state" class="font-label text-label-sm text-light-on-surface-variant"></span></div>' +
+              '<div class="relative aspect-square sm:aspect-[4/3] rounded-lg overflow-hidden bg-black">' +
+                '<video id="cam" playsinline muted class="absolute inset-0 w-full h-full object-cover"></video>' +
+                '<div class="absolute inset-0 flex items-center justify-center pointer-events-none"><div class="w-3/5 aspect-square rounded-2xl border-4 border-white/90 shadow-[0_0_0_9999px_rgba(0,0,0,.35)] relative overflow-hidden"><span class="absolute inset-x-0 h-0.5 bg-light-secondary-container shadow-[0_0_12px_#ACF847] animate-[scanline_2s_ease-in-out_infinite]"></span></div></div>' +
+                '<div id="cam-msg" class="absolute inset-0 hidden flex-col items-center justify-center gap-3 p-gutter-lg text-center bg-light-surface-container-high"></div>' +
+              '</div>' +
+              '<div class="flex flex-wrap gap-2"><button type="button" id="cam-start" class="inline-flex items-center gap-1 min-h-[44px] px-5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">photo_camera</span>Nyalakan kamera</button>' +
+                '<button type="button" id="cam-stop" class="hidden inline-flex items-center gap-1 min-h-[44px] px-5 rounded-full border border-light-outline-variant font-label text-label-lg"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">videocam_off</span>Matikan</button></div>' +
+              '<form id="manual" class="flex gap-2 pt-gutter-sm border-t border-light-outline-variant"><label class="flex-1 flex flex-col gap-1"><span class="font-label text-label-sm text-light-on-surface-variant">Atau ketik kode booking</span><input name="code" placeholder="mis. SUD-12345" autocomplete="off" class="min-h-[44px] rounded-full border-light-outline-variant font-mono uppercase focus:border-light-primary focus:ring-light-primary"></label><button type="submit" class="self-end min-h-[44px] px-5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-lg">Cek</button></form>' +
+              '<p class="font-body text-label-md text-light-on-surface-variant">Minta pemesan membuka <b>Booking Saya → Tiket QR</b> lalu arahkan QR ke kamera. Hanya booking dari akun Courty yang bisa di-scan (booking tamu tersimpan di HP pemesan saja).</p>' +
+            '</section>' +
+            '<section class="flex flex-col gap-gutter-md"><div id="scan-result">' + emptyResult() + '</div>' +
+              '<div><h3 class="font-title text-title-md mb-2">Check-in hari ini</h3><ul id="checked-list" class="flex flex-col gap-2"></ul></div></section>' +
+          '</div>';
+        if (!document.getElementById('scanline-kf')) { var st = document.createElement('style'); st.id = 'scanline-kf'; st.textContent = '@keyframes scanline{0%{top:4%}50%{top:94%}100%{top:4%}}'; document.head.appendChild(st); }
+        drawChecked();
+        document.getElementById('cam-start').onclick = startScanner;
+        document.getElementById('cam-stop').onclick = function () { stopScanner(); camUi(false); };
+        document.getElementById('manual').onsubmit = function (e) { e.preventDefault(); var c = parseCode(e.target.code.value); if (c) lookup(c); };
+        startScanner();
+      }
+      function emptyResult() {
+        return '<div class="p-gutter-xl rounded-xl border-2 border-dashed border-light-outline-variant text-center flex flex-col items-center gap-2"><span class="material-symbols-outlined text-[44px] text-light-on-surface-variant" aria-hidden="true">qr_code_2</span><p class="font-title text-title-md">Belum ada tiket di-scan</p><p class="font-body text-body-md text-light-on-surface-variant">Detail pemesan muncul di sini setelah QR terbaca.</p></div>';
+      }
+      function camUi(on, msg) {
+        var m = document.getElementById('cam-msg'); if (!m) return;
+        document.getElementById('cam-start').classList.toggle('hidden', on);
+        document.getElementById('cam-stop').classList.toggle('hidden', !on);
+        document.getElementById('cam-state').textContent = on ? '● Kamera aktif' : '';
+        if (msg) { m.innerHTML = msg; m.classList.remove('hidden'); m.classList.add('flex'); } else { m.classList.add('hidden'); m.classList.remove('flex'); }
+      }
+      function startScanner() {
+        stopScanner();
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { camUi(false, '<span class="material-symbols-outlined text-[36px]" aria-hidden="true">no_photography</span><p class="font-body text-body-md">Browser ini tidak mendukung kamera. Gunakan isian kode booking di bawah.</p>'); return; }
+        camUi(false, C.loaderHTML('Menyalakan kamera', 44));
+        var detectorP = ('BarcodeDetector' in window) ? window.BarcodeDetector.getSupportedFormats().then(function (f) { if (f.indexOf('qr_code') >= 0) scanner.detector = new window.BarcodeDetector({ formats: ['qr_code'] }); else return loadJsQR(); }).catch(loadJsQR) : loadJsQR();
+        Promise.all([detectorP, navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 } }, audio: false })]).then(function (r) {
+          if (state.section !== 'scan') { r[1].getTracks().forEach(function (t) { t.stop(); }); return; }
+          scanner.stream = r[1];
+          var v = document.getElementById('cam'); v.srcObject = scanner.stream; return v.play().then(function () { camUi(true); tick(); });
+        }).catch(function (e) {
+          var denied = e && (e.name === 'NotAllowedError' || e.name === 'SecurityError');
+          camUi(false, '<span class="material-symbols-outlined text-[36px] text-light-error" aria-hidden="true">' + (denied ? 'videocam_off' : 'error') + '</span><p class="font-body text-body-md">' + (denied ? 'Izin kamera ditolak. Izinkan kamera untuk situs ini di pengaturan browser, lalu tekan "Nyalakan kamera".' : e && e.name === 'NotFoundError' ? 'Kamera tidak ditemukan di perangkat ini.' : esc((e && e.message) || 'Kamera tidak bisa dibuka.')) + '</p><p class="font-body text-label-md text-light-on-surface-variant">Kode booking tetap bisa diketik manual.</p>');
+        });
+      }
+      var cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true });
+      function tick() {
+        var v = document.getElementById('cam'); if (!v || !scanner.stream) return;
+        var done = function (txt) { if (txt) onScan(txt); scanner.raf = requestAnimationFrame(tick); };
+        if (v.readyState < 2) { scanner.raf = requestAnimationFrame(tick); return; }
+        if (scanner.detector) { scanner.detector.detect(v).then(function (codes) { done(codes[0] && codes[0].rawValue); }).catch(function () { done(null); }); return; }
+        var w = Math.min(640, v.videoWidth), h = Math.round(v.videoHeight * w / v.videoWidth); cv.width = w; cv.height = h; cx.drawImage(v, 0, 0, w, h);
+        var img = cx.getImageData(0, 0, w, h), q = window.jsQR && window.jsQR(img.data, w, h, { inversionAttempts: 'dontInvert' });
+        done(q && q.data);
+      }
+      function onScan(txt) {
+        var code = parseCode(txt), now = Date.now();
+        if (code === scanner.last && now - scanner.lastAt < 15000) return;   // QR yang sama tidak dibaca ulang selama 15 detik
+        scanner.last = code; scanner.lastAt = now;
+        buzz(60);
+        lookup(code);
+      }
+      function lookup(code) {
+        var box = document.getElementById('scan-result'); box.innerHTML = '<div class="p-gutter-xl rounded-xl border border-light-outline-variant bg-light-surface-container-lowest flex justify-center">' + C.loaderHTML('Memeriksa tiket ' + code) + '</div>';
+        var b = bookings.filter(function (x) { return String(x.code).toUpperCase() === code; })[0];
+        (b ? Promise.resolve(b) : sb.from('bookings').select('*,courts(name)').eq('venue_id', state.venueId).eq('code', code).maybeSingle().then(function (r) { if (r.error) throw r.error; if (r.data) { b = C.normBooking(r.data); bookings.push(b); } return b; }))
+          .then(function (bk) { showResult(bk, code); })
+          .catch(function (e) { showResult(null, code, e.message); });
+      }
+      function showResult(b, code, err) {
+        var box = document.getElementById('scan-result'); if (!box) return;
+        function card(tone, icon, title, sub, body, actions) {
+          var t = { ok: 'border-success bg-success-container/40', warn: 'border-warning bg-warning-container/50', bad: 'border-light-error bg-light-error-container/50' }[tone];
+          var ic = { ok: 'text-success', warn: 'text-warning', bad: 'text-light-error' }[tone];
+          return '<div class="rounded-xl border-2 ' + t + ' p-gutter-lg flex flex-col gap-gutter-md courty-drop"><div class="flex items-start gap-3"><span class="material-symbols-outlined text-[40px] ' + ic + '" style="font-variation-settings:\'FILL\' 1" aria-hidden="true">' + icon + '</span><div><p class="font-title text-title-lg">' + title + '</p><p class="font-body text-body-md text-light-on-surface-variant">' + sub + '</p></div></div>' + (body || '') + (actions || '') + '</div>';
+        }
+        if (!b) { box.innerHTML = card('bad', 'cancel', 'Tiket tidak ditemukan', 'Kode <b class="font-mono">' + esc(code) + '</b> tidak terdaftar di ' + esc(V.name) + '.' + (err ? ' (' + esc(err) + ')' : ''), '<p class="font-body text-body-md">Pastikan pemesan membuka tiket venue yang benar dan memesan dengan akun Courty (bukan mode tamu).</p>'); return; }
+        var today = C.todayISO(0), nh = nowJkt(), mins = Math.round((b.start_hour - nh) * 60);
+        var info = '<dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 font-body text-body-md bg-light-surface-container-lowest rounded-lg p-gutter-md">' +
+          '<dt class="text-light-on-surface-variant">Pemesan</dt><dd class="font-label text-label-lg">' + esc(b.customer_name || 'Pelanggan') + '</dd>' +
+          '<dt class="text-light-on-surface-variant">Kode</dt><dd class="font-mono">' + esc(b.code) + '</dd>' +
+          '<dt class="text-light-on-surface-variant">Lapangan</dt><dd>' + esc((b.courts || {}).name || '') + '</dd>' +
+          '<dt class="text-light-on-surface-variant">Jadwal</dt><dd>' + new Date(b.play_date + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' }) + ', ' + C.hourLabel(b.start_hour) + '–' + C.hourLabel(b.start_hour + b.hours) + ' WIB</dd>' +
+          '<dt class="text-light-on-surface-variant">Pembayaran</dt><dd>' + C.rp(b.total) + ' • ' + esc(C.METHOD_LABEL ? (C.METHOD_LABEL[b.payment_method] || b.payment_method) : b.payment_method) + '</dd></dl>';
+        var btn = '<button type="button" id="do-checkin" class="w-full min-h-[52px] inline-flex items-center justify-center gap-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container"><span class="material-symbols-outlined" aria-hidden="true">how_to_reg</span>Konfirmasi check-in</button>';
+        if (b.status === 'cancelled') box.innerHTML = card('bad', 'block', 'Booking sudah dibatalkan', 'Tiket ini tidak berlaku lagi.', info);
+        else if (b.status === 'checked_in') box.innerHTML = card('warn', 'how_to_reg', 'Sudah check-in', 'Pemesan ini sudah ditandai datang sebelumnya.', info);
+        else if (b.status === 'completed') box.innerHTML = card('warn', 'task_alt', 'Booking sudah selesai', 'Jadwal main ini sudah ditandai selesai.', info);
+        else if (b.play_date !== today) box.innerHTML = card('warn', 'event_busy', b.play_date < today ? 'Jadwal sudah lewat' : 'Bukan jadwal hari ini', 'Tiket berlaku untuk ' + new Date(b.play_date + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + '.', info);
+        else if (nh >= b.start_hour + b.hours) box.innerHTML = card('warn', 'schedule', 'Jam main sudah berakhir', 'Booking ini berakhir pukul ' + C.hourLabel(b.start_hour + b.hours) + '.', info, btn);
+        else box.innerHTML = card('ok', 'verified', 'Tiket valid', mins > 0 ? 'Datang ' + (mins >= 60 ? Math.floor(mins / 60) + ' jam ' : '') + (mins % 60 ? mins % 60 + ' menit ' : '') + 'sebelum jadwal.' : mins > -15 ? 'Tepat waktu.' : 'Terlambat ' + (-mins) + ' menit.', info, btn);
+        var cb = document.getElementById('do-checkin');
+        if (cb) cb.onclick = function () {
+          C.btnBusy(cb, true, 'Menyimpan check-in…');
+          sb.rpc('admin_set_status', { p_id: b.id, p_status: 'checked_in' }).then(function (r) {
+            if (r.error) throw r.error; Object.assign(b, C.normBooking(r.data));
+            checkedLog.unshift({ b: b, at: new Date() }); drawChecked();
+            box.innerHTML = card('ok', 'check_circle', 'Check-in berhasil', esc(b.customer_name || 'Pemesan') + ' tercatat sudah datang. Silakan arahkan ke ' + esc((b.courts || {}).name || 'lapangan') + '.', info);
+            buzz([40, 60, 40]); C.toast('Check-in ' + b.code + ' berhasil');
+          }).catch(function (e) { C.btnBusy(cb, false); C.toast('Gagal: ' + e.message, 'error'); });
+        };
+      }
+      function drawChecked() {
+        var ul = document.getElementById('checked-list'); if (!ul) return;
+        var today = C.todayISO(0), list = bookings.filter(function (b) { return b.play_date === today && b.status === 'checked_in'; }).sort(function (a, b) { return a.start_hour - b.start_hour; });
+        ul.innerHTML = list.length ? list.map(function (b) {
+          return '<li class="flex items-center gap-3 p-3 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant"><span class="material-symbols-outlined text-success" style="font-variation-settings:\'FILL\' 1" aria-hidden="true">check_circle</span><span class="flex-1 min-w-0"><span class="block font-label text-label-lg truncate">' + esc(b.customer_name || 'Pelanggan') + '</span><span class="block font-body text-label-md text-light-on-surface-variant">' + esc((b.courts || {}).name || '') + ' • ' + C.hourLabel(b.start_hour) + '–' + C.hourLabel(b.start_hour + b.hours) + '</span></span><span class="font-mono text-label-sm text-light-on-surface-variant">' + esc(b.code) + '</span></li>';
+        }).join('') : '<li class="font-body text-body-md text-light-on-surface-variant">Belum ada pemesan yang check-in hari ini.</li>';
+      }
+      window.addEventListener('pagehide', stopScanner);
+
       function route() {
         if (!V) return;
         if (!SECTIONS.some(function (s) { return s[0] === state.section; })) state.section = 'overview';
         document.getElementById('nav').innerHTML = navHtml();
         document.getElementById('page-title').textContent = SECTIONS.filter(function (s) { return s[0] === state.section; })[0][2];
-        ({ overview: overview, schedule: schedule, bookings: bookingsList, reviews: reviewsView, courts: courtsView, venue: venueView })[state.section]();
+        stopScanner();
+        ({ overview: overview, scan: scanView, schedule: schedule, bookings: bookingsList, reviews: reviewsView, courts: courtsView, venue: venueView })[state.section]();
       }
 
       // ---------- Mulai ----------

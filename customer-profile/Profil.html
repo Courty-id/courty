@@ -175,7 +175,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <!-- Banner mode demo -->
         <div data-demo-only class="hidden rounded-lg bg-info-container text-on-info-container p-gutter-md flex items-start gap-gutter-sm">
           <span class="material-symbols-outlined" aria-hidden="true">info</span>
-          <p class="font-body text-body-md flex-1">Kamu sedang melihat <b>profil contoh</b>. Masuk agar booking dan favorit tersimpan di akunmu.</p>
+          <p class="font-body text-body-md flex-1">Kamu belum masuk. Masuk agar booking, favorit, dan ulasan tersimpan di akunmu.</p>
           <a href="/customer-auth/Auth.html" class="shrink-0 font-label text-label-lg underline">Masuk</a>
         </div>
 
@@ -183,8 +183,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <section class="flex lg:flex-col items-center lg:text-center gap-gutter-md bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg">
           <span data-user-avatar class="inline-flex w-16 h-16 lg:w-24 lg:h-24 rounded-full overflow-hidden border border-light-outline-variant shrink-0"></span>
           <div class="min-w-0 flex-1">
-            <h2 data-user-name class="font-title text-title-lg text-light-on-surface truncate">Rizky Pratama</h2>
-            <p data-user-email class="font-body text-body-md text-light-on-surface-variant truncate">rizky.pratama@email.com</p>
+            <h2 data-user-name class="font-title text-title-lg text-light-on-surface truncate">&nbsp;</h2>
+            <p data-user-email class="font-body text-body-md text-light-on-surface-variant truncate">&nbsp;</p>
             <span class="inline-flex items-center gap-1 mt-1 px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm"><span class="material-symbols-outlined text-[14px]" aria-hidden="true">verified</span><span id="provider-label">Member Surabaya</span></span>
           </div>
           <button type="button" data-action="edit" class="shrink-0 lg:w-full inline-flex items-center justify-center gap-1 min-h-[40px] px-4 rounded-full border border-light-outline-variant font-label text-label-md hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span><span class="hidden sm:inline lg:inline">Edit Profil</span></button>
@@ -249,7 +249,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       C.getUser().then(function (u) {
         user = u;
-        document.getElementById('provider-label').textContent = u.demo ? 'Profil contoh' : u.provider === 'google' ? 'Masuk dengan Google' : 'Member Surabaya';
+        document.getElementById('provider-label').textContent = u.demo ? 'Tamu' : u.provider === 'google' ? 'Masuk dengan Google' : 'Member Surabaya';
         document.getElementById('signout-label').textContent = u.demo ? 'Masuk / Daftar' : 'Keluar';
       });
 
