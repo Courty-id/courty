@@ -160,40 +160,47 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
 </head>
-<body class="bg-light-surface-container-low text-light-on-surface font-body antialiased">
-  <div class="min-h-screen lg:grid lg:grid-cols-[248px_1fr]">
-
-    <!-- Sidebar -->
-    <aside class="bg-light-inverse-surface text-light-inverse-on-surface lg:min-h-screen lg:sticky lg:top-0 lg:h-screen flex lg:flex-col">
-      <div class="flex items-center gap-2 px-4 lg:px-5 h-16 shrink-0">
-        <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-secondary-container text-light-primary">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 6.5C16.5 5 14.4 4 12 4C7.58 4 4 7.58 4 12C4 16.42 7.58 20 12 20C14.4 20 16.5 19 18 17.5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></path><path d="M9 12H16" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path><circle cx="18.5" cy="12" r="2.2" fill="#005137"></circle></svg>
-        </span>
-        <span class="hidden sm:block"><span class="block font-headline text-title-md leading-tight">Courty</span><span class="block font-label text-label-sm opacity-70">Mitra Venue</span></span>
-      </div>
-      <nav id="nav" aria-label="Menu admin" class="flex-1 flex lg:flex-col gap-1 px-2 lg:px-3 py-2 overflow-x-auto"></nav>
-      <div class="hidden lg:block p-4 border-t border-white/10">
-        <p data-user-name class="font-label text-label-lg truncate"></p>
-        <p data-user-email class="font-body text-label-md opacity-70 truncate"></p>
-        <div class="flex gap-3 mt-2 font-label text-label-md">
-          <a href="/customer-home/Beranda.html" class="underline opacity-80 hover:opacity-100">Situs Courty</a>
-          <button type="button" data-signout class="underline opacity-80 hover:opacity-100">Keluar</button>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col">
+    <header class="relative lg:sticky top-0 z-30 w-full bg-light-surface-container-lowest/90 backdrop-blur-md border-b border-light-outline-variant px-4 lg:px-gutter-xl py-3 lg:py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-md lg:gap-gutter-lg min-w-0">
+        <a href="#overview" class="inline-flex items-center gap-gutter-sm shrink-0" aria-label="Courty Owner Portal">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-primary text-light-on-primary"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 6.5C16.5 5 14.4 4 12 4C7.58 4 4 7.58 4 12C4 16.42 7.58 20 12 20C14.4 20 16.5 19 18 17.5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></path><path d="M9 12H16" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path><circle cx="18.5" cy="12" r="2.2" fill="#84CC16"></circle></svg></span>
+          <span class="hidden sm:block"><span class="block font-headline text-title-md leading-tight text-light-on-surface">Courty</span><span class="block font-label text-label-sm leading-none text-light-primary">Owner Portal</span></span>
+        </a>
+        <div class="min-w-0">
+          <h1 id="page-title" class="font-headline text-title-lg lg:text-headline-md text-light-on-surface truncate">Overview</h1>
+          <p id="page-sub" class="font-body text-label-md lg:text-body-md text-light-on-surface-variant truncate"></p>
         </div>
       </div>
-    </aside>
+      <div class="w-full lg:w-auto flex flex-nowrap lg:flex-wrap items-center gap-gutter-sm overflow-x-auto [scrollbar-width:none]">
+        <div id="page-actions" class="flex flex-nowrap lg:flex-wrap items-center gap-gutter-sm shrink-0"></div>
+        <label id="venue-pick-wrap" class="hidden items-center gap-2"><span class="sr-only">Venue</span><select id="venue-pick" class="min-h-[40px] rounded-full border-light-outline-variant font-label text-label-md"></select></label>
+        <a id="public-link" href="/customer-venue/DetailVenue.html" target="_blank" rel="noopener" title="Lihat halaman venue" class="inline-flex items-center gap-1 min-h-[40px] px-3 xl:px-4 rounded-full border border-light-outline-variant font-label text-label-md hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span><span class="hidden xl:inline">Lihat halaman venue</span></a>
+        <a href="/customer-home/Beranda.html" title="Buka Situs Courty" class="inline-flex items-center gap-1 min-h-[40px] px-3 xl:px-4 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-primary font-label text-label-md hover:bg-light-surface-variant"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">public</span><span class="hidden xl:inline">Buka Situs Courty</span></a>
+      </div>
+    </header>
+    <nav id="nav-m" aria-label="Menu admin" class="lg:hidden sticky top-0 z-20 flex gap-1 overflow-x-auto px-4 py-2 bg-light-surface-container-lowest/95 backdrop-blur border-b border-light-outline-variant [scrollbar-width:none]"></nav>
 
-    <div class="min-w-0 flex flex-col">
-      <header class="sticky top-0 z-30 bg-light-surface-container-lowest/95 backdrop-blur border-b border-light-outline-variant px-4 lg:px-8 h-16 flex items-center gap-gutter-md">
-        <h1 id="page-title" class="font-headline text-title-lg text-light-on-surface">Ringkasan</h1>
-        <label id="venue-pick-wrap" class="hidden ml-auto items-center gap-2">
-          <span class="sr-only">Venue</span>
-          <select id="venue-pick" class="min-h-[40px] rounded-full border-light-outline-variant font-label text-label-lg"></select>
-        </label>
-        <span id="venue-name" class="ml-auto font-label text-label-lg text-light-on-surface-variant truncate hidden md:inline"></span>
-        <a id="public-link" href="/customer-venue/DetailVenue.html" target="_blank" rel="noopener" class="hidden sm:inline-flex items-center gap-1 min-h-[40px] px-4 rounded-full border border-light-outline-variant font-label text-label-md hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span>Lihat halaman venue</a>
-        <a href="/customer-home/Beranda.html" class="inline-flex items-center gap-1 min-h-[40px] px-4 rounded-full bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">public</span>Buka Situs Courty</a>
-      </header>
-      <main id="main" class="flex-1 p-4 lg:p-8"></main>
+    <div class="flex-1 flex">
+      <div class="hidden lg:block relative p-4 shrink-0">
+        <aside class="sticky top-[104px] h-[calc(100vh-120px)] w-64 flex flex-col justify-between bg-light-surface-container-lowest/85 backdrop-blur-md rounded-xl border border-light-outline-variant shadow-lg p-gutter-lg">
+          <nav id="nav" aria-label="Menu admin" class="flex flex-col gap-1"></nav>
+          <div class="flex flex-col gap-gutter-sm">
+            <div class="p-3 rounded-lg bg-light-surface-container-low border border-light-outline-variant">
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm mb-1"><span class="material-symbols-outlined text-[14px]" aria-hidden="true">verified</span>Mitra Courty</span>
+              <p id="venue-name" class="font-title text-title-md text-light-on-surface truncate"></p>
+              <p id="venue-area" class="font-body text-label-md text-light-on-surface-variant truncate"></p>
+            </div>
+            <div class="px-1">
+              <p data-user-name class="font-label text-label-md truncate"></p>
+              <p data-user-email class="font-body text-label-sm text-light-on-surface-variant truncate"></p>
+              <div class="flex gap-3 mt-1 font-label text-label-md"><a href="/customer-home/Beranda.html" class="text-light-primary hover:underline">Situs Courty</a><button type="button" data-signout class="text-light-error hover:underline">Keluar</button></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+      <main id="main" class="flex-1 min-w-0 p-4 lg:p-gutter-xl lg:pl-gutter-md"></main>
     </div>
   </div>
 
@@ -201,14 +208,27 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <script>
     (function () {
       var C = window.Courty, esc = C.esc, main = document.getElementById('main');
-      var SECTIONS = [['overview', 'dashboard', 'Ringkasan'], ['scan', 'qr_code_scanner', 'Scan Tiket'], ['schedule', 'calendar_view_week', 'Jadwal'], ['bookings', 'receipt_long', 'Booking'], ['reviews', 'reviews', 'Ulasan'], ['courts', 'grid_view', 'Lapangan & Harga'], ['venue', 'storefront', 'Profil & Foto']];
-      var state = { section: (location.hash || '#overview').slice(1), venueId: null, date: C.todayISO(0) };
+      var SECTIONS = [['overview', 'dashboard', 'Overview'], ['schedule', 'calendar_month', 'Jadwal Lapangan'], ['bookings', 'receipt_long', 'Booking & Check-in'], ['scan', 'qr_code_scanner', 'Pindai QR Tiket'], ['courts', 'sports_tennis', 'Lapangan & Harga'], ['venue', 'storefront', 'Profil & Foto Venue'], ['finance', 'payments', 'Keuangan'], ['reviews', 'reviews', 'Ulasan']];
+      var COMMISSION = 0.08;   // asumsi komisi platform (prototipe)
+      function todayLong() { return new Date(C.todayISO(0) + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); }
+      function btnPrimary(href, icon, label) { return '<a href="' + href + '" class="inline-flex items-center gap-1.5 min-h-[40px] px-4 rounded-full bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">' + icon + '</span>' + label + '</a>'; }
+      var HEAD = {
+        overview: function () { return ['Overview Bisnis Venue', todayLong() + ' • Asia/Jakarta (WIB)', '<div role="group" aria-label="Periode" class="inline-flex p-1 rounded-full bg-light-surface-container-low border border-light-outline-variant">' + [['today', 'Hari Ini'], ['7d', '7 Hari'], ['30d', '30 Hari']].map(function (x) { return '<button type="button" data-period="' + x[0] + '" class="min-h-8 px-4 rounded-full font-label text-label-md ' + (state.period === x[0] ? 'bg-light-primary text-light-on-primary' : 'text-light-on-surface-variant hover:text-light-on-surface') + '">' + x[1] + '</button>'; }).join('') + '</div>' + btnPrimary('#schedule', 'calendar_month', 'Kelola Jadwal')]; },
+        schedule: function () { return ['Manajemen Jadwal Lapangan', 'Arahkan kursor untuk melihat jam tepat • klik booking untuk check-in atau detail', btnPrimary('#scan', 'qr_code_scanner', 'Pindai QR')]; },
+        bookings: function () { return ['Booking & Check-in Pelanggan', 'Verifikasi kode QR pelanggan saat kedatangan, atau check-in langsung dari daftar.', btnPrimary('#scan', 'qr_code_scanner', 'Pindai / Check-in QR')]; },
+        scan: function () { return ['Pindai QR Tiket', 'Arahkan QR tiket pelanggan ke kamera, scan dari foto, atau ketik kode booking.', '']; },
+        courts: function () { return ['Lapangan & Harga', 'Foto wajib agar lapangan tayang • atur tarif siang dan malam per lapangan', '']; },
+        venue: function () { return ['Profil & Foto Venue', 'Informasi yang dilihat pelanggan di halaman venue Courty.', '']; },
+        finance: function () { return ['Keuangan Venue', 'Transparansi pendapatan kotor (gross), komisi platform, dan estimasi pencairan bersih (net).', '']; },
+        reviews: function () { return ['Ulasan Pemain', 'Balas ulasan agar calon pemain melihat venue yang responsif.', '']; }
+      };
+      var state = { section: (location.hash || '#overview').slice(1), venueId: null, date: C.todayISO(0), period: 'today' };
       var sb = null, myVenues = [], V = null, courts = [], bookings = [];
 
-      function navHtml() {
-        return SECTIONS.map(function (s) {
-          var on = s[0] === state.section;
-          return '<a href="#' + s[0] + '" class="shrink-0 flex items-center gap-2 min-h-[40px] px-3 rounded-md font-label text-label-lg ' + (on ? 'bg-white/15 text-white' : 'text-white/75 hover:bg-white/10 hover:text-white') + '"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">' + s[1] + '</span><span class="' + (on ? '' : 'hidden sm:inline') + '">' + s[2] + '</span></a>';
+      function navHtml(mobile) {
+        return SECTIONS.map(function (x) {
+          var on = x[0] === state.section;
+          return '<a href="#' + x[0] + '"' + (on ? ' aria-current="page"' : '') + ' class="' + (mobile ? 'shrink-0 ' : '') + 'flex items-center gap-3 px-3 py-2.5 rounded-full font-label text-label-md transition-colors ' + (on ? 'bg-light-primary text-light-on-primary shadow-sm' : 'text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface') + '"><span class="material-symbols-outlined text-[20px]" aria-hidden="true"' + (on ? ' style="font-variation-settings:\'FILL\' 1"' : '') + '>' + x[1] + '</span>' + x[2] + '</a>';
         }).join('');
       }
       window.addEventListener('hashchange', function () { state.section = (location.hash || '#overview').slice(1); route(); });
@@ -229,41 +249,70 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           r.forEach(function (x) { if (x.error) throw x.error; });
           V = r[0].data; courts = r[1].data; bookings = r[2].data.map(C.normBooking);
           document.getElementById('venue-name').textContent = V.name;
+          var va = document.getElementById('venue-area'); if (va) va.textContent = (V.area || V.address || '') + (V.open_hours ? ' • ' + V.open_hours : '');
           document.getElementById('public-link').href = '/customer-venue/DetailVenue.html?venue=' + encodeURIComponent(V.id);
         });
       }
       function live(b) { return b.status !== 'cancelled'; }
 
       // ---------- Ringkasan ----------
+      function gross(b) { return (b.subtotal || 0) - (b.discount || 0) + (b.extra_paid || 0); }
+      function periodDays() { var n = state.period === '30d' ? 30 : state.period === '7d' ? 7 : 1, a = []; for (var i = n - 1; i >= 0; i--) a.push(C.todayISO(-i)); return a; }
+      function card(inner, cls) { return '<section class="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant ' + (cls || 'p-gutter-lg') + '">' + inner + '</section>'; }
       function overview() {
-        var today = C.todayISO(0), h = hoursOf(V), activeCourts = courts.filter(function (c) { return c.is_active; }).length || 1;
-        var todayB = bookings.filter(function (b) { return b.play_date === today && live(b); });
-        var hoursBooked = todayB.reduce(function (a, b) { return a + b.hours; }, 0);
-        var occ = Math.round(hoursBooked / (activeCourts * (h[1] - h[0])) * 100);
-        var days = []; for (var i = 6; i >= 0; i--) days.push(C.todayISO(-i));
-        var rev = days.map(function (d) { return bookings.filter(function (b) { return b.play_date === d && live(b); }).reduce(function (a, b) { return a + b.subtotal - b.discount; }, 0); });
-        var week = rev.reduce(function (a, b) { return a + b; }, 0), maxRev = Math.max.apply(null, rev.concat([1]));
-        var cancels = bookings.filter(function (b) { return b.status === 'cancelled' && b.cancelled_at && new Date(b.cancelled_at) > Date.now() - 7 * 864e5; }).length;
-        var upcoming = bookings.filter(function (b) { return live(b) && C.endDate(b) > new Date(); }).slice(0, 8);
-        function kpi(icon, label, value, sub) { return '<div class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg"><div class="flex items-center gap-2 text-light-on-surface-variant font-label text-label-md"><span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">' + icon + '</span>' + label + '</div><p class="font-mono text-headline-md tabular-nums mt-1">' + value + '</p><p class="font-body text-label-md text-light-on-surface-variant">' + sub + '</p></div>'; }
+        var today = C.todayISO(0), yest = C.todayISO(-1), h = hoursOf(V), span = h[1] - h[0];
+        var act = courts.filter(function (c) { return c.is_active; }), nAct = act.length || 1;
+        var days = periodDays(), inP = bookings.filter(function (b) { return live(b) && days.indexOf(b.play_date) >= 0; });
+        var tCount = bookings.filter(function (b) { return live(b) && b.play_date === today; }).length, yCount = bookings.filter(function (b) { return live(b) && b.play_date === yest; }).length;
+        var delta = yCount ? Math.round((tCount - yCount) / yCount * 100) : null;
+        var g = inP.reduce(function (a, b) { return a + gross(b); }, 0), net = Math.round(g * (1 - COMMISSION));
+        var hrs = inP.reduce(function (a, b) { return a + b.hours; }, 0), occ = Math.round(hrs / (nAct * span * days.length) * 100);
+        var plabel = state.period === 'today' ? 'hari ini' : state.period === '7d' ? '7 hari terakhir' : '30 hari terakhir';
+        function kpi(label, value, sub, hi, subTone) {
+          return '<div class="bg-light-surface-container-lowest rounded-xl border ' + (hi ? 'border-light-primary ring-1 ring-light-primary/20' : 'border-light-outline-variant') + ' p-gutter-lg">' +
+            '<span class="font-label text-label-md ' + (hi ? 'text-light-primary' : 'text-light-on-surface-variant') + '">' + label + '</span>' +
+            '<p class="font-mono ' + (String(value).length > 9 ? 'text-title-lg' : 'text-headline-md') + ' tabular-nums mt-1 ' + (hi ? 'text-light-primary' : 'text-light-on-surface') + '">' + value + '</p>' +
+            '<span class="font-label text-label-sm ' + (subTone || 'text-light-on-surface-variant') + '">' + sub + '</span></div>';
+        }
+        // tren 7 hari
+        var wk = []; for (var i = 6; i >= 0; i--) wk.push(C.todayISO(-i));
+        var rev = wk.map(function (d) { return bookings.filter(function (b) { return live(b) && b.play_date === d; }).reduce(function (a, b) { return a + gross(b); }, 0); });
+        var occD = wk.map(function (d) { return Math.round(bookings.filter(function (b) { return live(b) && b.play_date === d; }).reduce(function (a, b) { return a + b.hours; }, 0) / (nAct * span) * 100); });
+        var maxRev = Math.max.apply(null, rev.concat([1]));
+        var bars = '<div class="grid grid-cols-7 gap-2 sm:gap-3 items-end h-48 pt-4 border-b border-light-outline-variant pb-2" role="img" aria-label="Pendapatan 7 hari terakhir">' + rev.map(function (v, i) {
+          var isT = i === 6, d = new Date(wk[i] + 'T00:00:00');
+          return '<div class="flex flex-col items-center gap-1.5 h-full justify-end" title="' + C.rp(v) + ' • okupansi ' + occD[i] + '%"><span class="font-mono text-[10px] text-light-on-surface-variant">' + (v ? (v >= 1e6 ? (v / 1e6).toFixed(1) + 'jt' : Math.round(v / 1000) + 'rb') : '') + '</span>' +
+            '<div class="w-full rounded-t-md ' + (isT ? 'bg-light-primary' : v ? 'bg-light-primary/60' : 'bg-light-surface-variant') + '" style="height:' + Math.max(4, v / maxRev * 100) + '%"></div>' +
+            '<span class="font-label text-label-sm ' + (isT ? 'text-light-primary font-bold' : 'text-light-on-surface-variant') + '">' + (isT ? 'Hari ini' : d.toLocaleDateString('id-ID', { weekday: 'short' })) + '</span></div>';
+        }).join('') + '</div>';
+        // performa lapangan
+        var perf = act.map(function (c) { var mine = inP.filter(function (b) { return b.court_id === c.id; }); return { c: c, rev: mine.reduce(function (a, b) { return a + gross(b); }, 0), occ: Math.round(mine.reduce(function (a, b) { return a + b.hours; }, 0) / (span * days.length) * 100) }; })
+          .sort(function (a, b) { return b.rev - a.rev || b.occ - a.occ; }).slice(0, 4);
+        // booking mendatang hari ini
+        var up = bookings.filter(function (b) { return live(b) && b.play_date === today && C.endDate(b) > new Date(); }).sort(function (a, b) { return a.start_hour - b.start_hour; });
         main.innerHTML =
-          '<div class="grid grid-cols-2 xl:grid-cols-4 gap-gutter-md">' +
-            kpi('event', 'Booking hari ini', todayB.length, hoursBooked + ' jam terisi') +
-            kpi('pie_chart', 'Okupansi hari ini', occ + '%', activeCourts + ' lapangan • ' + (h[1] - h[0]) + ' jam buka') +
-            kpi('payments', 'Pendapatan 7 hari', C.rp(week), 'harga sewa setelah diskon') +
-            kpi('event_busy', 'Pembatalan 7 hari', cancels, 'refund diproses Courty') +
+          '<div class="flex flex-col gap-gutter-xl">' +
+          '<section aria-label="Metrik utama" class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-gutter-md">' +
+            kpi('Booking Hari Ini', tCount, delta == null ? 'Kemarin ' + yCount + ' booking' : (delta >= 0 ? '+' : '') + delta + '% vs kemarin', false, delta == null ? '' : delta >= 0 ? 'text-success' : 'text-light-error') +
+            kpi('Total Booking', inP.length, 'Periode ' + plabel) +
+            kpi('Pendapatan Kotor (Gross)', C.rp(g), 'Sebelum komisi ' + Math.round(COMMISSION * 100) + '%') +
+            kpi('Estimasi Bersih (Net)', C.rp(net), 'Hak milik venue', true, 'text-success') +
+            kpi('Tingkat Okupansi', occ + '%', nAct + ' lapangan aktif • ' + span + ' jam buka') +
+          '</section>' +
+          '<div class="grid grid-cols-1 xl:grid-cols-3 gap-gutter-lg">' +
+            card('<div class="flex items-center justify-between mb-2"><h2 class="font-headline text-title-lg">Tren Pendapatan 7 Hari</h2><span class="font-label text-label-sm text-light-on-surface-variant">arahkan kursor untuk okupansi</span></div>' + bars, 'xl:col-span-2 p-gutter-lg') +
+            card('<h2 class="font-headline text-title-lg mb-gutter-md">Performa Lapangan Terbaik</h2><div class="flex flex-col gap-gutter-sm">' + (perf.length ? perf.map(function (x, i) {
+              return '<div class="flex items-center gap-3 p-3 rounded-lg ' + (i === 0 ? 'bg-light-surface-variant/60' : 'bg-light-surface-container-low') + '">' + (x.c.image_url ? '<img src="' + esc(x.c.image_url) + '" alt="" class="w-11 h-11 rounded-md object-cover shrink-0">' : '') +
+                '<div class="flex-1 min-w-0"><p class="font-title text-title-md truncate">' + esc(x.c.name) + '</p><p class="font-label text-label-sm text-light-on-surface-variant">Okupansi ' + x.occ + '%</p></div><span class="font-mono text-label-lg text-light-primary">' + C.rp(x.rev).replace('Rp ', 'Rp ') + '</span></div>';
+            }).join('') : '<p class="font-body text-body-md text-light-on-surface-variant">Belum ada lapangan aktif.</p>') + '</div>') +
           '</div>' +
-          '<div class="grid xl:grid-cols-[1.2fr_1fr] gap-gutter-lg mt-gutter-lg">' +
-            '<section class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg"><h2 class="font-title text-title-md mb-gutter-md">Pendapatan 7 hari terakhir</h2>' +
-              '<div class="h-48 flex items-end gap-2" role="img" aria-label="Grafik pendapatan harian">' + rev.map(function (v, i) {
-                var d = new Date(days[i] + 'T00:00:00');
-                return '<div class="flex-1 flex flex-col items-center gap-1 h-full justify-end"><span class="font-mono text-[10px] text-light-on-surface-variant">' + (v ? Math.round(v / 1000) + 'rb' : '') + '</span><span class="w-full max-w-[36px] rounded-t bg-light-primary' + (i === 6 ? '' : '/70') + '" style="height:' + Math.max(2, v / maxRev * 100) + '%"></span><span class="font-label text-label-sm text-light-on-surface-variant">' + d.toLocaleDateString('id-ID', { weekday: 'short' }) + '</span></div>';
-              }).join('') + '</div></section>' +
-            '<section class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg"><div class="flex items-center justify-between mb-gutter-md"><h2 class="font-title text-title-md">Booking berikutnya</h2><a href="#schedule" class="font-label text-label-md text-light-primary hover:underline">Lihat jadwal</a></div>' +
-              (upcoming.length ? '<ul class="divide-y divide-light-outline-variant">' + upcoming.map(function (b) {
-                return '<li><button type="button" data-b="' + b.id + '" class="w-full text-left flex items-center gap-gutter-md py-2.5 hover:bg-light-surface-container-low rounded px-1"><span class="font-mono text-mono-sm w-20 shrink-0">' + new Date(b.play_date + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) + '<br>' + C.hourLabel(b.start_hour) + '</span><span class="flex-1 min-w-0"><span class="block font-label text-label-lg truncate">' + esc(b.customer_name || 'Pelanggan') + '</span><span class="block font-body text-label-md text-light-on-surface-variant">' + esc((b.courts || {}).name || '') + ' • ' + b.hours + ' jam • ' + esc(b.code) + '</span></span>' + statusChip(b) + '</button></li>';
-              }).join('') + '</ul>' : '<p class="font-body text-body-md text-light-on-surface-variant">Belum ada booking mendatang.</p>') + '</section></div>';
-        wireBookingButtons();
+          card('<div class="flex items-center justify-between px-gutter-lg py-gutter-md"><h2 class="font-headline text-title-lg">Booking Mendatang Hari Ini</h2><a href="#bookings" class="font-label text-label-md text-light-primary hover:underline">Lihat Semua &amp; Check-in</a></div>' +
+            (up.length ? '<div class="overflow-x-auto"><table class="w-full min-w-[640px] font-body text-body-md"><thead class="bg-light-surface-container-low font-label text-label-md text-light-on-surface-variant"><tr>' + ['Kode', 'Pelanggan', 'Lapangan', 'Jam (WIB)', 'Nominal', 'Status'].map(function (x) { return '<th class="text-left px-gutter-lg py-3">' + x + '</th>'; }).join('') + '</tr></thead><tbody class="divide-y divide-light-outline-variant">' +
+              up.map(function (b) { return '<tr data-b="' + b.id + '" class="cursor-pointer hover:bg-light-surface-container-low"><td class="px-gutter-lg py-3 font-mono text-mono-sm">' + esc(b.code) + '</td><td class="px-gutter-lg py-3">' + esc(b.customer_name || '-') + '</td><td class="px-gutter-lg py-3">' + esc((b.courts || {}).name || '') + '</td><td class="px-gutter-lg py-3 font-mono">' + C.hourLabel(b.start_hour) + '–' + C.hourLabel(b.start_hour + b.hours) + '</td><td class="px-gutter-lg py-3 font-mono">' + C.rp(gross(b)) + '</td><td class="px-gutter-lg py-3">' + statusChip(b) + '</td></tr>'; }).join('') +
+              '</tbody></table></div>' : '<p class="px-gutter-lg pb-gutter-lg font-body text-body-md text-light-on-surface-variant">Tidak ada booking tersisa hari ini.</p>'), 'overflow-hidden') +
+          '</div>';
+        document.querySelectorAll('[data-period]').forEach(function (bt) { bt.onclick = function () { state.period = bt.getAttribute('data-period'); route(); }; });
+        main.querySelectorAll('tr[data-b]').forEach(function (tr) { tr.onclick = function () { openBooking(tr.getAttribute('data-b')); }; });
       }
 
       function statusChip(b) {
@@ -408,31 +457,88 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       // ---------- Daftar booking ----------
       var listF = { status: '', q: '' };
       function bookingsList() {
+        var today = C.todayISO(0);
         var rows = bookings.filter(function (b) {
           if (listF.status && b.status !== listF.status) return false;
           if (listF.q && (b.code + ' ' + (b.customer_name || '')).toLowerCase().indexOf(listF.q.toLowerCase()) < 0) return false;
           return true;
         }).slice().sort(function (a, b) { return C.startDate(b) - C.startDate(a); });
+        var F = [['', 'Semua'], ['confirmed', 'Terkonfirmasi'], ['checked_in', 'Sudah check-in'], ['completed', 'Selesai'], ['cancelled', 'Dibatalkan']];
         main.innerHTML =
-          '<div class="flex flex-wrap items-center gap-gutter-sm mb-gutter-md">' +
-            '<input id="bq" type="search" value="' + esc(listF.q) + '" placeholder="Cari kode atau nama pelanggan" class="min-h-[40px] w-64 rounded-full border-light-outline-variant font-body text-body-md">' +
-            '<select id="bs" class="min-h-[40px] rounded-full border-light-outline-variant font-label text-label-md"><option value="">Semua status</option><option value="confirmed">Terkonfirmasi</option><option value="checked_in">Check-in</option><option value="completed">Selesai</option><option value="cancelled">Dibatalkan</option></select>' +
-            '<button type="button" id="csv" class="ml-auto inline-flex items-center gap-1 min-h-[40px] px-4 rounded-full border border-light-outline-variant bg-light-surface-container-lowest font-label text-label-md"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>Ekspor CSV</button></div>' +
-          '<div class="overflow-x-auto bg-light-surface-container-lowest rounded-lg border border-light-outline-variant"><table class="w-full min-w-[720px] font-body text-body-md"><thead class="bg-light-surface-container-low font-label text-label-md text-light-on-surface-variant"><tr>' +
-            ['Kode', 'Pelanggan', 'Jadwal', 'Lapangan', 'Total', 'Status'].map(function (h) { return '<th class="text-left px-4 py-3">' + h + '</th>'; }).join('') + '</tr></thead><tbody class="divide-y divide-light-outline-variant">' +
+          '<div class="flex flex-col gap-gutter-md">' +
+          '<div class="flex flex-wrap items-center gap-2">' + F.map(function (f) {
+            var n = f[0] ? bookings.filter(function (b) { return b.status === f[0]; }).length : bookings.length, on = listF.status === f[0];
+            return '<button type="button" data-f="' + f[0] + '" class="inline-flex items-center gap-1.5 min-h-[40px] px-4 rounded-full font-label text-label-md border ' + (on ? 'bg-light-primary text-light-on-primary border-light-primary' : 'bg-light-surface-container-lowest border-light-outline-variant hover:border-light-primary') + '">' + f[1] + '<span class="font-mono text-[11px] ' + (on ? 'opacity-80' : 'text-light-on-surface-variant') + '">' + n + '</span></button>';
+          }).join('') +
+            '<div class="ml-auto flex flex-wrap gap-2"><label class="relative"><span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[18px] text-light-on-surface-variant" aria-hidden="true">search</span><input id="bq" type="search" value="' + esc(listF.q) + '" placeholder="Cari kode / nama" class="min-h-[40px] w-56 pl-9 rounded-full border-light-outline-variant font-body text-body-md"></label>' +
+            '<button type="button" id="csv" class="inline-flex items-center gap-1 min-h-[40px] px-4 rounded-full border border-light-outline-variant bg-light-surface-container-lowest font-label text-label-md"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>Ekspor CSV</button></div></div>' +
+          '<div class="overflow-x-auto bg-light-surface-container-lowest rounded-xl border border-light-outline-variant"><table class="w-full min-w-[760px] font-body text-body-md"><thead class="bg-light-surface-container-low font-label text-label-md text-light-on-surface-variant"><tr>' +
+            ['Kode', 'Pelanggan', 'Lapangan & Jadwal', 'Total', 'Status', 'Aksi'].map(function (h) { return '<th class="text-left px-gutter-lg py-3">' + h + '</th>'; }).join('') + '</tr></thead><tbody class="divide-y divide-light-outline-variant">' +
             (rows.length ? rows.map(function (b) {
-              return '<tr data-b="' + b.id + '" class="cursor-pointer hover:bg-light-surface-container-low"><td class="px-4 py-3 font-mono text-mono-sm">' + esc(b.code) + '</td><td class="px-4 py-3">' + esc(b.customer_name || '-') + '</td><td class="px-4 py-3">' + new Date(b.play_date + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) + ', ' + C.timeRange(b) + '</td><td class="px-4 py-3">' + esc((b.courts || {}).name || '') + '</td><td class="px-4 py-3 font-mono">' + C.rp(b.total) + '</td><td class="px-4 py-3">' + statusChip(b) + '</td></tr>';
-            }).join('') : '<tr><td colspan="6" class="px-4 py-section text-center text-light-on-surface-variant">Belum ada booking.</td></tr>') + '</tbody></table></div>' +
-          '<p class="mt-2 font-body text-label-md text-light-on-surface-variant">Menampilkan booking 30 hari terakhir dan semua booking mendatang.</p>';
-        document.getElementById('bs').value = listF.status;
-        document.getElementById('bs').onchange = function (e) { listF.status = e.target.value; bookingsList(); };
-        var t; document.getElementById('bq').oninput = function (e) { clearTimeout(t); t = setTimeout(function () { listF.q = e.target.value; bookingsList(); document.getElementById('bq').focus(); }, 250); };
+              var canIn = b.status === 'confirmed' && b.play_date === today;
+              var aksi = canIn ? '<button type="button" data-ci="' + b.id + '" class="min-h-[32px] px-4 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm">Check-in</button>'
+                : '<span class="font-label text-label-sm text-light-on-surface-variant">' + (b.status === 'checked_in' ? 'Sudah check-in' : b.status === 'completed' ? 'Selesai' : b.status === 'cancelled' ? 'Dibatalkan' : b.play_date > today ? 'Check-in saat hari H' : 'Lewat jadwal') + '</span>';
+              return '<tr data-b="' + b.id + '" class="cursor-pointer hover:bg-light-surface-container-low"><td class="px-gutter-lg py-3 font-mono text-mono-sm">' + esc(b.code) + '</td><td class="px-gutter-lg py-3">' + esc(b.customer_name || '-') + '</td>' +
+                '<td class="px-gutter-lg py-3">' + esc((b.courts || {}).name || '') + ' • ' + new Date(b.play_date + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) + ', ' + C.hourLabel(b.start_hour) + '–' + C.hourLabel(b.start_hour + b.hours) + '</td>' +
+                '<td class="px-gutter-lg py-3 font-mono">' + C.rp(b.total) + '</td><td class="px-gutter-lg py-3">' + statusChip(b) + '</td><td class="px-gutter-lg py-3">' + aksi + '</td></tr>';
+            }).join('') : '<tr><td colspan="6" class="px-gutter-lg py-section text-center text-light-on-surface-variant">Tidak ada booking untuk filter ini.</td></tr>') + '</tbody></table></div>' +
+          '<p class="font-body text-label-md text-light-on-surface-variant">Menampilkan booking 30 hari terakhir dan semua booking mendatang. Klik baris untuk detail, batal, atau tandai selesai.</p></div>';
+        main.querySelectorAll('[data-f]').forEach(function (bt) { bt.onclick = function () { listF.status = bt.getAttribute('data-f'); bookingsList(); }; });
+        var t; document.getElementById('bq').oninput = function (e) { clearTimeout(t); t = setTimeout(function () { listF.q = e.target.value; bookingsList(); var q = document.getElementById('bq'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }, 250); };
         document.getElementById('csv').onclick = function () {
           var head = ['kode', 'pelanggan', 'tanggal', 'jam_mulai', 'durasi_jam', 'lapangan', 'total', 'status', 'alasan_batal', 'refund'];
           var csv = [head.join(',')].concat(rows.map(function (b) { return [b.code, b.customer_name, b.play_date, C.hourLabel(b.start_hour), b.hours, (b.courts || {}).name, b.total, b.status, b.cancel_reason || '', b.refund_amount || ''].map(function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }).join(','); })).join('\n');
           var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' })); a.download = 'booking-' + state.venueId + '-' + C.todayISO(0) + '.csv'; a.click();
         };
+        main.querySelectorAll('[data-ci]').forEach(function (bt) {
+          bt.onclick = function (e) {
+            e.stopPropagation(); var b = bookings.filter(function (x) { return x.id === bt.getAttribute('data-ci'); })[0];
+            C.btnBusy(bt, true, '…');
+            sb.rpc('admin_set_status', { p_id: b.id, p_status: 'checked_in' }).then(function (r) { if (r.error) throw r.error; Object.assign(b, C.normBooking(r.data)); C.toast((b.customer_name || b.code) + ' sudah check-in'); bookingsList(); })
+              .catch(function (er) { C.btnBusy(bt, false); C.toast('Gagal: ' + er.message, 'error'); });
+          };
+        });
         main.querySelectorAll('tr[data-b]').forEach(function (tr) { tr.onclick = function () { openBooking(tr.getAttribute('data-b')); }; });
+      }
+
+      // ---------- Keuangan ----------
+      function financeView() {
+        var now = new Date(C.todayISO(0) + 'T00:00:00'), ym = C.todayISO(0).slice(0, 7);
+        var monthB = bookings.filter(function (b) { return live(b) && b.play_date.slice(0, 7) === ym && b.play_date <= C.todayISO(0); });
+        var g = monthB.reduce(function (a, b) { return a + gross(b); }, 0), fee = Math.round(g * COMMISSION), net = g - fee;
+        var upcoming = bookings.filter(function (b) { return live(b) && b.play_date > C.todayISO(0); }).reduce(function (a, b) { return a + gross(b); }, 0);
+        // periode mingguan (Senin–Minggu) dari data booking yang sudah dimainkan
+        function monday(iso) { var d = new Date(iso + 'T00:00:00'), k = (d.getDay() + 6) % 7; d.setDate(d.getDate() - k); return d; }
+        function isoD(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+        var weeks = {};
+        bookings.filter(function (b) { return live(b) && b.play_date <= C.todayISO(0); }).forEach(function (b) { var m = isoD(monday(b.play_date)); (weeks[m] = weeks[m] || []).push(b); });
+        var wl = Object.keys(weeks).sort().reverse().map(function (m) {
+          var st = new Date(m + 'T00:00:00'), en = new Date(st); en.setDate(en.getDate() + 6);
+          var gg = weeks[m].reduce(function (a, b) { return a + gross(b); }, 0), done = en < now;
+          return { id: 'STL-' + m.slice(2, 4) + m.slice(5, 7) + '-' + m.slice(8, 10), label: st.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) + '–' + en.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }), n: weeks[m].length, gross: gg, net: Math.round(gg * (1 - COMMISSION)), done: done };
+        });
+        function kpi(label, value, sub, tone) {
+          return '<div class="bg-light-surface-container-lowest rounded-xl border ' + (tone === 'net' ? 'border-light-primary ring-1 ring-light-primary/20' : 'border-light-outline-variant') + ' p-gutter-lg"><span class="font-label text-label-md ' + (tone === 'net' ? 'text-light-primary' : 'text-light-on-surface-variant') + '">' + label + '</span>' +
+            '<p class="font-mono text-headline-md tabular-nums mt-1 ' + (tone === 'net' ? 'text-light-primary' : tone === 'fee' ? 'text-light-error' : 'text-light-on-surface') + '">' + value + '</p><span class="font-label text-label-sm ' + (tone === 'net' ? 'text-success' : 'text-light-on-surface-variant') + '">' + sub + '</span></div>';
+        }
+        var monthName = now.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+        main.innerHTML = '<div class="flex flex-col gap-gutter-xl">' +
+          '<section class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">' +
+            kpi('Total Nilai Booking (Gross)', C.rp(g), monthB.length + ' booking dimainkan • ' + monthName) +
+            kpi('Potongan Komisi Platform (' + Math.round(COMMISSION * 100) + '%)', '−' + C.rp(fee), 'Termasuk biaya payment gateway', 'fee') +
+            kpi('Pendapatan Bersih Venue (Net)', C.rp(net), 'Estimasi pencairan ke rekening venue', 'net') +
+          '</section>' +
+          '<div class="grid grid-cols-1 xl:grid-cols-3 gap-gutter-lg">' +
+            card('<div class="px-gutter-lg py-gutter-md flex items-center justify-between"><h2 class="font-headline text-title-lg">Riwayat Pencairan (Settlement)</h2><span class="font-label text-label-sm text-light-on-surface-variant">per minggu, Senin–Minggu</span></div>' +
+              (wl.length ? '<div class="overflow-x-auto"><table class="w-full min-w-[640px] font-body text-body-md"><thead class="bg-light-surface-container-low font-label text-label-md text-light-on-surface-variant"><tr>' + ['ID Settlement', 'Periode', 'Booking', 'Gross', 'Net Diterima', 'Status'].map(function (x) { return '<th class="text-left px-gutter-lg py-3">' + x + '</th>'; }).join('') + '</tr></thead><tbody class="divide-y divide-light-outline-variant">' +
+                wl.map(function (w) { return '<tr><td class="px-gutter-lg py-3 font-mono text-mono-sm">' + w.id + '</td><td class="px-gutter-lg py-3">' + w.label + '</td><td class="px-gutter-lg py-3">' + w.n + '</td><td class="px-gutter-lg py-3 font-mono">' + C.rp(w.gross) + '</td><td class="px-gutter-lg py-3 font-mono text-light-primary">' + C.rp(w.net) + '</td><td class="px-gutter-lg py-3">' + (w.done ? '<span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Siap dicairkan</span>' : '<span class="px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">Periode berjalan</span>') + '</td></tr>'; }).join('') +
+                '</tbody></table></div>' : '<p class="px-gutter-lg pb-gutter-lg font-body text-body-md text-light-on-surface-variant">Belum ada booking yang sudah dimainkan.</p>'), 'xl:col-span-2 overflow-hidden') +
+            card('<h2 class="font-headline text-title-lg mb-gutter-md">Ringkasan</h2><dl class="flex flex-col gap-2 font-body text-body-md">' +
+              '<div class="flex justify-between"><dt class="text-light-on-surface-variant">Booking mendatang (belum dimainkan)</dt><dd class="font-mono">' + C.rp(upcoming) + '</dd></div>' +
+              '<div class="flex justify-between"><dt class="text-light-on-surface-variant">Estimasi net mendatang</dt><dd class="font-mono text-light-primary">' + C.rp(Math.round(upcoming * (1 - COMMISSION))) + '</dd></div>' +
+              '<div class="flex justify-between"><dt class="text-light-on-surface-variant">Biaya layanan pelanggan</dt><dd>untuk Courty</dd></div></dl>' +
+              '<p class="mt-gutter-md p-3 rounded-lg bg-info-container text-on-info-container font-body text-label-md">Prototipe: komisi ' + Math.round(COMMISSION * 100) + '% dan jadwal pencairan mingguan adalah asumsi, belum terhubung ke rekening bank.</p>') +
+          '</div></div>';
       }
 
       // ---------- Upload foto ----------
@@ -873,10 +979,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       function route() {
         if (!V) return;
         if (!SECTIONS.some(function (s) { return s[0] === state.section; })) state.section = 'overview';
-        document.getElementById('nav').innerHTML = navHtml();
-        document.getElementById('page-title').textContent = SECTIONS.filter(function (s) { return s[0] === state.section; })[0][2];
+        document.getElementById('nav').innerHTML = navHtml(); document.getElementById('nav-m').innerHTML = navHtml(true);
+        var act = document.querySelector('#nav-m [aria-current]'); if (act) act.scrollIntoView({ block: 'nearest', inline: 'center' });
+        var hd = HEAD[state.section]();
+        document.getElementById('page-title').textContent = hd[0]; document.getElementById('page-sub').textContent = hd[1]; document.getElementById('page-actions').innerHTML = hd[2];
+        document.title = hd[0] + ' — Courty Owner Portal';
         stopScanner();
-        ({ overview: overview, scan: scanView, schedule: schedule, bookings: bookingsList, reviews: reviewsView, courts: courtsView, venue: venueView })[state.section]();
+        ({ overview: overview, scan: scanView, schedule: schedule, bookings: bookingsList, reviews: reviewsView, courts: courtsView, venue: venueView, finance: financeView })[state.section]();
       }
 
       // ---------- Mulai ----------
