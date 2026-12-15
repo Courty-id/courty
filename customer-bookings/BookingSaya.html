@@ -229,7 +229,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               (st === 'upcoming' ? '<p class="font-label text-label-sm text-light-primary">' + untilLabel(b) + (b.local ? ' • tersimpan di perangkat ini' : '') + '</p>' : '') +
             '</div></div>' +
           (refund ? '<div class="px-gutter-lg pb-gutter-md">' + refund + '</div>' : '') +
-          '<div class="mt-auto flex items-center justify-between gap-2 px-gutter-lg py-gutter-md border-t border-light-outline-variant"><span class="font-mono text-mono-md text-light-primary">' + C.rp(b.total) + '</span><div class="flex gap-2">' + actions + '</div></div></article>';
+          (b.dispute_status ? '<div class="px-gutter-lg pb-gutter-md"><div class="rounded-md p-3 font-body text-body-md ' + (b.dispute_status === 'open' ? 'bg-warning-container text-on-warning-container' : 'bg-success-container text-on-success-container') + '"><p class="font-label text-label-md">' + (b.dispute_status === 'open' ? 'Laporan sedang ditinjau Admin Courty' : 'Laporan selesai ditangani') + '</p><p>' + esc(b.dispute || '') + '</p>' + (b.dispute_note ? '<p class="mt-1"><b>Tanggapan:</b> ' + esc(b.dispute_note) + '</p>' : '') + '</div></div>' : '') +
+          '<div class="mt-auto flex items-center justify-between gap-2 px-gutter-lg py-gutter-md border-t border-light-outline-variant"><span class="font-mono text-mono-md text-light-primary">' + C.rp(b.total) + '</span><div class="flex flex-wrap justify-end gap-2">' + actions + (!b.local && !b.dispute_status ? '<button type="button" data-issue="' + esc(b.id) + '" title="Laporkan masalah booking ini" class="min-h-[40px] px-3 rounded-full text-light-on-surface-variant font-label text-label-md hover:bg-light-surface-container-low inline-flex items-center gap-1"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">report</span><span class="hidden sm:inline">Laporkan</span></button>' : '') + '</div></div></article>';
       }
       function reviewed(b) { try { return (JSON.parse(localStorage.getItem('courty.reviews') || '{}'))[b.id]; } catch (e) { return false; } }
 
@@ -254,6 +255,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         el.querySelectorAll('[data-cancel]').forEach(function (b) { b.onclick = function () { openCancel(byId(b.getAttribute('data-cancel'))); }; });
         el.querySelectorAll('[data-review]').forEach(function (b) { b.onclick = function () { openReview(byId(b.getAttribute('data-review'))); }; });
         el.querySelectorAll('[data-resched]').forEach(function (b) { b.onclick = function () { openReschedule(byId(b.getAttribute('data-resched'))); }; });
+        el.querySelectorAll('[data-issue]').forEach(function (b) { b.onclick = function () { openIssue(byId(b.getAttribute('data-issue'))); }; });
       }
       function byId(id) { return all.filter(function (b) { return String(b.id) === String(id); })[0]; }
       document.querySelectorAll('[data-tab]').forEach(function (t) { t.onclick = function () { tab = t.getAttribute('data-tab'); render(); }; });
@@ -350,7 +352,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           return C.startDate({ play_date: st.date, start_hour: h }) > new Date(Date.now() + 3600000);
         }
         function load() { return C.bookedSlots(b.venue_id, st.date).then(function (t) { st.taken = t; draw(); }); }
-        function quote() { var diff = st.court && st.start != null ? Math.max(0, C.courtSubtotal(st.court, st.venue, st.start, b.hours) - b.subtotal) : 0; return { fee: pol.fee, diff: diff, extra: pol.fee + diff }; }
+        function quote() { var diff = st.court && st.start != null ? Math.max(0, C.courtSubtotal(st.court, st.venue, st.start, b.hours, st.date) - b.subtotal) : 0; return { fee: pol.fee, diff: diff, extra: pol.fee + diff }; }
         function draw() {
           if (!pol.allowed) {
             body.innerHTML = '<div class="flex flex-col items-center text-center gap-gutter-md"><span class="material-symbols-outlined text-[40px] text-light-error" aria-hidden="true">event_busy</span><p class="font-title text-title-lg">Tidak bisa diubah</p><p class="font-body text-body-md text-light-on-surface-variant">' + esc(pol.reason) + '</p><button type="button" data-close class="w-full min-h-[48px] rounded-full bg-light-primary text-light-on-primary font-label text-label-lg">Tutup</button></div>';
@@ -448,6 +450,21 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         };
       }
 
+      // Laporkan masalah (sengketa) → ditinjau Admin Master
+      function openIssue(b) {
+        if (!b) return;
+        var w = C.sheet('Laporkan masalah', '<form data-iss class="flex flex-col gap-gutter-md"><p class="font-body text-body-md text-light-on-surface-variant">Booking <b class="font-mono">' + esc(b.code) + '</b>. Ceritakan masalahnya (mis. lapangan tidak sesuai, ditolak masuk, refund belum masuk). Tim Courty akan meninjau dan menghubungi pengelola venue.</p>' +
+          '<div class="flex flex-wrap gap-2">' + ['Lapangan tidak sesuai foto', 'Ditolak masuk padahal sudah bayar', 'Refund belum diterima', 'Fasilitas rusak'].map(function (t) { return '<button type="button" data-t="' + esc(t) + '" class="min-h-[36px] px-3 rounded-full border border-light-outline-variant font-label text-label-md">' + esc(t) + '</button>'; }).join('') + '</div>' +
+          '<textarea name="t" rows="4" maxlength="1000" required minlength="10" class="w-full rounded border-light-outline-variant font-body text-body-md" placeholder="Jelaskan masalahnya…"></textarea><p data-err class="hidden text-light-error font-body text-body-md"></p>' +
+          '<button type="submit" class="min-h-[48px] rounded-full bg-light-primary text-light-on-primary font-label text-label-lg">Kirim laporan</button></form>');
+        var f = w.querySelector('[data-iss]');
+        f.querySelectorAll('[data-t]').forEach(function (x) { x.onclick = function () { f.t.value = x.getAttribute('data-t') + '. ' + f.t.value; f.t.focus(); }; });
+        f.onsubmit = function (e) {
+          e.preventDefault(); var btn = f.querySelector('[type=submit]'); C.btnBusy(btn, true, 'Mengirim…');
+          C.rpc('report_booking_issue', { p_id: b.id, p_text: f.t.value }).then(function () { C.closeLayer(); C.toast('Laporan terkirim. Tim Courty akan meninjau.'); loadAll(); })
+            .catch(function (er) { C.btnBusy(btn, false); var x = f.querySelector('[data-err]'); x.textContent = er.message; x.classList.remove('hidden'); });
+        };
+      }
       function loadAll() {
         return Promise.all([C.myBookings(), C.session()]).then(function (r) {
           all = r[0]; document.getElementById('guest-note').classList.toggle('hidden', !!r[1]);

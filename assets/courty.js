@@ -102,14 +102,15 @@
   var venuesPromise = null;
   function getVenues() {
     if (venuesPromise) return venuesPromise;
-    venuesPromise = Promise.all([rest('venues?select=*&order=sort_order'), rest('sports?select=slug,name')]).then(function (res) {
-      var bySlug = {}; res[1].forEach(function (s) { bySlug[s.slug] = s.name; });
+    venuesPromise = Promise.all([rest('venues?select=*&order=sort_order'), rest('sports?select=slug,name,is_active'), getConfig()]).then(function (res) {
+      var bySlug = {}, off = {}; res[1].forEach(function (s) { bySlug[s.slug] = s.name; if (s.is_active === false) off[s.slug] = 1; });
+      res[0] = res[0].filter(function (x) { return !off[x.sport_slug]; });
       if (!res[0].length) return FALLBACK_VENUES;
       return res[0].map(function (x) {
         return { id: x.id, name: x.name, area: x.area, region: x.region || '', distance: Number(x.distance_km), price: x.price_per_hour,
           rating: Number(x.rating), reviews: x.review_count || 0, sport: bySlug[x.sport_slug] || x.sport_slug, env: x.environment,
           img: x.image_url, courts: x.court_count || 1, open: x.open_hours || '', facilities: x.facilities || [],
-          lat: x.lat, lng: x.lng, address: x.address || x.area, description: x.description || '', nightStart: x.night_start == null ? 18 : x.night_start };
+          lat: x.lat, lng: x.lng, address: x.address || x.area, description: x.description || '', nightStart: x.night_start == null ? 18 : x.night_start, layout: x.layout || null, sport_slug: x.sport_slug };
       });
     }).catch(function () { return FALLBACK_VENUES; });
     return venuesPromise;
@@ -132,27 +133,49 @@
   }
   function bookedSlots(venueId, dateISO) {
     var local = localBookings().filter(function (b) { return b.venue_id === venueId && b.play_date === dateISO && b.status !== 'cancelled'; })
-      .map(function (b) { return { court_id: b.court_id, start_hour: b.start_hour, hours: b.hours }; });
-    return rpc('booked_slots', { p_venue: venueId, p_date: dateISO }, true).catch(function () { return []; }).then(function (r) { return r.map(normBooking).concat(local); });
+      .map(function (b) { return { court_id: b.court_id, start_hour: b.start_hour, hours: b.hours, kind: 'booking' }; });
+    return rpc('booked_slots', { p_venue: venueId, p_date: dateISO }, true).catch(function () { return []; }).then(function (r) { return r.map(function (x) { x.hours = Number(x.hours); return normBooking(x); }).concat(local); });
   }
   function session() { return client().then(function (c) { return c.auth.getSession(); }).then(function (r) { return r.data.session; }).catch(function () { return null; }); }
   var SERVICE_FEE = 3000;
   // Tarif siang/malam: jam >= venue.nightStart memakai court.price_night (jika diisi pemilik venue).
   function nightStartOf(venue) { return venue && venue.nightStart != null ? venue.nightStart : (venue && venue.night_start != null ? venue.night_start : 18); }
   function isNight(venue, h) { return h >= nightStartOf(venue); }
-  function hourPrice(court, venue, h) { return court.price_night != null && court.price_night !== '' && isNight(venue, h) ? Number(court.price_night) : Number(court.price_per_hour); }
-  function courtSubtotal(court, venue, start, hours) { var t = 0; for (var h = start; h < start + hours; h++) t += hourPrice(court, venue, h); return t; }
+  function isWeekend(dateISO) { if (!dateISO) return false; var d = new Date(dateISO + 'T00:00:00').getDay(); return d === 0 || d === 6; }
+  // Urutan tarif (sama dengan court_hour_price di server): akhir pekan → malam → siang.
+  function hourPrice(court, venue, h, dateISO) {
+    if (court.price_weekend != null && court.price_weekend !== '' && isWeekend(dateISO)) return Number(court.price_weekend);
+    return court.price_night != null && court.price_night !== '' && isNight(venue, h) ? Number(court.price_night) : Number(court.price_per_hour);
+  }
+  function courtSubtotal(court, venue, start, hours, dateISO) { var t = 0; for (var h = start; h < start + hours; h++) t += hourPrice(court, venue, h, dateISO); return t; }
   function courtPriceLabel(court, venue) {
-    if (court.price_night == null || Number(court.price_night) === Number(court.price_per_hour)) return rp(court.price_per_hour) + '/jam';
-    return rp(court.price_per_hour) + ' · malam ' + rp(court.price_night);
+    var s0 = rp(court.price_per_hour) + (court.price_night == null || Number(court.price_night) === Number(court.price_per_hour) ? '/jam' : ' · malam ' + rp(court.price_night));
+    return s0 + (court.price_weekend != null ? ' · akhir pekan ' + rp(court.price_weekend) : '');
   }
-  function quote(sub, promo, isFirst) { return priceQuote(sub, 1, promo, isFirst); }
-  function priceQuote(pricePerHour, hours, promo, isFirst) {
-    var sub = pricePerHour * hours, disc = 0, err = null, p = String(promo || '').trim().toUpperCase();
-    if (p === 'GORBARU') { if (isFirst) disc = Math.min(25000, sub); else err = 'Kode GORBARU hanya berlaku untuk booking pertama.'; }
-    else if (p) err = 'Kode promo tidak valid.';
-    return { subtotal: sub, fee: SERVICE_FEE, discount: disc, total: sub + SERVICE_FEE - disc, error: err };
+  // Konfigurasi platform (diatur Admin Master): biaya layanan, durasi hold slot, komisi.
+  var CFG = { service_fee: 3000, hold_minutes: 10, commission_pct: 8, max_upcoming_bookings: 10 }, cfgPromise = null;
+  function getConfig() {
+    if (!cfgPromise) cfgPromise = rest('platform_config?select=key,value').then(function (rows) { rows.forEach(function (r) { CFG[r.key] = Number(r.value); }); SERVICE_FEE = CFG.service_fee; return CFG; }).catch(function () { return CFG; });
+    return cfgPromise;
   }
+  function venuePromos(venueId) { return rest('venue_promos?select=code,title,discount_pct,max_discount,from_hour,to_hour,valid_until,max_uses,used_count&is_active=eq.true&venue_id=eq.' + encodeURIComponent(venueId)).catch(function () { return []; }); }
+  function getAddons() { return rest('addons?select=id,name,category,price,icon&is_active=eq.true&order=sort_order').catch(function () { return []; }); }
+  // ctx (opsional): { promos: [...promo venue], start: jam mulai desimal, date: 'YYYY-MM-DD' }
+  function quote(sub, promo, isFirst, ctx) { return priceQuote(sub, 1, promo, isFirst, ctx); }
+  function priceQuote(pricePerHour, hours, promo, isFirst, ctx) {
+    var sub = pricePerHour * hours, disc = 0, err = null, p = String(promo || '').trim().toUpperCase(), label = '';
+    if (p === 'GORBARU') { if (isFirst) { disc = Math.min(25000, sub); label = 'GORBARU'; } else err = 'Kode GORBARU hanya berlaku untuk booking pertama.'; }
+    else if (p) {
+      var pr = ((ctx && ctx.promos) || []).filter(function (x) { return x.code === p; })[0];
+      if (!pr) err = 'Kode promo tidak valid.';
+      else if (pr.valid_until && ctx.date && ctx.date > pr.valid_until) err = 'Kode promo sudah berakhir.';
+      else if (pr.max_uses != null && pr.used_count >= pr.max_uses) err = 'Kuota kode promo habis.';
+      else if (pr.from_hour != null && ctx.start != null && (ctx.start < pr.from_hour || ctx.start >= (pr.to_hour || 24))) err = 'Promo ' + pr.code + ' hanya untuk jam ' + hourLabel(pr.from_hour) + '–' + hourLabel(pr.to_hour || 24) + ' WIB.';
+      else { disc = Math.round(sub * pr.discount_pct / 100); if (pr.max_discount != null) disc = Math.min(disc, pr.max_discount); label = pr.title || pr.code; }
+    }
+    return { subtotal: sub, fee: SERVICE_FEE, discount: disc, total: sub + SERVICE_FEE - disc, error: err, label: label };
+  }
+  function qrPayload(b) { return 'COURTY|' + b.code + (b.qr_token ? '|' + String(b.qr_token).replace(/-/g, '') : ''); }
   // Jam mulai bisa :00 atau :30. Di klien disimpan sebagai jam desimal (8.5 = 08:30); di database start_hour + start_minute.
   function normBooking(b) {
     if (!b || b._norm) return b;
@@ -176,17 +199,20 @@
     // o: { venue, court, date, start, hours, method, promo }
     return session().then(function (s) {
       var st = splitStart(o.start);
-      if (s) return rpc('create_booking', { p_court: Number(o.court.id), p_date: o.date, p_start: st.hour, p_minute: st.minute, p_hours: o.hours, p_method: o.method, p_promo: o.promo || null })
+      var addons = (o.addons || []).filter(function (a) { return a.qty > 0; });
+      if (s) return rpc('create_booking', { p_court: Number(o.court.id), p_date: o.date, p_start: st.hour, p_minute: st.minute, p_hours: o.hours, p_method: o.method, p_promo: o.promo || null, p_addons: addons.map(function (a) { return { id: a.id, qty: a.qty }; }) })
         .then(function (b) { return normBooking(Object.assign(b, { local: false })); });
       var mine = localBookings(), isFirst = !mine.some(function (b) { return b.status !== 'cancelled'; });
-      var sub0 = courtSubtotal(o.court, o.venue, o.start, o.hours);
-      var q = quote(sub0, o.promo, isFirst); if (q.error) throw new Error(q.error);
+      var sub0 = courtSubtotal(o.court, o.venue, o.start, o.hours, o.date);
+      var q = quote(sub0, o.promo, isFirst, { promos: o.promos, start: o.start, date: o.date }); if (q.error) throw new Error(q.error);
+      var adTotal = addons.reduce(function (t, a) { return t + a.price * a.qty; }, 0);
       return bookedSlots(o.venue.id, o.date).then(function (taken) {
         var clash = taken.some(function (t) { return String(t.court_id) === String(o.court.id) && o.start < t.start_hour + t.hours && t.start_hour < o.start + o.hours; });
         if (clash) throw new Error('Slot ini sudah terisi. Pilih jam atau lapangan lain.');
         var b = { id: 'L' + Date.now().toString(36), code: o.venue.id.replace(/[^a-z]/gi, '').slice(0, 3).toUpperCase() + '-' + String(Math.floor(Math.random() * 100000)).padStart(5, '0'),
           venue_id: o.venue.id, court_id: o.court.id, play_date: o.date, start_hour: o.start, hours: o.hours, price_per_hour: Math.round(sub0 / o.hours),
-          subtotal: q.subtotal, service_fee: q.fee, discount: q.discount, total: q.total, promo_code: o.promo || null, payment_method: o.method,
+          subtotal: q.subtotal, service_fee: q.fee, discount: q.discount, total: q.total + adTotal, promo_code: o.promo || null, payment_method: o.method,
+          addons: addons.map(function (a) { return { id: a.id, name: a.name, price: a.price, qty: a.qty }; }), addons_total: adTotal, qr_token: (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Math.random()).slice(2),
           status: 'confirmed', created_at: new Date().toISOString(), local: true,
           venues: { name: o.venue.name, area: o.venue.area, image_url: o.venue.img, address: o.venue.address }, courts: { name: o.court.name, position_note: o.court.position_note } };
         mine.unshift(b); saveLocal(mine); return b;
@@ -226,7 +252,7 @@
       var clash = taken.some(function (t) { return !(dateISO === b.play_date && String(t.court_id) === String(b.court_id) && t.start_hour === b.start_hour) && String(t.court_id) === String(court.id) && start < t.start_hour + t.hours && t.start_hour < start + b.hours; });
       if (clash) throw new Error('Slot baru sudah terisi. Pilih jam atau lapangan lain.');
       var list = localBookings(), x = list.filter(function (y) { return y.id === b.id; })[0];
-      var newSub = courtSubtotal(court, venue, start, x.hours), diff = Math.max(0, newSub - x.subtotal);
+      var newSub = courtSubtotal(court, venue, start, x.hours, dateISO), diff = Math.max(0, newSub - x.subtotal);
       Object.assign(x, { rescheduled_from: { court_id: x.court_id, play_date: x.play_date, start_hour: x.start_hour, court_name: (x.courts || {}).name }, court_id: court.id, play_date: dateISO, start_hour: start,
         price_per_hour: Math.max(x.price_per_hour, Math.round(newSub / x.hours)), reschedule_count: 1, reschedule_fee: pol.fee, extra_paid: diff, total: x.total + pol.fee + diff, rescheduled_at: new Date().toISOString(),
         courts: { name: court.name, position_note: court.position_note } });
@@ -356,6 +382,15 @@
     return client().then(function (c) { return c.auth.getSession(); })
       .then(function (r) { currentUser = toProfile(r.data && r.data.session && r.data.session.user) || DEMO_USER; return currentUser; })
       .catch(function () { currentUser = DEMO_USER; return currentUser; });
+  }
+  // Admin Master: dicek dari tabel master_admins (RLS hanya mengizinkan baris milik sendiri).
+  var masterPromise = null;
+  function isMaster() {
+    if (!masterPromise) masterPromise = session().then(function (s) {
+      if (!s) return false;
+      return client().then(function (c) { return c.from('master_admins').select('user_id').eq('user_id', s.user.id).maybeSingle(); }).then(function (r) { return !!(r && r.data); });
+    }).catch(function () { return false; });
+    return masterPromise;
   }
   function signOut() {
     return client().then(function (c) { return c.auth.signOut({ scope: 'local' }); }).catch(function () {}).then(function () { location.href = '/customer-auth/Auth.html'; });
@@ -536,6 +571,7 @@
               '<a role="menuitem" href="/customer-profile/Profil.html" class="flex items-center gap-2 px-3 py-2 rounded-md hover:bg-light-surface-container-low font-label text-label-lg"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">person</span>Profil Saya</a>' +
               '<a role="menuitem" href="/customer-bookings/BookingSaya.html" class="flex items-center gap-2 px-3 py-2 rounded-md hover:bg-light-surface-container-low font-label text-label-lg"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">confirmation_number</span>Booking Saya</a>' +
               '<a role="menuitem" href="/index.html?stay=1" class="flex items-center gap-2 px-3 py-2 rounded-md hover:bg-light-surface-container-low font-label text-label-lg"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">public</span>Landing Page</a>' +
+              '<a role="menuitem" href="/admin/master.html" data-master-only class="hidden flex items-center gap-2 px-3 py-2 rounded-md hover:bg-light-surface-container-low font-label text-label-lg text-light-tertiary"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">admin_panel_settings</span>Admin Master</a>' +
               '<a role="menuitem" href="/admin/" class="flex items-center gap-2 px-3 py-2 rounded-md hover:bg-light-surface-container-low font-label text-label-lg"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">storefront</span>Panel Mitra Venue</a>' +
               '<a role="menuitem" data-guest-only href="/customer-auth/Auth.html" class="hidden flex items-center gap-2 px-3 py-2 rounded-md bg-light-primary text-light-on-primary font-label text-label-lg"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">login</span>Masuk / Daftar</a>' +
               '<button role="menuitem" type="button" data-auth-only data-signout class="w-full flex items-center gap-2 px-3 py-2 rounded-md hover:bg-light-error-container text-light-error font-label text-label-lg"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span>Keluar</button>' +
@@ -709,7 +745,7 @@
     });
     syncBadges();
     if (page) {
-      getUser().then(bindUser);
+      getUser().then(function (u) { bindUser(u); if (!u.demo) isMaster().then(function (m) { if (m) document.querySelectorAll('[data-master-only]').forEach(function (el) { el.classList.remove('hidden'); }); }); });
       // Ikuti status login dari tab lain (masuk/keluar/perpanjang sesi) tanpa perlu muat ulang.
       client().then(function (c) {
         c.auth.onAuthStateChange(function (ev, sess) {
@@ -727,7 +763,7 @@
     client: client, rest: rest, getVenues: getVenues, getUser: getUser, signOut: signOut, bindUser: bindUser, avatarHtml: avatarHtml,
     sportByName: sportByName, sportLabel: sportLabel, rp: rp, esc: esc, todayISO: todayISO, fmtDate: fmtDate, slotsLeft: slotsLeft,
     toast: toast, sheet: sheet, getVenue: getVenue, getCourts: getCourts, bookedSlots: bookedSlots, session: session, priceQuote: priceQuote,
-    setRemember: setRemember, loaderHTML: loaderHTML, loaderBlock: loaderBlock, btnBusy: btnBusy, showLoading: showLoading, hideLoading: hideLoading, remembered: remembered, createBooking: createBooking, normBooking: normBooking, splitStart: splitStart, mountGallery: mountGallery, hourPrice: hourPrice, courtSubtotal: courtSubtotal, courtPriceLabel: courtPriceLabel, isNight: isNight, nightStartOf: nightStartOf, quote: quote, reschedulePolicy: reschedulePolicy, rescheduleBooking: rescheduleBooking, venuePhotos: venuePhotos, venueReviews: venueReviews, submitReview: submitReview, refundDestination: refundDestination, myBookings: myBookings, findBooking: findBooking, cancelBooking: cancelBooking, refundPolicy: refundPolicy, bookingState: bookingState,
+    setRemember: setRemember, isMaster: isMaster, getConfig: getConfig, CFG: CFG, venuePromos: venuePromos, getAddons: getAddons, qrPayload: qrPayload, isWeekend: isWeekend, loaderHTML: loaderHTML, loaderBlock: loaderBlock, btnBusy: btnBusy, showLoading: showLoading, hideLoading: hideLoading, remembered: remembered, createBooking: createBooking, normBooking: normBooking, splitStart: splitStart, mountGallery: mountGallery, hourPrice: hourPrice, courtSubtotal: courtSubtotal, courtPriceLabel: courtPriceLabel, isNight: isNight, nightStartOf: nightStartOf, quote: quote, reschedulePolicy: reschedulePolicy, rescheduleBooking: rescheduleBooking, venuePhotos: venuePhotos, venueReviews: venueReviews, submitReview: submitReview, refundDestination: refundDestination, myBookings: myBookings, findBooking: findBooking, cancelBooking: cancelBooking, refundPolicy: refundPolicy, bookingState: bookingState,
     startDate: startDate, endDate: endDate, hourLabel: hourLabel, timeRange: timeRange, METHOD_LABEL: METHOD_LABEL, rpc: rpc,
     loadLeaflet: loadLeaflet, makeMap: makeMap, priceMarker: priceMarker, gmapsUrl: gmapsUrl, goBack: goBack, closeNotifications: closeNotifications, closeLayer: closeLayer, openSportsSheet: openSportsSheet, openNotifications: openNotifications, syncBadges: syncBadges
   };

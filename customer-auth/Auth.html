@@ -347,7 +347,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     (function () {
       var C = window.Courty;
       var NEXT = new URLSearchParams(location.search).get('next') || '';
-      var HOME = location.origin + (/^\/(?!\/)/.test(NEXT) ? NEXT : '/customer-home/Beranda.html');
+      // Hanya izinkan tujuan di domain Courty sendiri (cegah open redirect ke situs phishing).
+      var HOME = (function () { try { var u = new URL(NEXT, location.origin); if (u.origin === location.origin && /^\/(?![\/\\])/.test(NEXT)) return u.href; } catch (e) {} return location.origin + '/customer-home/Beranda.html'; })();
 
       // ---------- Carousel (PC) ----------
       var slides = [

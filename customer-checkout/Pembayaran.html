@@ -189,7 +189,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       var C = window.Courty, esc = C.esc, P = new URLSearchParams(location.search);
       var view = document.getElementById('view');
       var V = null, court = null, sess = null, order = null, isFirst = true;
-      var S = { method: 'qris', promo: '' };
+      var S = { method: 'qris', promo: '', addons: {} }, PROMOS = [], ADDONS = [];
       document.getElementById('back-btn').onclick = function () { C.goBack('/customer-bookings/BookingSaya.html'); };
 
       function setStep(n) {
@@ -207,8 +207,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       }
 
       // ================= 1. Ringkasan =================
-      function quote() { return C.quote(C.courtSubtotal(court, V, order.start, order.hours), S.promo, isFirst); }
-      function rateLabel() { var sub = C.courtSubtotal(court, V, order.start, order.hours); return sub === court.price_per_hour * order.hours ? 'Sewa ' + C.rp(court.price_per_hour) + ' × ' + order.hours + ' jam' : 'Sewa ' + order.hours + ' jam (termasuk tarif malam)'; }
+      function quote() { return C.quote(C.courtSubtotal(court, V, order.start, order.hours, order.date), S.promo, isFirst, { promos: PROMOS, start: order.start, date: order.date }); }
+      function chosenAddons() { return ADDONS.filter(function (a) { return S.addons[a.id] > 0; }).map(function (a) { return { id: a.id, name: a.name, price: a.price, qty: S.addons[a.id] }; }); }
+      function addonsTotal() { return chosenAddons().reduce(function (t, a) { return t + a.price * a.qty; }, 0); }
+      function grand() { var q = quote(); return q.total + addonsTotal(); }
+      function rateLabel() { var sub = C.courtSubtotal(court, V, order.start, order.hours, order.date); return sub === court.price_per_hour * order.hours ? 'Sewa ' + C.rp(court.price_per_hour) + ' × ' + order.hours + ' jam' : 'Sewa ' + order.hours + ' jam (termasuk tarif malam)'; }
       function renderSummary() {
         setStep(1); document.getElementById('page-title').textContent = 'Ringkasan Pembayaran';
         var q = quote();
@@ -233,20 +236,29 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                   '<input type="radio" name="method" value="' + m[0] + '"' + (S.method === m[0] ? ' checked' : '') + ' class="text-light-primary focus:ring-light-primary">' +
                   '<span class="material-symbols-outlined text-light-primary" aria-hidden="true">' + m[1] + '</span><span class="flex-1"><span class="block font-label text-label-lg">' + m[2] + '</span><span class="block font-body text-body-md text-light-on-surface-variant">' + m[3] + '</span></span></label>';
               }).join('') + '</div>') +
+            (ADDONS.length ? card('<div class="flex items-baseline justify-between mb-gutter-sm"><h3 class="font-title text-title-md">Tambahan (opsional)</h3><span class="font-label text-label-sm text-light-on-surface-variant">disiapkan venue saat kamu datang</span></div><div class="grid sm:grid-cols-2 gap-2">' +
+              ADDONS.map(function (a) {
+                var q = S.addons[a.id] || 0;
+                return '<div class="flex items-center gap-3 p-3 rounded-md border ' + (q ? 'border-light-primary bg-light-surface-variant/50' : 'border-light-outline-variant') + '"><span class="w-10 h-10 rounded-full bg-light-surface-container-low flex items-center justify-center text-light-primary shrink-0"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">' + esc(a.icon || 'shopping_bag') + '</span></span>' +
+                  '<span class="flex-1 min-w-0"><span class="block font-label text-label-lg truncate">' + esc(a.name) + '</span><span class="block font-mono text-mono-sm text-light-primary">' + C.rp(a.price) + '</span></span>' +
+                  '<span class="flex items-center gap-1"><button type="button" data-ad="' + a.id + '" data-d="-1" aria-label="Kurangi ' + esc(a.name) + '" class="w-8 h-8 rounded-full border border-light-outline-variant ' + (q ? '' : 'opacity-40') + '">−</button><span class="w-6 text-center font-mono">' + q + '</span><button type="button" data-ad="' + a.id + '" data-d="1" aria-label="Tambah ' + esc(a.name) + '" class="w-8 h-8 rounded-full bg-light-primary text-light-on-primary">+</button></span></div>';
+              }).join('') + '</div>') : '') +
           '</div>' +
           '<aside class="lg:sticky lg:top-[150px] flex flex-col gap-gutter-md">' +
-            card('<label class="flex flex-col gap-1"><span class="font-label text-label-md">Kode promo <span class="text-light-on-surface-variant">(coba: GORBARU)</span></span>' +
+            card('<label class="flex flex-col gap-1"><span class="font-label text-label-md">Kode promo <span class="text-light-on-surface-variant">(coba: GORBARU' + (PROMOS.length ? ' atau ' + PROMOS.map(function (p) { return esc(p.code); }).join(', ') : '') + ')</span></span>' +
               '<span class="flex gap-2"><input id="promo" value="' + esc(S.promo) + '" placeholder="Masukkan kode" class="flex-1 min-w-0 min-h-[44px] px-3 rounded uppercase border-light-outline-variant font-mono focus:border-light-primary focus:ring-light-primary"><button type="button" id="promo-apply" class="min-h-[44px] px-4 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md">Pakai</button></span></label>' +
-              (S.promo ? '<p class="mt-1 font-body text-body-md ' + (q.error ? 'text-light-error' : 'text-success') + '">' + (q.error ? esc(q.error) : 'Promo dipakai: hemat ' + C.rp(q.discount)) + '</p>' : '') +
+              (S.promo ? '<p class="mt-1 font-body text-body-md ' + (q.error ? 'text-light-error' : 'text-success') + '">' + (q.error ? esc(q.error) : 'Promo ' + esc(q.label || S.promo) + ': hemat ' + C.rp(q.discount)) + '</p>' : '') +
               '<dl class="mt-gutter-md flex flex-col gap-1 font-body text-body-md">' +
                 '<div class="flex justify-between"><dt class="text-light-on-surface-variant">' + rateLabel() + '</dt><dd class="font-mono">' + C.rp(q.subtotal) + '</dd></div>' +
                 '<div class="flex justify-between"><dt class="text-light-on-surface-variant">Biaya layanan</dt><dd class="font-mono">' + C.rp(q.fee) + '</dd></div>' +
-                (q.discount ? '<div class="flex justify-between text-success"><dt>Diskon GORBARU</dt><dd class="font-mono">−' + C.rp(q.discount) + '</dd></div>' : '') +
-                '<div class="flex justify-between pt-2 mt-1 border-t border-light-outline-variant font-title text-title-lg"><dt>Total</dt><dd class="font-mono text-light-primary">' + C.rp(q.total) + '</dd></div></dl>' +
-              '<button type="button" id="pay-btn" class="mt-gutter-md w-full min-h-[48px] rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container">Bayar ' + C.rp(q.total) + '</button>' +
+                (q.discount ? '<div class="flex justify-between text-success"><dt>Diskon ' + esc(S.promo) + '</dt><dd class="font-mono">−' + C.rp(q.discount) + '</dd></div>' : '') +
+                chosenAddons().map(function (a) { return '<div class="flex justify-between"><dt class="text-light-on-surface-variant">' + esc(a.name) + ' × ' + a.qty + '</dt><dd class="font-mono">' + C.rp(a.price * a.qty) + '</dd></div>'; }).join('') +
+                '<div class="flex justify-between pt-2 mt-1 border-t border-light-outline-variant font-title text-title-lg"><dt>Total</dt><dd class="font-mono text-light-primary">' + C.rp(grand()) + '</dd></div></dl>' +
+              '<button type="button" id="pay-btn" class="mt-gutter-md w-full min-h-[48px] rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container">Bayar ' + C.rp(grand()) + '</button>' +
               '<p class="mt-2 font-body text-label-md text-light-on-surface-variant text-center">Prototipe: pembayaran disimulasikan, tidak ada uang yang ditarik.</p>') +
           '</aside></div>';
         view.querySelectorAll('input[name=method]').forEach(function (r) { r.onchange = function () { S.method = r.value; renderSummary(); }; });
+        view.querySelectorAll('[data-ad]').forEach(function (b) { b.onclick = function () { var id = b.getAttribute('data-ad'); S.addons[id] = Math.max(0, Math.min(20, (S.addons[id] || 0) + +b.getAttribute('data-d'))); renderSummary(); }; });
         document.getElementById('promo-apply').onclick = function () { S.promo = document.getElementById('promo').value.trim().toUpperCase(); renderSummary(); };
         document.getElementById('pay-btn').onclick = function () { if (quote().error) { S.promo = ''; } renderPay(); };
       }
@@ -256,10 +268,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       function renderPay() {
         setStep(2); document.getElementById('page-title').textContent = 'Selesaikan Pembayaran';
         var q = quote(), qr = '', va = '';
-        if (S.method === 'qris' && window.qrcode) { var g = qrcode(0, 'M'); g.addData('COURTY-SIMULASI|' + V.id + '|' + order.date + '|' + order.start + '|' + q.total); g.make(); qr = g.createSvgTag({ cellSize: 5, margin: 2, scalable: true }); }
+        if (S.method === 'qris' && window.qrcode) { var g = qrcode(0, 'M'); g.addData('COURTY-SIMULASI|' + V.id + '|' + order.date + '|' + order.start + '|' + grand()); g.make(); qr = g.createSvgTag({ cellSize: 5, margin: 2, scalable: true }); }
         if (S.method !== 'qris') va = (S.method === 'va_bca' ? '3901' : '8908') + ' ' + String(Math.floor(1e11 + Math.random() * 9e11)).replace(/(\d{4})(?=\d)/g, '$1 ');
         view.innerHTML = card('<div class="flex flex-col items-center text-center gap-gutter-md">' +
-          '<span class="font-label text-label-md text-light-on-surface-variant">Selesaikan dalam <b id="countdown" class="font-mono text-light-error">10:00</b></span>' +
+          '<span class="font-label text-label-md text-light-on-surface-variant">Selesaikan dalam <b id="countdown" class="font-mono text-light-error">' + String(C.CFG.hold_minutes || 10).padStart(2, '0') + ':00</b></span>' +
           (qr ? '<div class="w-56 h-56 p-2 rounded-lg border border-light-outline-variant bg-white [&>svg]:w-full [&>svg]:h-full">' + qr + '</div><p class="font-body text-body-md text-light-on-surface-variant">Scan QRIS dengan e-wallet atau m-banking.</p>'
               : '<p class="font-label text-label-md text-light-on-surface-variant">' + C.METHOD_LABEL[S.method] + '</p><p class="font-mono text-headline-md tracking-wider">' + va + '</p><button type="button" id="copy-va" class="font-label text-label-md text-light-primary hover:underline">Salin nomor VA</button>') +
           '<p class="font-title text-title-lg">Total <span class="font-mono text-light-primary">' + C.rp(q.total) + '</span></p>' +
@@ -267,7 +279,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           '<button type="button" id="paid-btn" class="w-full min-h-[48px] rounded-full bg-light-primary text-light-on-primary font-label text-label-lg disabled:opacity-60">Saya sudah bayar (simulasi)</button>' +
           '<button type="button" id="change-btn" class="w-full min-h-[44px] rounded-full bg-light-surface-container-low font-label text-label-md">Ganti metode</button></div>', 'max-w-md mx-auto');
         var cp = document.getElementById('copy-va'); if (cp) cp.onclick = function () { try { navigator.clipboard.writeText(va.replace(/\s/g, '')); } catch (e) {} C.toast('Nomor VA disalin'); };
-        var left = 600; clearInterval(timer);
+        var left = Math.round((C.CFG.hold_minutes || 10) * 60); clearInterval(timer);
         timer = setInterval(function () {
           left--; var el = document.getElementById('countdown'); if (!el) return clearInterval(timer);
           el.textContent = String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0');
@@ -276,7 +288,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         document.getElementById('change-btn').onclick = function () { clearInterval(timer); renderSummary(); };
         document.getElementById('paid-btn').onclick = function () {
           var b = this; C.btnBusy(b, true, 'Memverifikasi pembayaran…');
-          C.createBooking({ venue: V, court: court, date: order.date, start: order.start, hours: order.hours, method: S.method, promo: quote().error ? '' : S.promo })
+          C.createBooking({ venue: V, court: court, date: order.date, start: order.start, hours: order.hours, method: S.method, promo: quote().error ? '' : S.promo, promos: PROMOS, addons: chosenAddons() })
             .then(function (bk) { return bk.local ? bk : C.findBooking(bk.id).then(function (x) { return x || bk; }); })
             .then(function (bk) { clearInterval(timer); try { history.replaceState(null, '', location.pathname + '?ticket=' + encodeURIComponent(bk.id)); } catch (e) {} renderTicket(bk, true); })
             .catch(function (e) { var er = document.getElementById('pay-err'); er.textContent = e.message; er.classList.remove('hidden'); C.btnBusy(b, false); });
@@ -286,7 +298,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       // ================= 3. Tiket =================
       // Simpan tiket sebagai gambar PNG (QR + detail) agar bisa ditunjukkan walau offline.
       function downloadQr(b, v, c) {
-        var g = qrcode(0, 'M'); g.addData('COURTY|' + b.code); g.make();
+        var g = qrcode(0, 'M'); g.addData(C.qrPayload(b)); g.make();
         var n = g.getModuleCount(), cell = 10, qrPx = n * cell, W = 720, pad = 48, H = 960;
         var cv = document.createElement('canvas'); cv.width = W; cv.height = H; var x = cv.getContext('2d');
         x.fillStyle = '#F7FAF5'; x.fillRect(0, 0, W, H);
@@ -341,7 +353,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       function renderTicket(b, fresh) {
         setStep(3); document.getElementById('page-title').textContent = 'Tiket Digital';
         var v = b.venues || {}, c = b.courts || {}, state = C.bookingState(b);
-        var qr = ''; if (window.qrcode) { var g = qrcode(0, 'M'); g.addData('COURTY|' + b.code); g.make(); qr = g.createSvgTag({ cellSize: 6, margin: 1, scalable: true }); }
+        var qr = ''; if (window.qrcode) { var g = qrcode(0, 'M'); g.addData(C.qrPayload(b)); g.make(); qr = g.createSvgTag({ cellSize: 6, margin: 1, scalable: true }); }
         var statusChip = state === 'cancelled' ? '<span class="px-3 py-1 rounded-full bg-light-error-container text-light-on-error-container font-label text-label-md">Dibatalkan</span>'
           : state === 'completed' ? '<span class="px-3 py-1 rounded-full bg-light-surface-container-high font-label text-label-md">Selesai</span>'
           : '<span class="px-3 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-md">Terkonfirmasi</span>';
@@ -357,6 +369,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 '<dt class="text-light-on-surface-variant">Tanggal</dt><dd class="text-right">' + dateLong(b.play_date) + '</dd>' +
                 '<dt class="text-light-on-surface-variant">Jam</dt><dd class="text-right">' + C.timeRange(b) + '</dd>' +
                 '<dt class="text-light-on-surface-variant">Pembayaran</dt><dd class="text-right">' + (C.METHOD_LABEL[b.payment_method] || b.payment_method) + '</dd>' +
+                ((b.addons || []).length ? '<dt class="text-light-on-surface-variant">Tambahan</dt><dd class="text-right">' + b.addons.map(function (a) { return esc(a.name) + ' × ' + a.qty; }).join('<br>') + '</dd>' : '') +
                 '<dt class="text-light-on-surface-variant">Total</dt><dd class="text-right font-mono text-light-primary">' + C.rp(b.total) + '</dd>' +
                 (state === 'cancelled' ? '<dt class="text-light-on-surface-variant">Refund</dt><dd class="text-right">' + C.rp(b.refund_amount || 0) + ' (' + (b.refund_status === 'selesai' ? 'selesai' : b.refund_status === 'tidak_ada' ? 'tidak ada' : 'diproses 1–3 hari kerja ke ' + C.refundDestination(b)) + ')</dd>' : '') +
                 (b.rescheduled_from ? '<dt class="text-light-on-surface-variant">Reschedule</dt><dd class="text-right">dari ' + new Date(b.rescheduled_from.play_date + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) + ' ' + C.hourLabel(b.rescheduled_from.start_hour) + (b.reschedule_fee || b.extra_paid ? ' • +' + C.rp((b.reschedule_fee || 0) + (b.extra_paid || 0)) : '') + '</dd>' : '') +
@@ -382,7 +395,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       }
       order = { venue: P.get('venue'), court: P.get('court'), date: P.get('date'), start: Math.round(parseFloat(P.get('start')) * 2) / 2, hours: parseInt(P.get('hours') || '1', 10) };
       if (!order.venue || !order.court || !order.date || isNaN(order.start)) return errorView('Pilih venue, lapangan, dan jam dulu.');
-      Promise.all([C.getVenue(order.venue), C.getCourts(order.venue), C.session(), C.myBookings().catch(function () { return []; })]).then(function (r) {
+      Promise.all([C.getVenue(order.venue), C.getCourts(order.venue), C.session(), C.myBookings().catch(function () { return []; }), C.venuePromos(order.venue), C.getAddons(), C.getConfig()]).then(function (r) {
+        PROMOS = r[4] || []; ADDONS = r[5] || [];
         V = r[0]; court = (r[1] || []).filter(function (c) { return String(c.id) === String(order.court); })[0]; sess = r[2];
         isFirst = !r[3].some(function (b) { return b.status !== 'cancelled'; });
         if (!V || !court) return errorView('Venue atau lapangan tidak ditemukan.');

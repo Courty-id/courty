@@ -1,0 +1,437 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <style id="courty-base-guard">html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}html,body{overflow-x:clip;max-width:100%}</style>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Admin Master — Courty</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'info': '#0369A1',
+        'on-info': '#FFFFFF',
+        'info-container': '#E0F2FE',
+        'on-info-container': '#0C4A6E',
+        'light-primary': '#005137',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0F6B4B',
+        'light-on-primary-container': '#97E9C0',
+        'light-secondary': '#416900',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#ACF847',
+        'light-on-secondary-container': '#2C4900',
+        'light-tertiary': '#76302F',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#934745',
+        'light-on-tertiary-container': '#FFCCC8',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F7FAF5',
+        'light-on-background': '#181D1A',
+        'light-surface': '#F7FAF5',
+        'light-surface-dim': '#D7DBD6',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F5F0',
+        'light-surface-container': '#EBEFEA',
+        'light-surface-container-high': '#E5E9E4',
+        'light-surface-container-highest': '#E0E3DF',
+        'light-on-surface': '#181D1A',
+        'light-surface-variant': '#DAE5DD',
+        'light-on-surface-variant': '#3F4943',
+        'light-outline': '#6F7A72',
+        'light-outline-variant': '#BEC9C1',
+        'light-inverse-surface': '#2D312E',
+        'light-inverse-on-surface': '#EEF2ED',
+        'light-inverse-primary': '#86D7AF',
+        'dark-primary': '#86D7AF',
+        'dark-on-primary': '#003825',
+        'dark-primary-container': '#0F6B4B',
+        'dark-on-primary-container': '#97E9C0',
+        'dark-secondary': '#94DE2D',
+        'dark-on-secondary': '#1F3700',
+        'dark-secondary-container': '#7AC100',
+        'dark-on-secondary-container': '#102000',
+        'dark-tertiary': '#FFB3AF',
+        'dark-on-tertiary': '#591B1B',
+        'dark-tertiary-container': '#934745',
+        'dark-on-tertiary-container': '#FFCCC8',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#101412',
+        'dark-on-background': '#E0E3DF',
+        'dark-surface': '#101412',
+        'dark-surface-dim': '#101412',
+        'dark-surface-bright': '#363A37',
+        'dark-surface-container-lowest': '#0B0F0D',
+        'dark-surface-container-low': '#181D1A',
+        'dark-surface-container': '#1C211E',
+        'dark-surface-container-high': '#272B28',
+        'dark-surface-container-highest': '#313633',
+        'dark-on-surface': '#E0E3DF',
+        'dark-surface-variant': '#3F4943',
+        'dark-on-surface-variant': '#BEC9C1',
+        'dark-outline': '#89938C',
+        'dark-outline-variant': '#3F4943',
+        'dark-inverse-surface': '#E0E3DF',
+        'dark-inverse-on-surface': '#2D312E',
+        'dark-inverse-primary': '#106C4B',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Mulish"', 'sans-serif'],
+        'headline': ['"Mulish"', 'sans-serif'],
+        'title': ['"Mulish"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"SF Compact"', '"SF Compact Display"', '"SF Pro Display"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'mono-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Mulish:wght@600;700;800&amp;family=Source+Code+Pro:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col">
+    <header class="relative lg:sticky top-0 z-30 w-full bg-light-surface-container-lowest/90 backdrop-blur-md border-b border-light-outline-variant px-4 lg:px-gutter-xl py-3 lg:py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-md lg:gap-gutter-lg min-w-0">
+        <a href="#overview" class="inline-flex items-center gap-gutter-sm shrink-0" aria-label="Courty Admin Master">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-primary text-light-on-primary"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 6.5C16.5 5 14.4 4 12 4C7.58 4 4 7.58 4 12C4 16.42 7.58 20 12 20C14.4 20 16.5 19 18 17.5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></path><path d="M9 12H16" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path><circle cx="18.5" cy="12" r="2.2" fill="#84CC16"></circle></svg></span>
+          <span class="hidden sm:block"><span class="block font-headline text-title-md leading-tight text-light-on-surface">Courty</span><span class="block font-label text-label-sm leading-none text-light-tertiary">Admin Master</span></span>
+        </a>
+        <div class="min-w-0">
+          <h1 id="page-title" class="font-headline text-title-lg lg:text-headline-md text-light-on-surface truncate">Admin Master</h1>
+          <p id="page-sub" class="font-body text-label-md lg:text-body-md text-light-on-surface-variant truncate"></p>
+        </div>
+      </div>
+      <div class="w-full lg:w-auto flex flex-nowrap lg:flex-wrap items-center gap-gutter-sm overflow-x-auto [scrollbar-width:none]">
+        <div id="page-actions" class="flex flex-nowrap lg:flex-wrap items-center gap-gutter-sm shrink-0"></div>
+        <a href="/admin/" title="Panel Mitra Venue" class="inline-flex items-center gap-1 min-h-[40px] px-3 xl:px-4 rounded-full border border-light-outline-variant font-label text-label-md hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">storefront</span><span class="hidden xl:inline">Panel Mitra Venue</span></a>
+        <a href="/customer-home/Beranda.html" title="Buka Situs Courty" class="inline-flex items-center gap-1 min-h-[40px] px-3 xl:px-4 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-primary font-label text-label-md hover:bg-light-surface-variant"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">public</span><span class="hidden xl:inline">Buka Situs Courty</span></a>
+      </div>
+    </header>
+    <nav id="nav-m" aria-label="Menu admin master" class="lg:hidden sticky top-0 z-20 flex gap-1 overflow-x-auto px-4 py-2 bg-light-surface-container-lowest/95 backdrop-blur border-b border-light-outline-variant [scrollbar-width:none]"></nav>
+    <div class="flex-1 flex">
+      <div class="hidden lg:block relative p-4 shrink-0">
+        <aside class="sticky top-[104px] h-[calc(100vh-120px)] w-64 flex flex-col justify-between bg-light-surface-container-lowest/85 backdrop-blur-md rounded-xl border border-light-outline-variant shadow-lg p-gutter-lg">
+          <nav id="nav" aria-label="Menu admin master" class="flex flex-col gap-1"></nav>
+          <div class="flex flex-col gap-gutter-sm">
+            <div class="p-3 rounded-lg bg-light-surface-container-low border border-light-outline-variant">
+              <span class="font-label text-label-sm text-light-on-surface-variant">Wilayah aktif</span>
+              <p class="font-title text-title-md text-light-on-surface">Surabaya (MVP)</p>
+              <p class="font-label text-label-sm text-success">Sistem operasional</p>
+            </div>
+            <div class="px-1">
+              <p data-user-name class="font-label text-label-md truncate"></p>
+              <p data-user-email class="font-body text-label-sm text-light-on-surface-variant truncate"></p>
+              <div class="flex gap-3 mt-1 font-label text-label-md"><a href="/customer-home/Beranda.html" class="text-light-primary hover:underline">Situs Courty</a><button type="button" data-signout class="text-light-error hover:underline">Keluar</button></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+      <main id="main" class="flex-1 min-w-0 p-4 lg:p-gutter-xl lg:pl-gutter-md"></main>
+    </div>
+  </div>
+
+  <script src="/assets/courty.js"></script>
+  <script>
+    (function () {
+      var C = window.Courty, esc = C.esc, main = document.getElementById('main'), sb = null;
+      var SECTIONS = [['overview', 'monitoring', 'Overview & GMV'], ['verify', 'verified_user', 'Verifikasi Venue & User'], ['finance', 'tune', 'Keuangan, Config & Audit'], ['admins', 'admin_panel_settings', 'Admin Master'], ['backup', 'cloud_download', 'Backup Platform']];
+      var state = { section: (location.hash || '#overview').slice(1), tab: 'venue', bf: 'all', me: null, ov: null };
+      function rpc(n, a) { return sb.rpc(n, a || {}).then(function (r) { if (r.error) throw r.error; return r.data; }); }
+      function rp(n) { return C.rp(Math.round(n || 0)); }
+      function short(n) { n = +n || 0; return n >= 1e9 ? 'Rp ' + (n / 1e9).toFixed(2) + 'M' : n >= 1e6 ? 'Rp ' + (n / 1e6).toFixed(n >= 1e8 ? 0 : 1) + 'jt' : rp(n); }
+      function card(inner, cls) { return '<section class="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant ' + (cls || 'p-gutter-lg') + '">' + inner + '</section>'; }
+      function kpi(label, value, sub, hi, subTone) { return '<div class="bg-light-surface-container-lowest rounded-xl border ' + (hi ? 'border-light-primary ring-1 ring-light-primary/20' : 'border-light-outline-variant') + ' p-gutter-lg"><span class="font-label text-label-md ' + (hi ? 'text-light-primary' : 'text-light-on-surface-variant') + '">' + label + '</span><p class="font-mono text-headline-md tabular-nums mt-1 ' + (hi ? 'text-light-primary' : '') + '">' + value + '</p><span class="font-label text-label-sm ' + (subTone || 'text-light-on-surface-variant') + '">' + sub + '</span></div>'; }
+      function pill(on, attr, val, label) { return '<button type="button" ' + attr + '="' + val + '" class="min-h-8 px-4 rounded-full font-label text-label-md ' + (on ? 'bg-light-primary text-light-on-primary' : 'text-light-on-surface-variant hover:text-light-on-surface') + '">' + label + '</button>'; }
+      function table(cols, rows, empty, mw) { return rows.length ? '<div class="overflow-x-auto"><table class="w-full ' + (mw || 'min-w-[760px]') + ' font-body text-body-md"><thead class="bg-light-surface-container-low font-label text-label-md text-light-on-surface-variant"><tr>' + cols.map(function (c) { return '<th class="text-left px-gutter-lg py-3">' + c + '</th>'; }).join('') + '</tr></thead><tbody class="divide-y divide-light-outline-variant">' + rows.join('') + '</tbody></table></div>' : '<p class="px-gutter-lg py-gutter-lg font-body text-body-md text-light-on-surface-variant">' + empty + '</p>'; }
+      function td(x, cls) { return '<td class="px-gutter-lg py-3 ' + (cls || '') + '">' + x + '</td>'; }
+      function chip(txt, tone) { var t = { ok: 'bg-success-container text-on-success-container', warn: 'bg-warning-container text-on-warning-container', bad: 'bg-light-error-container text-light-on-error-container', info: 'bg-info-container text-on-info-container', mute: 'bg-light-surface-container-highest' }[tone || 'mute']; return '<span class="inline-flex px-2.5 py-0.5 rounded-full font-label text-label-sm whitespace-nowrap ' + t + '">' + txt + '</span>'; }
+      function when(t) { return t ? new Date(t).toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '–'; }
+      function gate(icon, title, body, actions) { main.innerHTML = '<div class="max-w-lg mx-auto mt-section bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-gutter-xl text-center flex flex-col items-center gap-gutter-md"><span class="material-symbols-outlined text-[44px] text-light-tertiary" aria-hidden="true">' + icon + '</span><h2 class="font-headline text-headline-md">' + title + '</h2><p class="font-body text-body-md text-light-on-surface-variant">' + body + '</p><div class="flex flex-wrap justify-center gap-2">' + (actions || '') + '</div></div>'; }
+      function navHtml(m) { return SECTIONS.map(function (x) { var on = x[0] === state.section; return '<a href="#' + x[0] + '"' + (on ? ' aria-current="page"' : '') + ' class="' + (m ? 'shrink-0 ' : '') + 'flex items-center gap-3 px-3 py-2.5 rounded-full font-label text-label-md ' + (on ? 'bg-light-primary text-light-on-primary shadow-sm' : 'text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface') + '"><span class="material-symbols-outlined text-[20px]" aria-hidden="true"' + (on ? ' style="font-variation-settings:\'FILL\' 1"' : '') + '>' + x[1] + '</span>' + x[2] + '</a>'; }).join(''); }
+      var HEAD = {
+        overview: ['Dashboard Ekosistem Courty', 'Pemantauan GMV, pertumbuhan venue Surabaya, dan distribusi cabang olahraga.'],
+        verify: ['Verifikasi Venue, Pengguna & Booking', 'Setujui atau tolak pendaftaran venue baru serta pantau akun pengguna dan sengketa booking.'],
+        finance: ['Keuangan, Konfigurasi Platform & Audit Log', 'Atur komisi & hold slot, kelola kategori olahraga dan add-on, lacak seluruh perubahan sistem.'],
+        admins: ['Admin Master', 'Kelola siapa saja yang punya akses penuh ke platform Courty.'],
+        backup: ['Backup Platform', 'Unduh cadangan seluruh data Courty (tanpa kata sandi/rahasia akun).']
+      };
+      function actions() {
+        var pend = state.ov ? state.ov.venues_pending : 0;
+        if (state.section === 'verify') return '<div class="inline-flex p-1 rounded-full bg-light-surface-container-low border border-light-outline-variant">' + pill(state.tab === 'venue', 'data-tab', 'venue', 'Verifikasi Venue') + pill(state.tab === 'users', 'data-tab', 'users', 'Pengguna') + pill(state.tab === 'bookings', 'data-tab', 'bookings', 'Booking & Sengketa') + '</div>';
+        if (pend) return '<a href="#verify" class="inline-flex items-center gap-1.5 min-h-[40px] px-4 rounded-full bg-warning-container text-on-warning-container font-label text-label-md"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">pending_actions</span>' + pend + ' Venue Menunggu Verifikasi</a>';
+        return '';
+      }
+      function route() {
+        if (!SECTIONS.some(function (x) { return x[0] === state.section; })) state.section = 'overview';
+        document.getElementById('nav').innerHTML = navHtml(); document.getElementById('nav-m').innerHTML = navHtml(true);
+        document.getElementById('page-title').textContent = HEAD[state.section][0]; document.getElementById('page-sub').textContent = HEAD[state.section][1];
+        document.getElementById('page-actions').innerHTML = actions();
+        document.querySelectorAll('[data-tab]').forEach(function (b) { b.onclick = function () { state.tab = b.getAttribute('data-tab'); route(); }; });
+        document.title = HEAD[state.section][0] + ' — Courty Admin Master';
+        main.innerHTML = C.loaderBlock('Memuat');
+        ({ overview: overview, verify: verify, finance: finance, admins: admins, backup: backup })[state.section]();
+      }
+      window.addEventListener('hashchange', function () { state.section = (location.hash || '#overview').slice(1); route(); });
+
+      // ---------- Overview & GMV ----------
+      function overview() {
+        rpc('master_overview').then(function (o) {
+          state.ov = o; document.getElementById('page-actions').innerHTML = actions();
+          var growth = o.gmv_prev ? Math.round((o.gmv_month - o.gmv_prev) / o.gmv_prev * 100) : null;
+          var platform = o.gmv_month * o.commission_pct / 100 + (+o.fees_month || 0);
+          var tot = o.by_sport.reduce(function (a, x) { return a + x.n; }, 0) || 1, colors = ['bg-light-primary', 'bg-light-primary-container', 'bg-light-secondary', 'bg-light-tertiary', 'bg-info', 'bg-warning', 'bg-light-outline'];
+          main.innerHTML = '<div class="flex flex-col gap-gutter-xl"><section class="grid grid-cols-2 xl:grid-cols-4 gap-gutter-md">' +
+            kpi('Total GMV (bulan ini)', short(o.gmv_month), growth == null ? 'Belum ada data bulan lalu' : (growth >= 0 ? '+' : '') + growth + '% vs bulan lalu', false, growth == null ? '' : growth >= 0 ? 'text-success' : 'text-light-error') +
+            kpi('Pendapatan Platform', short(platform), 'Komisi ' + o.commission_pct + '% + biaya layanan', true, 'text-success') +
+            kpi('Pengguna Aktif / Total', o.users_active + ' / ' + o.users_total, 'login 30 hari terakhir') +
+            kpi('Venue Aktif • Pembatalan', o.venues_active + ' • ' + o.cancel_rate + '%', o.cancel_rate <= 10 ? 'Dalam batas sehat' : 'Perlu perhatian', false, o.cancel_rate <= 10 ? 'text-success' : 'text-warning') +
+          '</section><div class="grid xl:grid-cols-2 gap-gutter-lg">' +
+            card('<h2 class="font-headline text-title-lg mb-gutter-md">Distribusi Booking per Cabang Olahraga</h2>' + (o.by_sport.length ? '<div class="flex flex-col gap-3">' + o.by_sport.map(function (x, i) { var pc = Math.round(x.n / tot * 100); return '<div><div class="flex justify-between font-label text-label-md mb-1"><span>' + esc(x.sport) + '</span><span>' + pc + '% • ' + x.n + '</span></div><div class="h-2.5 rounded-full bg-light-surface-container-high overflow-hidden"><div class="h-full rounded-full ' + colors[i % colors.length] + '" style="width:' + pc + '%"></div></div></div>'; }).join('') + '</div>' : '<p class="font-body text-body-md text-light-on-surface-variant">Belum ada booking.</p>')) +
+            card('<h2 class="font-headline text-title-lg mb-gutter-sm">Top Venue Surabaya</h2><ul class="divide-y divide-light-outline-variant">' + o.top_venues.map(function (v) { return '<li class="py-3 flex items-center justify-between gap-2"><div><p class="font-title text-title-md">' + esc(v.name) + '</p><p class="font-label text-label-sm text-light-on-surface-variant">' + esc(v.area || '') + ' • ' + v.n + ' booking</p></div><span class="font-mono text-light-primary">' + short(v.gmv) + '</span></li>'; }).join('') + '</ul>') +
+          '</div><div class="grid sm:grid-cols-3 gap-gutter-md">' +
+            kpi('Booking bulan ini', o.bookings_month, 'semua venue') + kpi('Sengketa terbuka', o.disputes_open, o.disputes_open ? '<a href="#verify" class="underline">Tinjau sekarang</a>' : 'Tidak ada', false, o.disputes_open ? 'text-light-error' : 'text-success') + kpi('Refund diproses', o.refunds_pending, 'menunggu transfer') +
+          '</div></div>';
+        }).catch(fail);
+      }
+
+      // ---------- Verifikasi ----------
+      function verify() { ({ venue: verifyVenues, users: verifyUsers, bookings: verifyBookings })[state.tab](); }
+      function verifyVenues() {
+        rpc('master_list_venues').then(function (list) {
+          var pend = list.filter(function (v) { return v.status === 'pending'; }), rest = list.filter(function (v) { return v.status !== 'pending'; });
+          var st = { approved: ['Aktif', 'ok'], pending: ['Menunggu Verifikasi', 'warn'], rejected: ['Ditolak', 'bad'], suspended: ['Dinonaktifkan', 'bad'] };
+          main.innerHTML = '<div class="flex flex-col gap-gutter-lg">' + (pend.length ? pend.map(function (v) {
+            return card('<div class="flex flex-wrap items-center gap-gutter-md"><div class="flex-1 min-w-[240px]">' + chip('Menunggu Verifikasi', 'warn') + '<p class="font-headline text-title-lg mt-1">' + esc(v.name) + '</p><p class="font-body text-body-md text-light-on-surface-variant">' + esc(v.area || '') + ' • ' + esc(v.sport_slug) + ' • Pemilik: ' + esc(v.owner_name || '-') + ' (' + esc(v.owner_email || '-') + ') • daftar ' + when(v.created_at) + ' • ' + v.courts + ' lapangan aktif</p></div>' +
+              '<button type="button" data-vs="rejected" data-v="' + esc(v.id) + '" class="min-h-[44px] px-5 rounded-full bg-light-error-container text-light-on-error-container font-label text-label-md">Tolak</button><button type="button" data-vs="approved" data-v="' + esc(v.id) + '" class="min-h-[44px] px-5 rounded-full bg-light-primary text-light-on-primary font-label text-label-md">Setujui Venue</button></div>');
+          }).join('') : card('<p class="font-body text-body-md text-light-on-surface-variant flex items-center gap-2"><span class="material-symbols-outlined text-success" aria-hidden="true">task_alt</span>Tidak ada venue yang menunggu verifikasi.</p>')) +
+            card('<div class="px-gutter-lg py-gutter-md"><h2 class="font-headline text-title-lg">Semua Venue (' + rest.length + ')</h2></div>' + table(['Venue', 'Pemilik', 'Lapangan', 'Booking', 'GMV', 'Status', 'Aksi'], rest.map(function (v) {
+              return '<tr>' + td('<p class="font-label text-label-lg">' + esc(v.name) + '</p><p class="font-body text-label-sm text-light-on-surface-variant">' + esc(v.area || '') + '</p>') + td(esc(v.owner_email || '–')) + td(v.courts) + td(v.bookings) + td(short(v.gmv), 'font-mono') + td(chip(st[v.status][0], st[v.status][1]) + (v.status_note ? '<p class="font-body text-label-sm text-light-on-surface-variant mt-1">' + esc(v.status_note) + '</p>' : '')) +
+                td('<div class="flex flex-wrap gap-1">' + (v.status === 'approved' ? '<button type="button" data-vs="suspended" data-v="' + esc(v.id) + '" class="min-h-[32px] px-3 rounded-full border border-light-error text-light-error font-label text-label-sm">Nonaktifkan</button>' : '<button type="button" data-vs="approved" data-v="' + esc(v.id) + '" class="min-h-[32px] px-3 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm">Aktifkan</button>') + '<a href="/admin/?venue=' + encodeURIComponent(v.id) + '" class="min-h-[32px] px-3 inline-flex items-center rounded-full border border-light-outline-variant font-label text-label-sm">Kelola</a></div>') + '</tr>';
+            }), 'Belum ada venue.'), 'overflow-hidden') + '</div>';
+          main.querySelectorAll('[data-vs]').forEach(function (b) {
+            b.onclick = function () {
+              var to = b.getAttribute('data-vs'), id = b.getAttribute('data-v'), note = null;
+              if (to !== 'approved') { note = prompt(to === 'rejected' ? 'Alasan penolakan (dikirim ke pemilik venue):' : 'Alasan menonaktifkan venue:'); if (note === null) return; }
+              C.btnBusy(b, true, '…');
+              rpc('master_verify_venue', { p_venue: id, p_status: to, p_note: note }).then(function () { C.toast(to === 'approved' ? 'Venue disetujui & tayang' : 'Status venue diperbarui'); state.ov = null; route(); }).catch(function (e) { C.btnBusy(b, false); C.toast(e.message, 'error'); });
+            };
+          });
+        }).catch(fail);
+      }
+      function verifyUsers() {
+        rpc('master_list_users').then(function (list) {
+          main.innerHTML = card('<div class="px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-2"><h2 class="font-headline text-title-lg">Pengguna (' + list.length + ')</h2><input id="uq" type="search" placeholder="Cari nama / email" class="min-h-[40px] w-60 rounded-full border-light-outline-variant"></div><div id="ut"></div>', 'overflow-hidden');
+          function draw(q) {
+            q = (q || '').toLowerCase();
+            document.getElementById('ut').innerHTML = table(['Nama', 'Peran', 'Aktivitas', 'Login terakhir', 'Status', 'Aksi'], list.filter(function (u) { return !q || (u.name + ' ' + u.email).toLowerCase().indexOf(q) >= 0; }).map(function (u) {
+              var roles = (u.is_master ? chip('Admin Master', 'info') + ' ' : '') + (u.venues ? chip('Venue Owner/Staf', 'ok') : chip('Customer'));
+              return '<tr>' + td('<p class="font-label text-label-lg">' + esc(u.name) + '</p><p class="font-body text-label-sm text-light-on-surface-variant">' + esc(u.email) + (u.confirmed ? '' : ' • email belum diverifikasi') + '</p>') + td(roles + (u.venues ? '<p class="font-body text-label-sm text-light-on-surface-variant mt-1">' + esc(u.venues) + '</p>' : '')) + td(u.bookings + ' booking') + td(when(u.last_sign_in_at), 'font-mono text-mono-sm') +
+                td(u.banned ? chip('Dibatasi', 'bad') + (u.ban_reason ? '<p class="font-body text-label-sm text-light-on-surface-variant">' + esc(u.ban_reason) + '</p>' : '') : chip('Aktif', 'ok')) +
+                td(u.is_master || u.id === state.me ? '<span class="font-label text-label-sm text-light-on-surface-variant">—</span>' : '<button type="button" data-ban="' + u.id + '" data-on="' + (!u.banned) + '" class="min-h-[32px] px-3 rounded-full font-label text-label-sm ' + (u.banned ? 'bg-light-primary text-light-on-primary' : 'border border-light-error text-light-error') + '">' + (u.banned ? 'Pulihkan' : 'Batasi') + '</button>') + '</tr>';
+            }), 'Tidak ada pengguna.');
+            main.querySelectorAll('[data-ban]').forEach(function (b) {
+              b.onclick = function () {
+                var on = b.getAttribute('data-on') === 'true', reason = null;
+                if (on) { reason = prompt('Alasan membatasi akun ini (tidak bisa booking):'); if (reason === null) return; }
+                rpc('master_set_user_ban', { p_user: b.getAttribute('data-ban'), p_banned: on, p_reason: reason }).then(function () { C.toast(on ? 'Akun dibatasi' : 'Akun dipulihkan'); verifyUsers(); }).catch(function (e) { C.toast(e.message, 'error'); });
+              };
+            });
+          }
+          draw(); document.getElementById('uq').oninput = function (e) { draw(e.target.value); };
+        }).catch(fail);
+      }
+      function verifyBookings() {
+        rpc('master_bookings', { p_filter: state.bf }).then(function (list) {
+          var F = [['all', 'Semua'], ['dispute', 'Sengketa'], ['refund', 'Refund diproses'], ['cancelled', 'Dibatalkan']];
+          main.innerHTML = '<div class="flex flex-col gap-gutter-md"><div class="flex flex-wrap gap-2">' + F.map(function (f) { return '<button type="button" data-bf="' + f[0] + '" class="min-h-[40px] px-4 rounded-full font-label text-label-md border ' + (state.bf === f[0] ? 'bg-light-primary text-light-on-primary border-light-primary' : 'bg-light-surface-container-lowest border-light-outline-variant') + '">' + f[1] + '</button>'; }).join('') + '</div>' +
+            card(table(['Kode', 'Venue', 'Pelanggan & jadwal', 'Total', 'Status pembayaran', 'Sengketa', 'Aksi'], list.map(function (b) {
+              var pay = b.status === 'cancelled' ? (b.refund_status === 'diproses' ? chip('Refund ' + C.rp(b.refund_amount) + ' diproses', 'warn') : b.refund_status === 'selesai' ? chip('Refund selesai', 'ok') : chip('Batal, tanpa refund')) : chip('Lunas', 'ok');
+              var disp = b.dispute_status === 'open' ? chip('Terbuka', 'bad') + '<p class="font-body text-label-sm mt-1 max-w-[220px]">' + esc(b.dispute) + '</p>' : b.dispute_status === 'resolved' ? chip('Selesai', 'ok') + (b.dispute_note ? '<p class="font-body text-label-sm mt-1 max-w-[220px] text-light-on-surface-variant">' + esc(b.dispute_note) + '</p>' : '') : '<span class="text-light-on-surface-variant">Tidak ada</span>';
+              var act = (b.refund_status === 'diproses' ? '<button type="button" data-rf="' + b.id + '" class="min-h-[32px] px-3 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm">Refund selesai</button> ' : '') + (b.dispute_status === 'open' ? '<button type="button" data-ds="' + b.id + '" class="min-h-[32px] px-3 rounded-full border border-light-outline-variant font-label text-label-sm">Selesaikan</button>' : '');
+              return '<tr>' + td(esc(b.code), 'font-mono text-mono-sm') + td(esc(b.venue_name)) + td(esc(b.customer_name || '-') + '<p class="font-body text-label-sm text-light-on-surface-variant">' + esc(b.court_name || '') + ' • ' + b.play_date + ' ' + C.hourLabel(b.start_hour + (b.start_minute || 0) / 60) + '</p>') + td(C.rp(b.total), 'font-mono') + td(pay) + td(disp) + td(act || '–') + '</tr>';
+            }), 'Tidak ada booking untuk filter ini.'), 'overflow-hidden') + '</div>';
+          main.querySelectorAll('[data-bf]').forEach(function (b) { b.onclick = function () { state.bf = b.getAttribute('data-bf'); verifyBookings(); }; });
+          main.querySelectorAll('[data-rf]').forEach(function (b) { b.onclick = function () { if (!confirm('Tandai refund sudah ditransfer ke pelanggan?')) return; rpc('master_mark_refund', { p_id: b.getAttribute('data-rf') }).then(function () { C.toast('Refund ditandai selesai'); verifyBookings(); }).catch(function (e) { C.toast(e.message, 'error'); }); }; });
+          main.querySelectorAll('[data-ds]').forEach(function (b) {
+            b.onclick = function () {
+              var note = prompt('Tanggapan/penyelesaian untuk pelanggan:'); if (note === null) return;
+              var refund = confirm('Sekaligus tandai refund (jika ada) sudah selesai?');
+              rpc('master_resolve_dispute', { p_id: b.getAttribute('data-ds'), p_note: note, p_refund_done: refund }).then(function () { C.toast('Sengketa diselesaikan'); verifyBookings(); }).catch(function (e) { C.toast(e.message, 'error'); });
+            };
+          });
+        }).catch(fail);
+      }
+
+      // ---------- Keuangan, config & audit ----------
+      function finance() {
+        Promise.all([sb.from('platform_config').select('*').order('key'), sb.from('sports').select('*').order('sort_order'), sb.from('addons').select('*').order('sort_order'), sb.from('audit_log').select('*').order('id', { ascending: false }).limit(200)]).then(function (r) {
+          r.forEach(function (x) { if (x.error) throw x.error; });
+          var cfg = r[0].data, sports = r[1].data, addons = r[2].data, logs = r[3].data;
+          var unit = { commission_pct: '%', hold_minutes: 'menit', service_fee: 'Rp', max_upcoming_bookings: 'booking' };
+          main.innerHTML = '<div class="flex flex-col gap-gutter-lg"><div class="grid xl:grid-cols-2 gap-gutter-lg">' +
+            card('<h2 class="font-headline text-title-lg mb-gutter-sm">Pengaturan Komisi & Hold Slot</h2><div class="divide-y divide-light-outline-variant">' + cfg.map(function (c) {
+              return '<form data-cfg="' + esc(c.key) + '" class="py-3 flex flex-wrap items-center gap-2"><span class="flex-1 min-w-[180px] font-body text-body-md">' + esc(c.label || c.key) + '</span><input name="v" type="number" step="any" value="' + c.value + '" class="w-28 min-h-[40px] rounded-full border-light-outline-variant font-mono text-right"><span class="w-16 font-label text-label-sm text-light-on-surface-variant">' + (unit[c.key] || '') + '</span><button type="submit" class="min-h-[36px] px-4 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm">Simpan</button></form>';
+            }).join('') + '</div><p class="mt-2 font-body text-label-md text-light-on-surface-variant">Biaya layanan & hold slot langsung berlaku di checkout. Semua perubahan tercatat di audit log.</p>') +
+            card('<h2 class="font-headline text-title-lg mb-gutter-sm">Kategori Olahraga Aktif (' + sports.filter(function (x) { return x.is_active; }).length + ')</h2><p class="font-body text-label-md text-light-on-surface-variant mb-gutter-md">Klik untuk menonaktifkan/mengaktifkan. Venue dengan cabang nonaktif disembunyikan dari aplikasi.</p><div class="flex flex-wrap gap-2">' + sports.map(function (x) {
+              return '<button type="button" data-sp="' + esc(x.slug) + '" data-on="' + (!x.is_active) + '" class="inline-flex items-center gap-1 min-h-[36px] px-3 rounded-full font-label text-label-md ' + (x.is_active ? 'bg-success-container text-on-success-container' : 'bg-light-surface-container-highest text-light-on-surface-variant line-through') + '">' + esc(x.label || x.name) + '</button>';
+            }).join('') + '</div>') + '</div>' +
+            card('<div class="flex flex-wrap items-start justify-between gap-2 mb-gutter-md"><div><h2 class="font-headline text-title-lg">Katalog Add-On Fasilitas & Perlengkapan GOR</h2><p class="font-body text-body-md text-light-on-surface-variant">Produk tambahan yang dapat dipilih pelanggan saat checkout (makanan, minuman, kok, bola, sewa alat).</p></div><button type="button" id="ad-new" class="min-h-[40px] px-4 rounded-full bg-light-primary text-light-on-primary font-label text-label-md inline-flex items-center gap-1"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>Tambah Add-On</button></div>' +
+              '<div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-gutter-sm">' + addons.map(function (a) {
+                return '<div class="flex items-center gap-3 p-3 rounded-lg border border-light-outline-variant bg-light-surface-container-low/60"><span class="w-10 h-10 rounded-full bg-light-surface-container-lowest border border-light-outline-variant flex items-center justify-center text-light-primary shrink-0"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">' + esc(a.icon || 'shopping_bag') + '</span></span><div class="flex-1 min-w-0"><p class="font-title text-title-md truncate">' + esc(a.name) + '</p><p class="font-label text-label-sm text-light-on-surface-variant">' + esc(a.category) + ' • <span class="text-light-primary">' + C.rp(a.price) + '</span></p></div>' +
+                  '<button type="button" data-ad="' + a.id + '" class="px-2.5 py-0.5 rounded-full font-label text-label-sm ' + (a.is_active ? 'bg-success-container text-on-success-container' : 'bg-light-surface-container-highest') + '">' + (a.is_active ? 'Aktif' : 'Nonaktif') + '</button><button type="button" data-ade="' + a.id + '" aria-label="Ubah ' + esc(a.name) + '" class="w-8 h-8 rounded-full hover:bg-light-surface-container-high flex items-center justify-center"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span></button></div>';
+              }).join('') + '</div>') +
+            card('<div class="px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-2"><h2 class="font-headline text-title-lg">Audit Log Sistem</h2><input id="aq" type="search" placeholder="Filter aksi / aktor / entitas" class="min-h-[40px] w-64 rounded-full border-light-outline-variant"></div><div id="at"></div>', 'overflow-hidden') + '</div>';
+          function drawLogs(q) {
+            q = (q || '').toLowerCase();
+            document.getElementById('at').innerHTML = table(['Aktor', 'Aksi', 'Entitas', 'Waktu (WIB)', 'Nilai lama → baru'], logs.filter(function (a) { return !q || [a.actor_email, a.action, a.entity, a.entity_id, a.venue_id].join(' ').toLowerCase().indexOf(q) >= 0; }).map(function (a) {
+              return '<tr>' + td(esc(a.actor_email || 'sistem')) + td(esc(a.action), 'font-mono text-mono-sm') + td(esc(a.entity_id || a.entity) + (a.venue_id ? '<p class="font-body text-label-sm text-light-on-surface-variant">' + esc(a.venue_id) + '</p>' : '')) + td(when(a.created_at), 'font-mono text-mono-sm whitespace-nowrap') + td(esc(a.old_value || '–') + ' → ' + esc(a.new_value || '–'), 'font-mono text-mono-sm') + '</tr>';
+            }), 'Belum ada aktivitas.');
+          }
+          drawLogs(); document.getElementById('aq').oninput = function (e) { drawLogs(e.target.value); };
+          main.querySelectorAll('[data-cfg]').forEach(function (f) { f.onsubmit = function (e) { e.preventDefault(); var b = f.querySelector('[type=submit]'); C.btnBusy(b, true, '…'); rpc('master_set_config', { p_key: f.getAttribute('data-cfg'), p_value: +f.v.value }).then(function () { C.toast('Konfigurasi disimpan'); finance(); }).catch(function (er) { C.btnBusy(b, false); C.toast(er.message, 'error'); }); }; });
+          main.querySelectorAll('[data-sp]').forEach(function (b) { b.onclick = function () { rpc('master_set_sport', { p_slug: b.getAttribute('data-sp'), p_active: b.getAttribute('data-on') === 'true' }).then(function () { finance(); }).catch(function (e) { C.toast(e.message, 'error'); }); }; });
+          main.querySelectorAll('[data-ad]').forEach(function (b) { b.onclick = function () { var a = addons.filter(function (x) { return String(x.id) === b.getAttribute('data-ad'); })[0]; sb.from('addons').update({ is_active: !a.is_active }).eq('id', a.id).then(function (x) { if (x.error) throw x.error; finance(); }).catch(function (e) { C.toast(e.message, 'error'); }); }; });
+          function addonForm(a) {
+            a = a || {}; var inp = 'w-full min-h-[44px] rounded border-light-outline-variant';
+            var w = C.sheet(a.id ? 'Ubah Add-On' : 'Tambah Add-On', '<form data-af class="flex flex-col gap-gutter-sm"><label class="flex flex-col gap-1"><span class="font-label text-label-md">Nama produk</span><input name="name" required maxlength="60" value="' + esc(a.name || '') + '" class="' + inp + '"></label>' +
+              '<div class="grid grid-cols-2 gap-2"><label class="flex flex-col gap-1"><span class="font-label text-label-md">Kategori</span><select name="cat" class="' + inp + '">' + ['Makanan & Minuman', 'Kok & Bola', 'Sewa Perlengkapan', 'Lainnya'].map(function (c) { return '<option' + (a.category === c ? ' selected' : '') + '>' + c + '</option>'; }).join('') + '</select></label>' +
+              '<label class="flex flex-col gap-1"><span class="font-label text-label-md">Harga (Rp)</span><input name="price" type="number" min="0" step="500" required value="' + (a.price || '') + '" class="' + inp + ' font-mono"></label></div>' +
+              '<label class="flex flex-col gap-1"><span class="font-label text-label-md">Ikon (Material Symbols)</span><input name="icon" value="' + esc(a.icon || 'shopping_bag') + '" class="' + inp + ' font-mono"></label>' +
+              '<button type="submit" class="min-h-[48px] rounded-full bg-light-primary text-light-on-primary font-label text-label-lg">Simpan</button></form>');
+            w.querySelector('[data-af]').onsubmit = function (e) {
+              e.preventDefault(); var f = e.target, row = { name: f.name.value.trim(), category: f.cat.value, price: +f.price.value, icon: f.icon.value.trim() || 'shopping_bag' };
+              (a.id ? sb.from('addons').update(row).eq('id', a.id) : sb.from('addons').insert(Object.assign(row, { sort_order: addons.length + 1 }))).then(function (x) { if (x.error) throw x.error; C.closeLayer(); C.toast('Add-on disimpan'); finance(); }).catch(function (er) { C.toast(er.message, 'error'); });
+            };
+          }
+          document.getElementById('ad-new').onclick = function () { addonForm(); };
+          main.querySelectorAll('[data-ade]').forEach(function (b) { b.onclick = function () { addonForm(addons.filter(function (x) { return String(x.id) === b.getAttribute('data-ade'); })[0]); }; });
+        }).catch(fail);
+      }
+
+      // ---------- Admin Master ----------
+      function admins() {
+        sb.from('master_admins').select('*').order('created_at').then(function (r) {
+          if (r.error) throw r.error;
+          main.innerHTML = '<div class="grid xl:grid-cols-[1fr_380px] gap-gutter-lg items-start">' +
+            card('<div class="px-gutter-lg py-gutter-md"><h2 class="font-headline text-title-lg">Daftar Admin Master (' + r.data.length + ')</h2><p class="font-body text-body-md text-light-on-surface-variant">Admin Master bisa memverifikasi venue, membatasi pengguna, mengubah konfigurasi, mengelola semua venue, dan mengunduh backup.</p></div>' +
+              table(['Email', 'Ditambahkan', 'Aksi'], r.data.map(function (m) { return '<tr>' + td('<span class="font-label text-label-lg">' + esc(m.email) + '</span>' + (m.user_id === state.me ? ' ' + chip('Kamu', 'info') : '')) + td(when(m.created_at), 'font-mono text-mono-sm') + td(m.user_id === state.me ? '–' : '<button type="button" data-rm="' + m.user_id + '" class="min-h-[32px] px-3 rounded-full border border-light-error text-light-error font-label text-label-sm">Cabut akses</button>') + '</tr>'; }), '', 'min-w-[340px]'), 'overflow-hidden') +
+            card('<h2 class="font-headline text-title-lg mb-1">Tambah Admin Master</h2><p class="font-body text-body-md text-light-on-surface-variant mb-gutter-md">Orangnya harus sudah daftar & verifikasi email di Courty. Berikan akses ini hanya ke orang yang benar-benar dipercaya.</p>' +
+              '<form id="add-admin" class="flex flex-col gap-2"><input name="email" type="email" required placeholder="email@contoh.com" class="min-h-[44px] rounded-full border-light-outline-variant"><label class="inline-flex items-start gap-2 font-body text-label-md"><input name="ok" type="checkbox" required class="mt-0.5 rounded text-light-primary">Saya paham akun ini akan mendapat akses penuh ke seluruh data Courty.</label><button type="submit" class="min-h-[44px] rounded-full bg-light-primary text-light-on-primary font-label text-label-md">Jadikan Admin Master</button></form>') + '</div>';
+          main.querySelectorAll('[data-rm]').forEach(function (b) { b.onclick = function () { if (!confirm('Cabut akses Admin Master akun ini?')) return; rpc('master_remove_admin', { p_user: b.getAttribute('data-rm') }).then(function () { C.toast('Akses dicabut'); admins(); }).catch(function (e) { C.toast(e.message, 'error'); }); }; });
+          document.getElementById('add-admin').onsubmit = function (e) { e.preventDefault(); var b = e.target.querySelector('[type=submit]'); C.btnBusy(b, true, 'Menambahkan…'); rpc('master_add_admin', { p_email: e.target.email.value }).then(function () { C.toast('Admin Master ditambahkan'); admins(); }).catch(function (er) { C.btnBusy(b, false); C.toast(er.message, 'error'); }); };
+        }).catch(fail);
+      }
+
+      // ---------- Backup platform ----------
+      function backup() {
+        main.innerHTML = '<div class="grid xl:grid-cols-2 gap-gutter-lg items-start">' +
+          card('<div class="flex items-start gap-3 mb-gutter-md"><span class="w-11 h-11 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true">database</span></span><div><h2 class="font-headline text-title-lg">Backup Seluruh Data</h2><p class="font-body text-body-md text-light-on-surface-variant">Venue, lapangan, booking, ulasan, promo, add-on, konfigurasi, daftar pengguna (tanpa kata sandi), dan 5.000 audit log terakhir.</p></div></div>' +
+            '<div class="flex flex-wrap gap-2"><button type="button" id="bk-zip" class="min-h-[44px] px-5 rounded-full bg-light-primary text-light-on-primary font-label text-label-md inline-flex items-center gap-1"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">folder_zip</span>Backup (.zip: JSON + CSV)</button><button type="button" id="bk-json" class="min-h-[44px] px-5 rounded-full border border-light-outline-variant font-label text-label-md">Hanya JSON</button></div>') +
+          card('<h2 class="font-headline text-title-lg mb-gutter-sm">Rekomendasi Backup</h2><ul class="list-disc pl-5 font-body text-body-md flex flex-col gap-1 text-light-on-surface-variant"><li>Unduh backup minimal seminggu sekali dan simpan di 2 tempat (mis. Google Drive + perangkat lokal).</li><li>File backup berisi data pribadi pelanggan (nama, email). Simpan secara privat dan jangan dibagikan.</li><li>Untuk pemulihan database total, gunakan backup harian bawaan Supabase (Dashboard → Database → Backups) atau aktifkan Point-in-Time Recovery pada paket Pro.</li><li>Pemilik venue bisa mengunduh dan memulihkan data venue masing-masing dari Panel Mitra → Backup & Log.</li></ul>') + '</div>';
+        var stamp = C.todayISO(0);
+        function save(blob, name) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+        document.getElementById('bk-json').onclick = function () { var b = this; C.btnBusy(b, true, 'Menyiapkan…'); rpc('master_backup').then(function (d) { save(new Blob([JSON.stringify(d, null, 2)], { type: 'application/json' }), 'courty-platform-backup-' + stamp + '.json'); C.btnBusy(b, false); C.toast('Backup diunduh'); }).catch(function (e) { C.btnBusy(b, false); C.toast(e.message, 'error'); }); };
+        document.getElementById('bk-zip').onclick = function () {
+          var b = this; C.btnBusy(b, true, 'Menyiapkan…');
+          Promise.all([rpc('master_backup'), new Promise(function (res, rej) { if (window.JSZip) return res(); var sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js'; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); })]).then(function (r) {
+            var d = r[0], z = new window.JSZip(), dir = 'courty-platform-backup-' + stamp;
+            z.file(dir + '/backup.json', JSON.stringify(d, null, 2));
+            Object.keys(d).forEach(function (k) {
+              if (!Array.isArray(d[k]) || !d[k].length) return;
+              var cols = Object.keys(d[k][0]);
+              z.file(dir + '/csv/' + k + '.csv', '﻿' + [cols.join(',')].concat(d[k].map(function (row) { return cols.map(function (c) { var v = row[c]; if (v != null && typeof v === 'object') v = JSON.stringify(v); return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }).join(','); })).join('\n'));
+            });
+            return z.generateAsync({ type: 'blob' });
+          }).then(function (blob) { save(blob, 'courty-platform-backup-' + stamp + '.zip'); C.btnBusy(b, false); C.toast('Backup ZIP diunduh'); }).catch(function (e) { C.btnBusy(b, false); C.toast('Gagal: ' + (e.message || e), 'error'); });
+        };
+      }
+
+      function fail(e) { main.innerHTML = '<div class="p-gutter-lg rounded-xl bg-light-error-container text-light-on-error-container font-body text-body-md">Gagal memuat: ' + esc(e.message || String(e)) + '</div>'; }
+
+      // ---------- Mulai ----------
+      main.innerHTML = C.loaderBlock('Memeriksa akses');
+      C.client().then(function (c) { sb = c; return c.auth.getSession(); }).then(function (r) {
+        var s = r.data.session;
+        if (!s) return gate('lock', 'Khusus Admin Master', 'Masuk dengan akun Admin Master Courty.', '<a href="/customer-auth/Auth.html?next=/admin/master.html" class="min-h-[48px] px-6 inline-flex items-center rounded-full bg-light-primary text-light-on-primary font-label text-label-lg">Masuk</a>');
+        state.me = s.user.id; C.getUser().then(C.bindUser);
+        return C.isMaster().then(function (ok) {
+          if (!ok) return gate('gpp_bad', 'Akses ditolak', 'Akun <b>' + esc(s.user.email) + '</b> bukan Admin Master. Hubungi Admin Master lain untuk meminta akses.', '<a href="/customer-home/Beranda.html" class="min-h-[44px] px-6 inline-flex items-center rounded-full border border-light-outline-variant font-label text-label-lg">Kembali ke aplikasi</a>');
+          route();
+          rpc('master_overview').then(function (o) { state.ov = o; document.getElementById('page-actions').innerHTML = actions(); document.querySelectorAll('[data-tab]').forEach(function (b) { b.onclick = function () { state.tab = b.getAttribute('data-tab'); route(); }; }); }).catch(function () {});
+        });
+      }).catch(fail);
+    })();
+  </script>
+</body></html>

@@ -222,6 +222,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <h2 class="flex items-center gap-2 font-title text-title-md"><span class="w-7 h-7 rounded-full bg-light-primary text-light-on-primary font-label text-label-md flex items-center justify-center">2</span>Pilih lapangan</h2>
             <p class="font-body text-label-md text-light-on-surface-variant">Ketuk lapangan untuk melihat fotonya.</p>
             <div id="court-pick" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+            <div id="denah-wrap" class="hidden flex-col gap-2 pt-gutter-sm">
+              <p class="font-label text-label-md flex items-center gap-1"><span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">map</span>Denah lapangan di GOR <span class="font-body text-label-sm text-light-on-surface-variant">(ketuk untuk memilih)</span></p>
+              <div id="denah" class="relative w-full h-56 sm:h-64 rounded-lg border border-dashed border-light-outline-variant bg-light-surface-container-low/60 overflow-hidden"></div>
+            </div>
           </section>
 
           <!-- 3. Jam -->
@@ -233,6 +237,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-[14px] text-info" aria-hidden="true">dark_mode</span>Malam</span>
                 <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-light-error-container border border-light-error/40"></span>Terisi</span>
                 <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-light-surface-container"></span>Lewat</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-light-surface-container-highest"></span>Tutup</span>
               </span>
             </div>
             <p id="night-note" class="font-body text-label-md text-light-on-surface-variant"></p>
@@ -317,6 +322,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       // Slot per 30 menit: jam mulai boleh :00 atau :30, durasi kelipatan 1 jam.
       function overlaps(c, a, b) { return taken.some(function (t) { return String(t.court_id) === String(c.id) && a < t.start_hour + t.hours && t.start_hour < b; }); }
       function isTaken(c, h) { return overlaps(c, h, h + 0.5); }
+      function blockAt(c, h) { return taken.filter(function (t) { return t.kind === 'block' && String(t.court_id) === String(c.id) && h < t.start_hour + t.hours && t.start_hour < h + 0.5; })[0]; }
       function isPast(h) { return C.startDate({ play_date: S.date, start_hour: h }) <= new Date(); }
       function freeRun(c, h) { var r = openRange(), n = 0; while (n < 4 && h + n + 1 <= r[1] && !overlaps(c, h + n, h + n + 1)) n++; return n; }
       function k(n) { return n >= 1000 ? (n / 1000) + 'rb' : String(n); }
@@ -340,18 +346,29 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           };
         });
       }
+      function renderDenah() {
+        var wrap = document.getElementById('denah-wrap');
+        if (!V || !V.layout || !V.layout.published || !courts.length) { wrap.classList.add('hidden'); return; }
+        wrap.classList.remove('hidden'); wrap.classList.add('flex');
+        document.getElementById('denah').innerHTML = courts.map(function (c, i) {
+          var l = c.layout || { x: (i % 4 + 0.5) * 25, y: 50, rot: 0, orient: 'side' }, deg = (l.orient === 'back' ? 90 : 0) + (+l.rot || 0), on = S.court && S.court.id === c.id;
+          return '<button type="button" data-dn="' + c.id + '" aria-label="' + esc(c.name) + '" class="absolute w-12 h-[4.5rem] rounded-md border-2 flex items-center justify-center transition-colors ' + (on ? 'bg-light-primary border-light-primary text-light-on-primary shadow-lg' : 'bg-light-surface-container-lowest border-light-outline text-light-primary hover:border-light-primary') + '" style="left:' + l.x + '%;top:' + l.y + '%;transform:translate(-50%,-50%) rotate(' + deg + 'deg)">' +
+            '<span class="absolute inset-x-1 top-1/2 border-t border-dashed border-current opacity-60"></span><span class="relative font-label text-[10px] leading-none px-1 rounded ' + (on ? '' : 'bg-light-surface-container-lowest') + '" style="transform:rotate(' + (-deg) + 'deg)">' + esc(c.name.replace(/^Lapangan\s*/i, 'L')) + '</span></button>';
+        }).join('');
+        document.querySelectorAll('[data-dn]').forEach(function (b) { b.onclick = function () { var el = document.querySelector('[data-court="' + b.getAttribute('data-dn') + '"]'); if (el) el.click(); }; });
+      }
       function renderSlots() {
         var r = openRange(), html = '', night = C.nightStartOf(V);
         var hasNight = S.court && S.court.price_night != null && +S.court.price_night !== +S.court.price_per_hour;
-        document.getElementById('night-note').textContent = !S.court ? '' : hasNight ? 'Tarif malam berlaku mulai ' + C.hourLabel(night) + ' WIB: ' + C.rp(S.court.price_night) + '/jam (siang ' + C.rp(S.court.price_per_hour) + '/jam).' : 'Harga sama sepanjang hari: ' + C.rp(S.court.price_per_hour) + '/jam.';
+        document.getElementById('night-note').textContent = !S.court ? '' : C.isWeekend(S.date) && S.court.price_weekend != null ? 'Tarif akhir pekan berlaku seharian: ' + C.rp(S.court.price_weekend) + '/jam.' : hasNight ? 'Tarif malam berlaku mulai ' + C.hourLabel(night) + ' WIB: ' + C.rp(S.court.price_night) + '/jam (siang ' + C.rp(S.court.price_per_hour) + '/jam).' : 'Harga sama sepanjang hari: ' + C.rp(S.court.price_per_hour) + '/jam.';
         for (var h = r[0]; h + 1 <= r[1]; h += 0.5) {
           var past = isPast(h), busy = !past && (!S.court || isTaken(S.court, h)), tooShort = !past && !busy && freeRun(S.court, h) < 1;
           var on = S.start != null && h >= S.start && h < S.start + S.hours, dis = busy || past || tooShort;
-          var nightH = C.isNight(V, h), price = S.court ? C.hourPrice(S.court, V, h) : 0;
-          html += '<button type="button" data-h="' + h + '"' + (dis ? ' disabled' : '') + ' aria-pressed="' + on + '" title="' + (past ? 'Jam sudah lewat' : busy ? 'Sudah dipesan' : tooShort ? 'Kurang dari 1 jam sebelum jadwal berikutnya' : C.rp(price)) + '" class="min-h-[52px] rounded-md border flex flex-col items-center justify-center leading-tight transition-colors ' +
-            (on ? 'bg-light-primary text-light-on-primary border-light-primary' : busy ? 'bg-light-error-container text-light-on-error-container border-light-error/30 cursor-not-allowed' : past || tooShort ? 'bg-light-surface-container text-light-on-surface-variant/50 border-transparent cursor-not-allowed' : 'border-light-outline-variant hover:border-light-primary') + '">' +
+          var nightH = C.isNight(V, h), price = S.court ? C.hourPrice(S.court, V, h, S.date) : 0, blk = S.court && blockAt(S.court, h);
+          html += '<button type="button" data-h="' + h + '"' + (dis ? ' disabled' : '') + ' aria-pressed="' + on + '" title="' + (past ? 'Jam sudah lewat' : blk ? 'Ditutup pengelola: ' + (blk.reason || 'maintenance') : busy ? 'Sudah dipesan' : tooShort ? 'Kurang dari 1 jam sebelum jadwal berikutnya' : C.rp(price)) + '" class="min-h-[52px] rounded-md border flex flex-col items-center justify-center leading-tight transition-colors ' +
+            (on ? 'bg-light-primary text-light-on-primary border-light-primary' : blk ? 'bg-light-surface-container-highest text-light-on-surface-variant border-transparent cursor-not-allowed line-through decoration-1' : busy ? 'bg-light-error-container text-light-on-error-container border-light-error/30 cursor-not-allowed' : past || tooShort ? 'bg-light-surface-container text-light-on-surface-variant/50 border-transparent cursor-not-allowed' : 'border-light-outline-variant hover:border-light-primary') + '">' +
             '<span class="inline-flex items-center gap-1 font-mono text-mono-sm"><span class="material-symbols-outlined text-[13px] ' + (on || dis ? '' : nightH ? 'text-info' : 'text-warning') + '" aria-hidden="true">' + (nightH ? 'dark_mode' : 'light_mode') + '</span>' + C.hourLabel(h) + '</span>' +
-            '<span class="font-label text-[10px]">' + (busy ? 'Terisi' : past ? 'Lewat' : tooShort ? '< 1 jam' : k(price)) + '</span></button>';
+            '<span class="font-label text-[10px]">' + (blk ? 'Tutup' : busy ? 'Terisi' : past ? 'Lewat' : tooShort ? '< 1 jam' : k(price)) + '</span></button>';
         }
         var el = document.getElementById('slots'); el.innerHTML = html;
         el.querySelectorAll('[data-h]:not([disabled])').forEach(function (b) {
@@ -374,8 +391,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           document.getElementById('bar-total').textContent = '–';
         } else {
           var rows = '', sub = 0, day = 0, nig = 0;
-          for (var h = S.start; h < S.start + S.hours; h++) { var pr = C.hourPrice(S.court, V, h); sub += pr; if (C.isNight(V, h) && S.court.price_night != null) nig++; else day++; }
-          if (day) rows += '<div class="flex justify-between"><span class="text-light-on-surface-variant">Siang ' + C.rp(S.court.price_per_hour) + ' × ' + day + ' jam</span><span class="font-mono">' + C.rp(S.court.price_per_hour * day) + '</span></div>';
+          var wk = C.isWeekend(S.date) && S.court.price_weekend != null;
+          for (var h = S.start; h < S.start + S.hours; h++) { var pr = C.hourPrice(S.court, V, h, S.date); sub += pr; if (!wk && C.isNight(V, h) && S.court.price_night != null) nig++; else day++; }
+          if (day) { var dp = wk ? S.court.price_weekend : S.court.price_per_hour; rows += '<div class="flex justify-between"><span class="text-light-on-surface-variant">' + (wk ? 'Akhir pekan ' : 'Siang ') + C.rp(dp) + ' × ' + day + ' jam</span><span class="font-mono">' + C.rp(dp * day) + '</span></div>'; }
           if (nig) rows += '<div class="flex justify-between"><span class="text-light-on-surface-variant">Malam ' + C.rp(S.court.price_night) + ' × ' + nig + ' jam</span><span class="font-mono">' + C.rp(S.court.price_night * nig) + '</span></div>';
           sum.innerHTML =
             '<div class="flex justify-between"><span class="text-light-on-surface-variant">Tanggal</span><span>' + new Date(S.date + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) + '</span></div>' +
@@ -387,7 +405,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         }
         document.getElementById('next-btn').disabled = !ok; document.getElementById('next-btn-m').disabled = !ok;
       }
-      function render() { fillDateSelects(); quickDates(); renderCourts(); renderSlots(); renderSummary(); }
+      function render() { fillDateSelects(); quickDates(); renderCourts(); renderDenah(); renderSlots(); renderSummary(); }
       function loadSlots() {
         render();
         C.bookedSlots(venueId, S.date).then(function (t) { taken = t; if (S.court && S.start != null && (isTaken(S.court, S.start) || isPast(S.start))) S.start = null; render(); });
