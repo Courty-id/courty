@@ -406,6 +406,7 @@
               '<a role="menuitem" href="/customer-profile/Profil.html" class="flex items-center gap-2 px-3 py-2 rounded-md hover:bg-light-surface-container-low font-label text-label-lg"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">person</span>Profil Saya</a>' +
               '<a role="menuitem" href="/customer-bookings/BookingSaya.html" class="flex items-center gap-2 px-3 py-2 rounded-md hover:bg-light-surface-container-low font-label text-label-lg"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">confirmation_number</span>Booking Saya</a>' +
               '<a role="menuitem" href="/index.html" class="flex items-center gap-2 px-3 py-2 rounded-md hover:bg-light-surface-container-low font-label text-label-lg"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">public</span>Landing Page</a>' +
+              '<a role="menuitem" href="/admin/" class="flex items-center gap-2 px-3 py-2 rounded-md hover:bg-light-surface-container-low font-label text-label-lg"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">storefront</span>Panel Mitra Venue</a>' +
               '<button role="menuitem" type="button" data-signout class="w-full flex items-center gap-2 px-3 py-2 rounded-md hover:bg-light-error-container text-light-error font-label text-label-lg"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span>Keluar</button>' +
             '</div></div>' +
         '</div></div>';
