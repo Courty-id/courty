@@ -161,6 +161,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   .img-fallback { background: linear-gradient(135deg, #0F6B4B, #005137); }
   .slot-bar > span { transition: width 600ms cubic-bezier(0.2, 0, 0, 1); }
 </style>
+  <script>
+    // Tautan verifikasi/login Supabase yang jatuh ke halaman utama: teruskan ke Beranda agar sesi selesai dibuat.
+    (function () {
+      var q = location.search, h = location.hash;
+      if (/[?&](code|error_description)=/.test(q) || /access_token=|error_description=/.test(h)) location.replace('/customer-home/Beranda.html' + q + h);
+    })();
+  </script>
 </head>
 <body class="bg-light-background text-light-on-background font-body antialiased">
 
