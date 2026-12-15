@@ -1,5 +1,7 @@
 <!DOCTYPE html><html lang="id"><head>
   <meta charset="UTF-8">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Cari Lapangan &amp; Peta — Project GOR</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
@@ -191,10 +193,20 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </form>
 
         <!-- Chip olahraga (HP) -->
-        <div id="sport-chips" class="lg:hidden flex items-center gap-gutter-sm overflow-x-auto pb-1 -mx-page-margin px-page-margin" role="group" aria-label="Filter cabang olahraga"></div>
+        <div class="lg:hidden relative -mx-page-margin">
+          <div id="sport-chips" class="flex items-center gap-2 overflow-x-auto px-page-margin [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Filter cabang olahraga"></div>
+          <span aria-hidden="true" class="pointer-events-none absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-light-surface"></span>
+        </div>
 
         <!-- Strip tanggal -->
-        <div id="date-strip" class="flex gap-gutter-sm overflow-x-auto pb-1 -mx-page-margin px-page-margin lg:mx-0 lg:px-0" role="group" aria-label="Pilih tanggal main"></div>
+        <div class="lg:hidden flex items-center justify-between -mb-1">
+          <span id="date-month" class="font-label text-label-lg text-light-on-surface"></span>
+          <label class="relative inline-flex items-center gap-1 font-label text-label-md text-light-primary cursor-pointer">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">calendar_month</span>Tanggal lain
+            <input id="m-date" type="date" class="absolute inset-0 opacity-0 cursor-pointer" aria-label="Pilih tanggal lain">
+          </label>
+        </div>
+        <div id="date-strip" class="flex gap-1.5 lg:gap-gutter-sm overflow-x-auto pb-1 -mx-page-margin px-page-margin lg:mx-0 lg:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Pilih tanggal main"></div>
       </div>
     </header>
 
@@ -333,23 +345,39 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         var extra = S.sport && !C.sportByName(S.sport).ready ? [C.sportByName(S.sport)] : [];
         document.getElementById('sport-chips').innerHTML = [{ name: '', label: 'Semua' }].concat(ready, extra).map(function (s) {
           var on = S.sport === s.name;
-          return '<button type="button" data-chip="' + esc(s.name) + '" class="shrink-0 min-h-[36px] px-4 rounded-full font-label text-label-md ' + (on ? 'bg-light-primary text-light-on-primary' : 'bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface') + '">' + esc(s.label) + '</button>';
-        }).join('') + '<button type="button" data-open-sports class="shrink-0 min-h-[36px] px-4 rounded-full bg-light-surface-container-low border border-light-outline-variant font-label text-label-md text-light-primary">+ Lainnya</button>';
+          return '<button type="button" data-chip="' + esc(s.name) + '" aria-pressed="' + on + '" class="shrink-0 inline-flex items-center gap-1.5 h-9 pl-2.5 pr-3.5 rounded-full font-label text-label-md transition-colors ' + (on ? 'bg-light-primary text-light-on-primary shadow-sm' : 'bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface') + '">' +
+            '<span class="material-symbols-outlined text-[18px] ' + (on ? '' : 'text-light-primary') + '" aria-hidden="true">' + (s.icon || 'apps') + '</span>' + esc(s.label) + '</button>';
+        }).join('') + '<button type="button" data-open-sports class="shrink-0 inline-flex items-center gap-1 h-9 px-3.5 rounded-full border border-dashed border-light-outline font-label text-label-md text-light-primary"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>Lainnya</button>';
+        var act = document.querySelector('#sport-chips [aria-pressed="true"]'); if (act) act.scrollIntoView({ block: 'nearest', inline: 'center' });
         document.querySelectorAll('[data-chip]').forEach(function (b) { b.onclick = function () { S.sport = b.getAttribute('data-chip'); update(); }; });
       }
       window.CourtyOnSportPick = function (name) { S.sport = name; update(); };
       function renderDates() {
-        var html = '';
-        for (var i = 0; i < 14; i++) {
-          var iso = C.todayISO(i), d = new Date(iso + 'T00:00:00'), on = iso === S.date;
-          var cheapest = Math.min.apply(null, filtered(true, iso).map(function (v) { return v.price; }).concat([Infinity]));
-          html += '<button type="button" data-date="' + iso + '" aria-pressed="' + on + '" class="shrink-0 w-[84px] lg:w-[92px] py-2 rounded-md border text-center ' + (on ? 'bg-light-primary text-light-on-primary border-light-primary' : 'bg-light-surface-container-lowest border-light-outline-variant hover:border-light-primary') + '">' +
-            '<span class="block font-label text-label-sm ' + (on ? '' : 'text-light-on-surface-variant') + '">' + (i === 0 ? 'Hari ini' : i === 1 ? 'Besok' : d.toLocaleDateString('id-ID', { weekday: 'short' })) + '</span>' +
-            '<span class="block font-title text-title-md">' + d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) + '</span>' +
-            '<span class="block font-mono text-[11px] ' + (on ? 'text-light-secondary-container' : 'text-success') + '">' + (isFinite(cheapest) ? (cheapest / 1000) + 'rb' : '–') + '</span></button>';
-        }
+        var html = '', mobile = !matchMedia('(min-width:1024px)').matches;
+        var sel = new Date(S.date + 'T00:00:00');
+        var mEl = document.getElementById('date-month'); if (mEl) mEl.textContent = sel.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+        var md = document.getElementById('m-date'); if (md) { md.min = C.todayISO(0); md.value = S.date; }
+        var days = []; for (var i = 0; i < 14; i++) days.push(C.todayISO(i));
+        if (days.indexOf(S.date) < 0) days.push(S.date);
+        days.forEach(function (iso, i) {
+          var d = new Date(iso + 'T00:00:00'), on = iso === S.date, today = iso === C.todayISO(0), wk = d.getDay() === 0 || d.getDay() === 6;
+          if (mobile) {
+            html += '<button type="button" data-date="' + iso + '" aria-pressed="' + on + '" aria-label="' + d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' }) + '" class="shrink-0 w-[52px] py-2 rounded-2xl flex flex-col items-center gap-0.5 transition-colors ' + (on ? 'bg-light-primary text-light-on-primary shadow-sm' : 'bg-light-surface-container-lowest border border-light-outline-variant') + '">' +
+              '<span class="font-label text-[11px] uppercase tracking-wide ' + (on ? 'text-light-on-primary/80' : wk ? 'text-light-error' : 'text-light-on-surface-variant') + '">' + d.toLocaleDateString('id-ID', { weekday: 'short' }) + '</span>' +
+              '<span class="font-title text-title-lg leading-none">' + d.getDate() + '</span>' +
+              '<span class="w-1 h-1 rounded-full ' + (today ? (on ? 'bg-light-secondary-container' : 'bg-light-primary') : 'bg-transparent') + '"></span></button>';
+          } else {
+            var cheapest = Math.min.apply(null, filtered(true, iso).map(function (v) { return v.price; }).concat([Infinity]));
+            html += '<button type="button" data-date="' + iso + '" aria-pressed="' + on + '" class="shrink-0 w-[92px] py-2 rounded-md border text-center ' + (on ? 'bg-light-primary text-light-on-primary border-light-primary' : 'bg-light-surface-container-lowest border-light-outline-variant hover:border-light-primary') + '">' +
+              '<span class="block font-label text-label-sm ' + (on ? '' : 'text-light-on-surface-variant') + '">' + (i === 0 ? 'Hari ini' : i === 1 ? 'Besok' : d.toLocaleDateString('id-ID', { weekday: 'short' })) + '</span>' +
+              '<span class="block font-title text-title-md">' + d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) + '</span>' +
+              '<span class="block font-mono text-[11px] ' + (on ? 'text-light-secondary-container' : 'text-success') + '">' + (isFinite(cheapest) ? 'mulai ' + (cheapest / 1000) + 'rb' : '–') + '</span></button>';
+          }
+        });
         var strip = document.getElementById('date-strip'); strip.innerHTML = html;
         strip.querySelectorAll('[data-date]').forEach(function (b) { b.onclick = function () { S.date = b.getAttribute('data-date'); update(); }; });
+        var act = strip.querySelector('[aria-pressed="true"]'); if (act && strip.scrollWidth > strip.clientWidth) strip.scrollLeft = Math.max(0, act.offsetLeft - strip.clientWidth / 2 + act.offsetWidth / 2);
+        if (md && !md._b) { md._b = 1; md.onchange = function () { if (md.value) { S.date = md.value; update(); } }; }
       }
 
       // ----- Filter & hasil -----

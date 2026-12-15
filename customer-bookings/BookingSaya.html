@@ -1,5 +1,7 @@
 <!DOCTYPE html><html lang="id"><head>
   <meta charset="UTF-8">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Booking Saya &amp; Ulasan — Project GOR</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
@@ -330,7 +332,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       function openReschedule(b) {
         if (!b) return;
         var pol = C.reschedulePolicy(b), v = b.venues || {};
-        var st = { step: 1, date: b.play_date, court: null, start: null, courts: [], taken: [], agree: false };
+        var st = { step: 1, date: b.play_date, court: null, start: null, courts: [], taken: [], agree: false, venue: null };
+        C.getVenue(b.venue_id).then(function (vv) { st.venue = vv; });
         var w = C.sheet('Ubah Jadwal (Reschedule)', '<div data-rbody></div>', { wide: true });
         var body = w.querySelector('[data-rbody]');
         var minD = C.todayISO(0), maxD = pol.maxDate;
@@ -348,7 +351,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           return new Date(st.date + 'T' + String(h).padStart(2, '0') + ':00:00+07:00') > new Date(Date.now() + 3600000);
         }
         function load() { return C.bookedSlots(b.venue_id, st.date).then(function (t) { st.taken = t; draw(); }); }
-        function quote() { var diff = st.court ? Math.max(0, (st.court.price_per_hour - b.price_per_hour) * b.hours) : 0; return { fee: pol.fee, diff: diff, extra: pol.fee + diff }; }
+        function quote() { var diff = st.court && st.start != null ? Math.max(0, C.courtSubtotal(st.court, st.venue, st.start, b.hours) - b.subtotal) : 0; return { fee: pol.fee, diff: diff, extra: pol.fee + diff }; }
         function draw() {
           if (!pol.allowed) {
             body.innerHTML = '<div class="flex flex-col items-center text-center gap-gutter-md"><span class="material-symbols-outlined text-[40px] text-light-error" aria-hidden="true">event_busy</span><p class="font-title text-title-lg">Tidak bisa diubah</p><p class="font-body text-body-md text-light-on-surface-variant">' + esc(pol.reason) + '</p><button type="button" data-close class="w-full min-h-[48px] rounded-full bg-light-primary text-light-on-primary font-label text-label-lg">Tutup</button></div>';

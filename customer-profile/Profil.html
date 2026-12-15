@@ -1,5 +1,7 @@
 <!DOCTYPE html><html lang="id"><head>
   <meta charset="UTF-8">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Profil Saya — Courty</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
@@ -166,7 +168,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </button>
     </header>
 
-    <main class="flex-1 px-page-margin lg:px-6 pt-gutter-lg lg:pt-gutter-xl grid lg:grid-cols-[360px_1fr] gap-gutter-xl lg:items-start">
+    <main class="flex-1 px-page-margin lg:px-6 pt-gutter-lg lg:pt-gutter-xl grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[360px_minmax(0,1fr)] gap-gutter-xl lg:items-start">
 
       <div class="flex flex-col gap-gutter-lg lg:sticky lg:top-[150px]">
         <!-- Banner mode demo -->
@@ -189,8 +191,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
         <!-- Statistik -->
         <section class="grid grid-cols-3 gap-gutter-sm">
-          <a href="/customer-bookings/BookingSaya.html" class="flex flex-col items-center gap-0.5 bg-light-surface-container-lowest rounded-md border border-light-outline-variant py-gutter-md hover:border-light-primary"><span class="font-mono text-mono-lg tabular-nums text-light-primary">24</span><span class="font-label text-label-sm text-light-on-surface-variant">Booking</span></a>
-          <a href="/customer-blind-game/BlindGame.html" class="flex flex-col items-center gap-0.5 bg-light-surface-container-lowest rounded-md border border-light-outline-variant py-gutter-md hover:border-light-primary"><span class="font-mono text-mono-lg tabular-nums text-light-primary">7</span><span class="font-label text-label-sm text-light-on-surface-variant">Blind Game</span></a>
+          <a href="/customer-bookings/BookingSaya.html" class="flex flex-col items-center gap-0.5 bg-light-surface-container-lowest rounded-md border border-light-outline-variant py-gutter-md hover:border-light-primary"><span class="font-mono text-mono-lg tabular-nums text-light-primary" id="bk-count">–</span><span class="font-label text-label-sm text-light-on-surface-variant">Booking</span></a>
+          <a href="/customer-blind-game/BlindGame.html" class="flex flex-col items-center gap-0.5 bg-light-surface-container-lowest rounded-md border border-light-outline-variant py-gutter-md hover:border-light-primary"><span class="font-mono text-mono-lg tabular-nums text-light-primary" id="bg-count">–</span><span class="font-label text-label-sm text-light-on-surface-variant">Blind Game</span></a>
           <button type="button" data-action="favorites" class="flex flex-col items-center gap-0.5 bg-light-surface-container-lowest rounded-md border border-light-outline-variant py-gutter-md hover:border-light-primary"><span id="fav-count" class="font-mono text-mono-lg tabular-nums text-light-primary">0</span><span class="font-label text-label-sm text-light-on-surface-variant">Favorit</span></button>
         </section>
       </div>
@@ -238,6 +240,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       function sportFavs() { return store('courty.sportFavs', ['Badminton', 'Futsal']); }
       function syncCounts() {
         document.getElementById('fav-count').textContent = favs().length;
+        document.getElementById('bg-count').textContent = store('courty.joined', []).length + store('courty.mySessions', []).length;
+        if (C.myBookings) C.myBookings().then(function (l) { document.getElementById('bk-count').textContent = (l || []).length; }).catch(function () { document.getElementById('bk-count').textContent = '0'; });
         document.getElementById('sport-fav-label').textContent = sportFavs().map(C.sportLabel).join(', ');
       }
       syncCounts();

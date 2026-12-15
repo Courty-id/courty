@@ -1,5 +1,7 @@
 <!DOCTYPE html><html lang="id"><head>
   <meta charset="UTF-8">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Pembayaran — Courty</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
@@ -204,7 +206,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       }
 
       // ================= 1. Ringkasan =================
-      function quote() { return C.priceQuote(court.price_per_hour, order.hours, S.promo, isFirst); }
+      function quote() { return C.quote(C.courtSubtotal(court, V, order.start, order.hours), S.promo, isFirst); }
+      function rateLabel() { var sub = C.courtSubtotal(court, V, order.start, order.hours); return sub === court.price_per_hour * order.hours ? 'Sewa ' + C.rp(court.price_per_hour) + ' × ' + order.hours + ' jam' : 'Sewa ' + order.hours + ' jam (termasuk tarif malam)'; }
       function renderSummary() {
         setStep(1); document.getElementById('page-title').textContent = 'Ringkasan Pembayaran';
         var q = quote();
@@ -215,14 +218,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             '<a href="/customer-auth/Auth.html?next=' + encodeURIComponent(location.pathname + location.search) + '" class="shrink-0 inline-flex items-center justify-center min-h-[40px] px-4 rounded-full bg-light-primary text-light-on-primary font-label text-label-md">Masuk dulu</a></div>';
         view.innerHTML = '<div class="grid lg:grid-cols-[1fr_380px] gap-gutter-xl lg:items-start">' +
           '<div class="flex flex-col gap-gutter-lg">' + loginBox +
-            card('<div class="flex gap-gutter-md"><img src="' + esc(V.img) + '" alt="" class="w-24 h-24 rounded-md object-cover shrink-0">' +
+            card('<div class="flex gap-gutter-md"><img src="' + esc(court.image_url || V.img) + '" alt="" class="w-24 h-24 rounded-md object-cover shrink-0">' +
               '<div class="min-w-0"><span class="font-label text-label-sm text-light-on-surface-variant">' + esc(C.sportLabel(V.sport)) + ' • ' + esc(V.env) + '</span>' +
               '<h2 class="font-title text-title-lg">' + esc(V.name) + '</h2><p class="font-body text-body-md text-light-on-surface-variant">' + esc(court.name) + (court.position_note ? ' • ' + esc(court.position_note) : '') + '</p></div></div>' +
               '<dl class="grid grid-cols-2 gap-2 mt-gutter-md pt-gutter-md border-t border-light-outline-variant font-body text-body-md">' +
                 '<dt class="text-light-on-surface-variant">Tanggal</dt><dd class="text-right font-label text-label-lg">' + dateLong(order.date) + '</dd>' +
                 '<dt class="text-light-on-surface-variant">Jam</dt><dd class="text-right font-label text-label-lg">' + C.hourLabel(order.start) + '–' + C.hourLabel(order.start + order.hours) + ' WIB (' + order.hours + ' jam)</dd>' +
                 '<dt class="text-light-on-surface-variant">Alamat</dt><dd class="text-right">' + esc(V.address) + '</dd></dl>' +
-              '<a href="/customer-venue/DetailVenue.html?venue=' + encodeURIComponent(V.id) + '&date=' + order.date + '&court=' + court.id + '" class="inline-flex mt-gutter-sm font-label text-label-md text-light-primary hover:underline">Ubah jadwal</a>') +
+              '<a href="/customer-booking/Pesan.html?venue=' + encodeURIComponent(V.id) + '&date=' + order.date + '&court=' + court.id + '&start=' + order.start + '&hours=' + order.hours + '" class="inline-flex mt-gutter-sm font-label text-label-md text-light-primary hover:underline">Ubah jadwal</a>') +
             card('<h3 class="font-title text-title-md mb-gutter-sm">Metode pembayaran</h3><div class="flex flex-col gap-2">' +
               [['qris', 'qr_code_2', 'QRIS', 'Semua e-wallet & m-banking'], ['va_bca', 'account_balance', 'Virtual Account BCA', 'Dicek otomatis'], ['va_mandiri', 'account_balance', 'Virtual Account Mandiri', 'Dicek otomatis']].map(function (m) {
                 return '<label class="flex items-center gap-gutter-md p-3 rounded-md border cursor-pointer ' + (S.method === m[0] ? 'border-light-primary bg-light-surface-variant/50' : 'border-light-outline-variant') + '">' +
@@ -235,7 +238,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               '<span class="flex gap-2"><input id="promo" value="' + esc(S.promo) + '" placeholder="Masukkan kode" class="flex-1 min-w-0 min-h-[44px] px-3 rounded uppercase border-light-outline-variant font-mono focus:border-light-primary focus:ring-light-primary"><button type="button" id="promo-apply" class="min-h-[44px] px-4 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md">Pakai</button></span></label>' +
               (S.promo ? '<p class="mt-1 font-body text-body-md ' + (q.error ? 'text-light-error' : 'text-success') + '">' + (q.error ? esc(q.error) : 'Promo dipakai: hemat ' + C.rp(q.discount)) + '</p>' : '') +
               '<dl class="mt-gutter-md flex flex-col gap-1 font-body text-body-md">' +
-                '<div class="flex justify-between"><dt class="text-light-on-surface-variant">Sewa ' + C.rp(court.price_per_hour) + ' × ' + order.hours + ' jam</dt><dd class="font-mono">' + C.rp(q.subtotal) + '</dd></div>' +
+                '<div class="flex justify-between"><dt class="text-light-on-surface-variant">' + rateLabel() + '</dt><dd class="font-mono">' + C.rp(q.subtotal) + '</dd></div>' +
                 '<div class="flex justify-between"><dt class="text-light-on-surface-variant">Biaya layanan</dt><dd class="font-mono">' + C.rp(q.fee) + '</dd></div>' +
                 (q.discount ? '<div class="flex justify-between text-success"><dt>Diskon GORBARU</dt><dd class="font-mono">−' + C.rp(q.discount) + '</dd></div>' : '') +
                 '<div class="flex justify-between pt-2 mt-1 border-t border-light-outline-variant font-title text-title-lg"><dt>Total</dt><dd class="font-mono text-light-primary">' + C.rp(q.total) + '</dd></div></dl>' +
@@ -267,7 +270,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         timer = setInterval(function () {
           left--; var el = document.getElementById('countdown'); if (!el) return clearInterval(timer);
           el.textContent = String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0');
-          if (left <= 0) { clearInterval(timer); errorView('Waktu pembayaran habis. Slot dilepas, silakan pesan ulang.', '/customer-venue/DetailVenue.html?venue=' + encodeURIComponent(V.id)); }
+          if (left <= 0) { clearInterval(timer); errorView('Waktu pembayaran habis. Slot dilepas, silakan pesan ulang.', '/customer-booking/Pesan.html?venue=' + encodeURIComponent(V.id)); }
         }, 1000);
         document.getElementById('change-btn').onclick = function () { clearInterval(timer); renderSummary(); };
         document.getElementById('paid-btn').onclick = function () {
@@ -333,7 +336,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         V = r[0]; court = (r[1] || []).filter(function (c) { return String(c.id) === String(order.court); })[0]; sess = r[2];
         isFirst = !r[3].some(function (b) { return b.status !== 'cancelled'; });
         if (!V || !court) return errorView('Venue atau lapangan tidak ditemukan.');
-        if (C.startDate({ play_date: order.date, start_hour: order.start }) <= new Date()) return errorView('Jam main sudah lewat. Pilih jadwal lain.', '/customer-venue/DetailVenue.html?venue=' + encodeURIComponent(V.id));
+        if (C.startDate({ play_date: order.date, start_hour: order.start }) <= new Date()) return errorView('Jam main sudah lewat. Pilih jadwal lain.', '/customer-booking/Pesan.html?venue=' + encodeURIComponent(V.id));
         renderSummary();
       });
     })();

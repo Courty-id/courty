@@ -1,5 +1,7 @@
 <!DOCTYPE html><html lang="id"><head>
   <meta charset="UTF-8">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Onboarding — Project GOR</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
@@ -176,22 +178,38 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </header>
 
     <!-- STEP 1-3: VALUE PROPOSITION -->
-    <main id="onboarding-slides" class="flex-1 flex flex-col justify-center gap-gutter-xl py-8">
-      <div class="rounded-xl overflow-hidden border border-light-outline-variant bg-light-surface-container-lowest">
-        <img id="slide-img" src="/assets/img/badminton-hall.jpg" alt="Lapangan olahraga modern di Surabaya" class="w-full h-52 object-cover">
+    <main id="onboarding-slides" class="flex-1 flex flex-col justify-center gap-gutter-xl py-8 min-w-0">
+      <div id="ob-track" class="flex overflow-x-auto snap-x snap-mandatory gap-gutter-lg [scrollbar-width:none] [&::-webkit-scrollbar]:hidden touch-pan-x" style="scroll-behavior:smooth">
+        <article class="ob-slide snap-center shrink-0 w-full flex flex-col gap-gutter-lg" aria-roledescription="slide" aria-label="1 dari 3">
+          <div class="rounded-xl overflow-hidden border border-light-outline-variant bg-light-surface-container-lowest"><img src="/assets/img/badminton-hall.jpg" alt="" class="w-full h-52 object-cover" draggable="false"></div>
+          <div class="flex flex-col gap-gutter-sm">
+            <span class="inline-flex items-center w-fit px-3 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">Surabaya Launch</span>
+            <h1 class="font-headline text-display-lg-mobile text-light-on-surface text-balance">Satu Platform. Semua Olahraga.</h1>
+            <p class="font-body text-body-lg text-light-on-surface-variant text-pretty">Temukan GOR badminton, futsal, basket, hingga padel di Surabaya dan cek jadwal kosong secara instan.</p>
+          </div>
+        </article>
+        <article class="ob-slide snap-center shrink-0 w-full flex flex-col gap-gutter-lg" aria-roledescription="slide" aria-label="2 dari 3">
+          <div class="rounded-xl overflow-hidden border border-light-outline-variant bg-light-surface-container-lowest"><img src="/assets/img/futsal-indoor.jpg" alt="" class="w-full h-52 object-cover" draggable="false"></div>
+          <div class="flex flex-col gap-gutter-sm">
+            <span class="inline-flex items-center w-fit px-3 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">Booking Cepat &amp; Aman</span>
+            <h1 class="font-headline text-display-lg-mobile text-light-on-surface text-balance">Pilih Lapangan &amp; Bayar Seketika</h1>
+            <p class="font-body text-body-lg text-light-on-surface-variant text-pretty">Bandingkan harga transparan, kunci slot waktu pilihanmu, dan dapatkan tiket QR digital tanpa antre.</p>
+          </div>
+        </article>
+        <article class="ob-slide snap-center shrink-0 w-full flex flex-col gap-gutter-lg" aria-roledescription="slide" aria-label="3 dari 3">
+          <div class="rounded-xl overflow-hidden border border-light-outline-variant bg-light-surface-container-lowest"><img src="/assets/img/mini-soccer.jpg" alt="" class="w-full h-52 object-cover" draggable="false"></div>
+          <div class="flex flex-col gap-gutter-sm">
+            <span class="inline-flex items-center w-fit px-3 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">Komunitas &amp; Blind Game</span>
+            <h1 class="font-headline text-display-lg-mobile text-light-on-surface text-balance">Tidak Ada Teman Main? Gabung Saja</h1>
+            <p class="font-body text-body-lg text-light-on-surface-variant text-pretty">Ikuti sesi Blind Game terbuka sesuai level kemampuanmu dan bertemu pemain baru di Surabaya.</p>
+          </div>
+        </article>
       </div>
-
-      <div class="flex flex-col gap-gutter-sm">
-        <span id="slide-badge" class="inline-flex items-center w-fit px-3 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm" data-design-text-token="label-sm">Surabaya Launch</span>
-        <h1 id="slide-title" class="font-headline text-display-lg-mobile text-light-on-surface text-balance" data-design-text-token="display-lg-mobile">Satu Platform. Semua Olahraga.</h1>
-        <p id="slide-desc" class="font-body text-body-lg text-light-on-surface-variant text-pretty" data-design-text-token="body-lg">Temukan GOR badminton, futsal, basket, hingga padel di Surabaya dan cek jadwal kosong secara instan.</p>
-      </div>
-
-      <!-- Step Dots -->
       <div class="flex items-center gap-2" role="tablist" aria-label="Langkah onboarding">
-        <button type="button" data-step="0" class="step-dot w-8 h-2 rounded-full bg-light-primary" aria-label="Langkah 1"></button>
-        <button type="button" data-step="1" class="step-dot w-2 h-2 rounded-full bg-light-outline-variant" aria-label="Langkah 2"></button>
-        <button type="button" data-step="2" class="step-dot w-2 h-2 rounded-full bg-light-outline-variant" aria-label="Langkah 3"></button>
+        <button type="button" data-step="0" class="step-dot h-2 rounded-full transition-all duration-300" aria-label="Langkah 1"></button>
+        <button type="button" data-step="1" class="step-dot h-2 rounded-full transition-all duration-300" aria-label="Langkah 2"></button>
+        <button type="button" data-step="2" class="step-dot h-2 rounded-full transition-all duration-300" aria-label="Langkah 3"></button>
+        <span class="ml-auto font-label text-label-sm text-light-on-surface-variant">Geser untuk lanjut</span>
       </div>
     </main>
 
@@ -242,58 +260,49 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
   <script data-stitch-original-script="9dbd3d62d5edabce===../../images/venue_badminton_surabaya.jpg|||c309dc145a2b0562===../../images/venue_padel_surabaya.jpg|||7c4595e821a87b24===../../images/venue_futsal_surabaya.jpg">
     (function () {
-      const slides = [
-        {
-          badge: 'Surabaya Launch',
-          title: 'Satu Platform. Semua Olahraga.',
-          desc: 'Temukan GOR badminton, futsal, basket, hingga padel di Surabaya dan cek jadwal kosong secara instan.',
-          img: '/assets/img/badminton-hall.jpg'
-        },
-        {
-          badge: 'Booking Cepat & Aman',
-          title: 'Pilih Lapangan & Bayar Seketika',
-          desc: 'Bandingkan harga transparan, kunci slot waktu pilihanmu, dan dapatkan tiket QR digital tanpa antre.',
-          img: '/assets/img/padel-court.jpg'
-        },
-        {
-          badge: 'Komunitas & Blind Game',
-          title: 'Tidak Ada Teman Main? Gabung Saja',
-          desc: 'Ikuti sesi Blind Game terbuka sesuai level kemampuanmu dan bertemu pemain baru di Surabaya.',
-          img: '/assets/img/futsal-indoor.jpg'
-        }
-      ];
-
+      const N = 3;
       let current = 0;
       const slidesEl = document.getElementById('onboarding-slides');
       const pickerEl = document.getElementById('sports-picker');
       const nextBtn = document.getElementById('next-btn');
       const finishLink = document.getElementById('finish-link');
+      const track = document.getElementById('ob-track');
+      let timer = null;
 
-      function renderSlide(idx) {
-        current = idx;
-        const s = slides[idx];
-        document.getElementById('slide-badge').textContent = s.badge;
-        document.getElementById('slide-title').textContent = s.title;
-        document.getElementById('slide-desc').textContent = s.desc;
-        document.getElementById('slide-img').src = s.img;
-
+      function paintDots(idx) {
         document.querySelectorAll('.step-dot').forEach(function (d, i) {
-          d.className = i === idx
-            ? 'step-dot w-8 h-2 rounded-full bg-light-primary'
-            : 'step-dot w-2 h-2 rounded-full bg-light-outline-variant';
+          d.classList.toggle('w-8', i === idx); d.classList.toggle('bg-light-primary', i === idx);
+          d.classList.toggle('w-2', i !== idx); d.classList.toggle('bg-light-outline-variant', i !== idx);
+          d.setAttribute('aria-selected', i === idx ? 'true' : 'false');
         });
       }
+      function renderSlide(idx) {
+        current = Math.max(0, Math.min(N - 1, idx));
+        track.scrollTo({ left: current * (track.clientWidth + 24), behavior: 'smooth' });
+        paintDots(current);
+      }
+      // sinkronkan titik ketika pengguna menggeser dengan jari
+      let st;
+      track.addEventListener('scroll', function () {
+        clearTimeout(st);
+        st = setTimeout(function () {
+          const idx = Math.round(track.scrollLeft / (track.clientWidth + 24));
+          if (idx !== current) { current = idx; paintDots(idx); }
+        }, 60);
+      }, { passive: true });
+      function auto() { clearInterval(timer); timer = setInterval(function () { renderSlide((current + 1) % N); }, 5000); }
+      ['pointerdown', 'touchstart'].forEach(function (ev) { track.addEventListener(ev, auto, { passive: true }); });
+      paintDots(0); auto();
 
       document.querySelectorAll('.step-dot').forEach(function (d) {
-        d.addEventListener('click', function () {
-          renderSlide(parseInt(d.getAttribute('data-step'), 10));
-        });
+        d.addEventListener('click', function () { renderSlide(parseInt(d.getAttribute('data-step'), 10)); auto(); });
       });
 
       nextBtn.addEventListener('click', function () {
-        if (current < slides.length - 1) {
-          renderSlide(current + 1);
+        if (current < N - 1) {
+          renderSlide(current + 1); auto();
         } else {
+          clearInterval(timer);
           slidesEl.classList.add('hidden');
           pickerEl.classList.remove('hidden');
           pickerEl.classList.add('flex');
