@@ -88,16 +88,132 @@
     return fetch(SUPABASE_URL + '/rest/v1/' + path, { headers: { apikey: SUPABASE_KEY } })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
   }
+  var venuesPromise = null;
   function getVenues() {
-    return Promise.all([rest('venues?select=*&order=sort_order'), rest('sports?select=slug,name')]).then(function (res) {
+    if (venuesPromise) return venuesPromise;
+    venuesPromise = Promise.all([rest('venues?select=*&order=sort_order'), rest('sports?select=slug,name')]).then(function (res) {
       var bySlug = {}; res[1].forEach(function (s) { bySlug[s.slug] = s.name; });
       if (!res[0].length) return FALLBACK_VENUES;
       return res[0].map(function (x) {
         return { id: x.id, name: x.name, area: x.area, region: x.region || '', distance: Number(x.distance_km), price: x.price_per_hour,
           rating: Number(x.rating), reviews: x.review_count || 0, sport: bySlug[x.sport_slug] || x.sport_slug, env: x.environment,
-          img: x.image_url, courts: x.court_count || 1, open: x.open_hours || '', facilities: x.facilities || [] };
+          img: x.image_url, courts: x.court_count || 1, open: x.open_hours || '', facilities: x.facilities || [],
+          lat: x.lat, lng: x.lng, address: x.address || x.area, description: x.description || '' };
       });
     }).catch(function () { return FALLBACK_VENUES; });
+    return venuesPromise;
+  }
+  function getVenue(id) { return getVenues().then(function (l) { return l.filter(function (v) { return v.id === id; })[0] || null; }); }
+  function getCourts(venueId) {
+    return rest('courts?select=*&is_active=eq.true&venue_id=eq.' + encodeURIComponent(venueId) + '&order=sort_order')
+      .catch(function () { return getVenue(venueId).then(function (v) { var n = (v && v.courts) || 1, a = []; for (var i = 1; i <= n; i++) a.push({ id: 'local-' + venueId + '-' + i, venue_id: venueId, name: 'Lapangan ' + i, price_per_hour: v ? v.price : 0, position_note: '' }); return a; }); });
+  }
+
+  // ---------- Booking ----------
+  // Booking akun tersimpan di Supabase (tabel bookings). Tanpa login, booking disimpan di perangkat ini (localStorage).
+  var LOCAL_KEY = 'courty.localBookings';
+  function localBookings() { try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || '[]'); } catch (e) { return []; } }
+  function saveLocal(list) { try { localStorage.setItem(LOCAL_KEY, JSON.stringify(list)); } catch (e) {} }
+  function rpc(name, args, anon) {
+    if (anon) return fetch(SUPABASE_URL + '/rest/v1/rpc/' + name, { method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(args) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.message || ('HTTP ' + r.status)); return j; }); });
+    return client().then(function (c) { return c.rpc(name, args); }).then(function (r) { if (r.error) throw new Error(r.error.message); return r.data; });
+  }
+  function bookedSlots(venueId, dateISO) {
+    var local = localBookings().filter(function (b) { return b.venue_id === venueId && b.play_date === dateISO && b.status !== 'cancelled'; })
+      .map(function (b) { return { court_id: b.court_id, start_hour: b.start_hour, hours: b.hours }; });
+    return rpc('booked_slots', { p_venue: venueId, p_date: dateISO }, true).catch(function () { return []; }).then(function (r) { return r.concat(local); });
+  }
+  function session() { return client().then(function (c) { return c.auth.getSession(); }).then(function (r) { return r.data.session; }).catch(function () { return null; }); }
+  var SERVICE_FEE = 3000;
+  function priceQuote(pricePerHour, hours, promo, isFirst) {
+    var sub = pricePerHour * hours, disc = 0, err = null, p = String(promo || '').trim().toUpperCase();
+    if (p === 'GORBARU') { if (isFirst) disc = Math.min(25000, sub); else err = 'Kode GORBARU hanya berlaku untuk booking pertama.'; }
+    else if (p) err = 'Kode promo tidak valid.';
+    return { subtotal: sub, fee: SERVICE_FEE, discount: disc, total: sub + SERVICE_FEE - disc, error: err };
+  }
+  function startDate(b) { return new Date(b.play_date + 'T' + String(b.start_hour).padStart(2, '0') + ':00:00+07:00'); }
+  function endDate(b) { return new Date(startDate(b).getTime() + b.hours * 3600000); }
+  // Kebijakan pembatalan (sama dengan fungsi cancel_booking di server).
+  function refundPolicy(b) {
+    var hrs = (startDate(b) - Date.now()) / 3600000, base = b.total - (b.service_fee || 0);
+    if (b.status !== 'confirmed') return { allowed: false, reason: 'Booking ini tidak bisa dibatalkan.' };
+    if (hrs >= 24) return { allowed: true, refund: base, pct: 100, hrs: hrs, note: 'Lebih dari 24 jam sebelum main: harga sewa dikembalikan penuh. Biaya layanan ' + rp(b.service_fee || 0) + ' tidak dikembalikan.' };
+    if (hrs >= 2) return { allowed: true, refund: Math.round(base * 0.5), pct: 50, hrs: hrs, note: '2–24 jam sebelum main: 50% harga sewa dikembalikan.' };
+    return { allowed: false, hrs: hrs, reason: hrs > 0 ? 'Pembatalan ditutup 2 jam sebelum jadwal main.' : 'Jadwal main sudah lewat.' };
+  }
+  function createBooking(o) {
+    // o: { venue, court, date, start, hours, method, promo }
+    return session().then(function (s) {
+      if (s) return rpc('create_booking', { p_court: Number(o.court.id), p_date: o.date, p_start: o.start, p_hours: o.hours, p_method: o.method, p_promo: o.promo || null })
+        .then(function (b) { return Object.assign(b, { local: false }); });
+      var mine = localBookings(), isFirst = !mine.some(function (b) { return b.status !== 'cancelled'; });
+      var q = priceQuote(o.court.price_per_hour, o.hours, o.promo, isFirst); if (q.error) throw new Error(q.error);
+      return bookedSlots(o.venue.id, o.date).then(function (taken) {
+        var clash = taken.some(function (t) { return String(t.court_id) === String(o.court.id) && o.start < t.start_hour + t.hours && t.start_hour < o.start + o.hours; });
+        if (clash) throw new Error('Slot ini sudah terisi. Pilih jam atau lapangan lain.');
+        var b = { id: 'L' + Date.now().toString(36), code: o.venue.id.replace(/[^a-z]/gi, '').slice(0, 3).toUpperCase() + '-' + String(Math.floor(Math.random() * 100000)).padStart(5, '0'),
+          venue_id: o.venue.id, court_id: o.court.id, play_date: o.date, start_hour: o.start, hours: o.hours, price_per_hour: o.court.price_per_hour,
+          subtotal: q.subtotal, service_fee: q.fee, discount: q.discount, total: q.total, promo_code: o.promo || null, payment_method: o.method,
+          status: 'confirmed', created_at: new Date().toISOString(), local: true,
+          venues: { name: o.venue.name, area: o.venue.area, image_url: o.venue.img, address: o.venue.address }, courts: { name: o.court.name, position_note: o.court.position_note } };
+        mine.unshift(b); saveLocal(mine); return b;
+      });
+    });
+  }
+  function myBookings() {
+    return session().then(function (s) {
+      var remote = s ? client().then(function (c) {
+        return c.from('bookings').select('*,venues(name,area,image_url,address,lat,lng),courts(name,position_note)').eq('user_id', s.user.id).order('play_date', { ascending: false });
+      }).then(function (r) { if (r.error) throw r.error; return r.data.map(function (b) { b.local = false; return b; }); }) : Promise.resolve([]);
+      return remote.then(function (rem) { return rem.concat(localBookings()); });
+    });
+  }
+  function findBooking(id) { return myBookings().then(function (l) { return l.filter(function (b) { return String(b.id) === String(id) || b.code === id; })[0] || null; }); }
+  function cancelBooking(b, reason) {
+    if (!b.local) return rpc('cancel_booking', { p_id: b.id, p_reason: reason });
+    var pol = refundPolicy(b); if (!pol.allowed) return Promise.reject(new Error(pol.reason));
+    var list = localBookings(), x = list.filter(function (y) { return y.id === b.id; })[0];
+    Object.assign(x, { status: 'cancelled', cancel_reason: reason, cancelled_by: 'customer', cancelled_at: new Date().toISOString(), refund_amount: pol.refund, refund_status: pol.refund > 0 ? 'diproses' : 'tidak_ada' });
+    saveLocal(list); return Promise.resolve(x);
+  }
+  function bookingState(b) {
+    if (b.status === 'cancelled') return 'cancelled';
+    if (b.status === 'completed' || endDate(b) < new Date()) return 'completed';
+    return 'upcoming';
+  }
+  function hourLabel(h) { return String(h).padStart(2, '0') + ':00'; }
+  function timeRange(b) { return hourLabel(b.start_hour) + '–' + hourLabel(b.start_hour + b.hours) + ' WIB'; }
+  var METHOD_LABEL = { qris: 'QRIS', va_bca: 'Virtual Account BCA', va_mandiri: 'Virtual Account Mandiri' };
+
+  // ---------- Peta (Leaflet + OpenStreetMap/CARTO) ----------
+  var leafletPromise = null;
+  function loadLeaflet() {
+    if (!leafletPromise) {
+      var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(css);
+      leafletPromise = window.L ? Promise.resolve(window.L) : loadScript('https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js').then(function () { return window.L; });
+    }
+    return leafletPromise;
+  }
+  function makeMap(el, center, zoom) {
+    return loadLeaflet().then(function (L) {
+      var m = L.map(el, { scrollWheelZoom: false, zoomControl: true }).setView(center || [-7.2754, 112.7417], zoom || 12);
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+        maxZoom: 19, subdomains: 'abcd', attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+      }).addTo(m);
+      return m;
+    });
+  }
+  function priceMarker(L, label, active) {
+    return L.divIcon({ className: '', iconSize: null, html: '<span class="courty-pin' + (active ? ' is-active' : '') + '">' + label + '</span>' });
+  }
+  function gmapsUrl(v) { return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(v.lat + ',' + v.lng); }
+
+  // ---------- Navigasi kembali ----------
+  // Kembali ke halaman asal (Beranda/Cari/dll.) bila datang dari situs ini; bila tidak, ke fallback.
+  function goBack(fallback) {
+    try { if (document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1) { history.back(); return; } } catch (e) {}
+    location.href = fallback || '/customer-home/Beranda.html';
   }
 
   // ---------- Auth ----------
@@ -205,22 +321,59 @@
     var c = unreadCount();
     document.querySelectorAll('[data-notif-badge]').forEach(function (b) { b.classList.toggle('hidden', c === 0); if (b.hasAttribute('data-count')) b.textContent = c; });
   }
-  function openNotifications() {
+  // Panel notifikasi: turun dari lonceng (dropdown), bukan pop-up.
+  var notifPanel = null, notifAnchor = null;
+  function closeNotifications() {
+    if (!notifPanel) return;
+    var p = notifPanel; notifPanel = null;
+    if (notifAnchor) notifAnchor.setAttribute('aria-expanded', 'false');
+    p.classList.add('courty-drop-out');
+    setTimeout(function () { p.remove(); }, 180);
+  }
+  function renderNotifList(panel) {
     var r = readSet();
-    var html = '<div class="flex justify-end -mt-2"><button type="button" data-readall class="font-label text-label-md text-light-primary hover:underline">Tandai semua dibaca</button></div>' +
-      '<ul class="flex flex-col divide-y divide-light-outline-variant">' + NOTIFS.map(function (n) {
-        var unread = r.indexOf(n.id) < 0;
-        return '<li><a href="' + n.href + '" data-nid="' + n.id + '" class="flex gap-gutter-md py-gutter-md hover:bg-light-surface-container-low rounded-md px-2">' +
-          '<span class="shrink-0 inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-variant text-light-primary"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">' + n.icon + '</span></span>' +
-          '<span class="flex-1 min-w-0"><span class="flex items-center gap-2"><span class="font-title text-title-md text-light-on-surface">' + esc(n.title) + '</span>' + (unread ? '<span class="w-2 h-2 rounded-full bg-light-secondary" aria-label="Belum dibaca"></span>' : '') + '</span>' +
-          '<span class="block font-body text-body-md text-light-on-surface-variant">' + esc(n.body) + '</span><span class="block font-label text-label-sm text-light-on-surface-variant mt-0.5">' + n.time + '</span></span></a></li>';
-      }).join('') + '</ul>';
-    var w = sheet('Notifikasi', html);
-    w.querySelector('[data-readall]').addEventListener('click', function () { saveRead(NOTIFS.map(function (n) { return n.id; })); syncBadges(); openNotifications(); });
-    w.querySelectorAll('[data-nid]').forEach(function (a) {
-      a.addEventListener('click', function () { var s = readSet(); if (s.indexOf(a.getAttribute('data-nid')) < 0) { s.push(a.getAttribute('data-nid')); saveRead(s); } });
+    panel.querySelector('[data-notif-list]').innerHTML = NOTIFS.map(function (n) {
+      var unread = r.indexOf(n.id) < 0;
+      return '<li><a href="' + n.href + '" data-nid="' + n.id + '" class="flex gap-3 px-3 py-3 rounded-md hover:bg-light-surface-container-low ' + (unread ? 'bg-light-surface-variant/40' : '') + '">' +
+        '<span class="shrink-0 inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-variant text-light-primary"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">' + n.icon + '</span></span>' +
+        '<span class="flex-1 min-w-0"><span class="flex items-center gap-2"><span class="font-label text-label-lg text-light-on-surface">' + esc(n.title) + '</span>' + (unread ? '<span class="w-2 h-2 rounded-full bg-light-error" aria-label="Belum dibaca"></span>' : '') + '</span>' +
+        '<span class="block font-body text-body-md text-light-on-surface-variant leading-snug">' + esc(n.body) + '</span><span class="block font-label text-label-sm text-light-on-surface-variant mt-0.5">' + n.time + '</span></span></a></li>';
+    }).join('');
+    panel.querySelectorAll('[data-nid]').forEach(function (a) {
+      a.addEventListener('click', function () { var s2 = readSet(); if (s2.indexOf(a.getAttribute('data-nid')) < 0) { s2.push(a.getAttribute('data-nid')); saveRead(s2); } });
     });
   }
+  function openNotifications(anchor) {
+    if (notifPanel) { var same = notifAnchor === anchor; closeNotifications(); if (same) return; }
+    anchor = anchor || document.querySelector('[data-open-notif]');
+    notifAnchor = anchor;
+    var icon = anchor && anchor.querySelector('.material-symbols-outlined');
+    if (icon) { icon.classList.remove('courty-ring'); void icon.offsetWidth; icon.classList.add('courty-ring'); }
+    var rect = anchor ? anchor.getBoundingClientRect() : { bottom: 64, right: innerWidth - 16 };
+    var width = Math.min(380, innerWidth - 16);
+    var right = Math.max(8, Math.min(innerWidth - rect.right, innerWidth - width - 8));
+    var p = document.createElement('div');
+    p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Notifikasi');
+    p.className = 'courty-drop fixed z-[75] bg-light-surface-container-lowest border border-light-outline-variant rounded-lg shadow-lg overflow-hidden';
+    p.style.cssText = 'top:' + (rect.bottom + 10) + 'px;right:' + right + 'px;width:' + width + 'px';
+    p.style.transformOrigin = 'calc(100% - ' + Math.max(16, (innerWidth - right) - (rect.left + rect.width / 2)) + 'px) 0';
+    p.innerHTML =
+      '<span aria-hidden="true" class="absolute -top-1.5 w-3 h-3 rotate-45 bg-light-surface-container-lowest border-l border-t border-light-outline-variant" style="right:' + Math.max(12, (innerWidth - right) - (rect.left + rect.width / 2) - 6) + 'px"></span>' +
+      '<div class="relative flex items-center justify-between px-4 pt-3 pb-2"><span class="font-headline text-title-md text-light-on-surface">Notifikasi</span>' +
+        '<button type="button" data-readall class="font-label text-label-md text-light-primary hover:underline">Tandai semua dibaca</button></div>' +
+      '<ul data-notif-list class="relative max-h-[60vh] overflow-y-auto px-1 pb-2"></ul>' +
+      '<a href="/customer-bookings/BookingSaya.html" class="relative block text-center font-label text-label-md text-light-primary py-2.5 border-t border-light-outline-variant hover:bg-light-surface-container-low">Lihat booking saya</a>';
+    document.body.appendChild(p); notifPanel = p;
+    if (anchor) anchor.setAttribute('aria-expanded', 'true');
+    renderNotifList(p);
+    p.querySelector('[data-readall]').addEventListener('click', function (e) { e.stopPropagation(); saveRead(NOTIFS.map(function (n) { return n.id; })); syncBadges(); renderNotifList(p); });
+  }
+  document.addEventListener('click', function (e) {
+    if (notifPanel && !notifPanel.contains(e.target) && !e.target.closest('[data-open-notif]')) closeNotifications();
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeNotifications(); });
+  window.addEventListener('resize', closeNotifications);
+  window.addEventListener('scroll', function () { if (notifPanel && innerWidth >= 1024) closeNotifications(); }, { passive: true });
 
   // ---------- Desktop navbar ----------
   var NAV = [
@@ -236,7 +389,7 @@
     nav.className = 'hidden lg:block sticky top-0 z-40 bg-light-surface-container-lowest/95 backdrop-blur-md border-b border-light-outline-variant';
     nav.innerHTML =
       '<div class="max-w-6xl mx-auto px-6 h-16 flex items-center gap-gutter-xl">' +
-        '<a href="/index.html" class="flex items-center gap-2 shrink-0" aria-label="Courty — landing page">' + LOGO + '<span class="font-headline text-title-lg text-light-on-surface">Courty</span></a>' +
+        '<a href="/customer-home/Beranda.html" data-logo class="flex items-center gap-2 shrink-0" aria-label="Courty — Beranda">' + LOGO + '<span class="font-headline text-title-lg text-light-on-surface">Courty</span></a>' +
         '<nav aria-label="Navigasi utama" class="flex items-center gap-1">' + NAV.map(function (n) {
           var on = n.key === active;
           return '<a href="' + n.href + '"' + (on ? ' aria-current="page"' : '') + ' class="inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-full font-label text-label-lg ' + (on ? 'bg-light-surface-variant text-light-primary' : 'text-light-on-surface-variant hover:text-light-primary hover:bg-light-surface-container-low') + '">' +
@@ -273,14 +426,25 @@
       'body[data-app-page] .booking-panel.flex,body[data-app-page] #sessions-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}' +
       'body[data-app-page] #floating-pay-bar,body[data-app-page] #floating-booking-bar{left:auto;right:max(2rem,calc((100vw - 72rem)/2));bottom:2rem;margin:0;max-width:400px}' +
       'body[data-app-page] #pay-bar-backdrop{display:none}' +
-      'body[data-app-page="venue"] main>section.relative{height:420px;margin:24px 24px 0;border-radius:24px;overflow:hidden}' +
-      'body[data-app-page="venue"] main>div.px-page-margin{padding-left:24px;padding-right:24px}' +
     '}';
+
+  var BASE_CSS =
+    '.courty-drop{animation:courtyDrop 220ms cubic-bezier(.2,0,0,1)}' +
+    '.courty-drop-out{animation:courtyDropOut 170ms ease-in forwards}' +
+    '@keyframes courtyDrop{from{opacity:0;transform:translateY(-8px) scale(.92)}to{opacity:1;transform:none}}' +
+    '@keyframes courtyDropOut{to{opacity:0;transform:translateY(-6px) scale(.95)}}' +
+    '.courty-ring{animation:courtyRing 700ms cubic-bezier(.36,.07,.19,.97);transform-origin:50% 10%}' +
+    '@keyframes courtyRing{0%{transform:rotate(0)}15%{transform:rotate(28deg)}30%{transform:rotate(-24deg)}45%{transform:rotate(18deg)}60%{transform:rotate(-12deg)}75%{transform:rotate(6deg)}100%{transform:rotate(0)}}' +
+    '.courty-pin{display:inline-block;transform:translate(-50%,-100%);white-space:nowrap;padding:4px 10px;border-radius:9999px;background:#fff;color:#181D1A;border:1px solid #BEC9C1;font:600 12px/1.4 "Source Code Pro",monospace;box-shadow:0 2px 6px rgba(0,0,0,.18);cursor:pointer}' +
+    '.courty-pin.is-active{background:#005137;color:#fff;border-color:#fff;z-index:2}' +
+    '.leaflet-container{font-family:"Instrument Sans",sans-serif;z-index:0}' +
+    '@media (prefers-reduced-motion:reduce){.courty-drop,.courty-drop-out,.courty-ring{animation:none}}';
 
   // ---------- Page boot ----------
   // <body data-app-page="home|explore|blind|bookings|profile|venue|checkout">
   function boot() {
     var page = document.body.getAttribute('data-app-page');
+    var bst = document.createElement('style'); bst.textContent = BASE_CSS; document.head.appendChild(bst);
     if (page) {
       var st = document.createElement('style'); st.textContent = DESKTOP_CSS; document.head.appendChild(st);
       mountDesktopNav(page);
@@ -289,7 +453,8 @@
       document.querySelectorAll('div[aria-hidden="true"].fixed.bottom-0').forEach(function (d) { d.classList.add('lg:hidden'); });
     }
     document.addEventListener('click', function (e) {
-      var t = e.target.closest('[data-open-notif]'); if (t) { e.preventDefault(); openNotifications(); return; }
+      var t = e.target.closest('[data-open-notif]'); if (t) { e.preventDefault(); openNotifications(t); return; }
+      t = e.target.closest('[data-logo]'); if (t && location.pathname === '/customer-home/Beranda.html') { e.preventDefault(); location.reload(); return; }
       t = e.target.closest('[data-open-sports]'); if (t) { e.preventDefault(); openSportsSheet(window.CourtyOnSportPick || null); return; }
       t = e.target.closest('[data-signout]'); if (t) { e.preventDefault(); signOut(); return; }
     });
@@ -302,6 +467,9 @@
     SUPABASE_URL: SUPABASE_URL, SPORTS: SPORTS, REGIONS: REGIONS, TIMES: TIMES, IMG: IMG, FALLBACK_VENUES: FALLBACK_VENUES,
     client: client, rest: rest, getVenues: getVenues, getUser: getUser, signOut: signOut, bindUser: bindUser, avatarHtml: avatarHtml,
     sportByName: sportByName, sportLabel: sportLabel, rp: rp, esc: esc, todayISO: todayISO, fmtDate: fmtDate, slotsLeft: slotsLeft,
-    toast: toast, sheet: sheet, closeLayer: closeLayer, openSportsSheet: openSportsSheet, openNotifications: openNotifications, syncBadges: syncBadges
+    toast: toast, sheet: sheet, getVenue: getVenue, getCourts: getCourts, bookedSlots: bookedSlots, session: session, priceQuote: priceQuote,
+    createBooking: createBooking, myBookings: myBookings, findBooking: findBooking, cancelBooking: cancelBooking, refundPolicy: refundPolicy, bookingState: bookingState,
+    startDate: startDate, endDate: endDate, hourLabel: hourLabel, timeRange: timeRange, METHOD_LABEL: METHOD_LABEL, rpc: rpc,
+    loadLeaflet: loadLeaflet, makeMap: makeMap, priceMarker: priceMarker, gmapsUrl: gmapsUrl, goBack: goBack, closeNotifications: closeNotifications, closeLayer: closeLayer, openSportsSheet: openSportsSheet, openNotifications: openNotifications, syncBadges: syncBadges
   };
 })();

@@ -174,434 +174,299 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </style>
 </head>
 <body data-app-page="venue" class="bg-light-surface text-light-on-surface font-body antialiased">
-  <div class="app-root min-h-[884px] max-w-md mx-auto bg-light-surface flex flex-col pb-28" data-stitch-vh="min-h-[884px]===min-h-screen">
+  <div class="min-h-screen max-w-md lg:max-w-6xl mx-auto bg-light-surface flex flex-col pb-32 lg:pb-16">
 
-    <!-- Contextual Header -->
-    <header class="sticky top-0 z-20 bg-light-surface border-b border-light-outline-variant px-page-margin py-gutter-sm flex items-center justify-between gap-gutter-sm">
-      <a href="../customer-explore/CariLapangan.html" aria-label="Kembali ke pencarian" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low">
+    <header class="sticky top-0 lg:top-16 z-20 bg-light-surface/95 backdrop-blur border-b border-light-outline-variant px-page-margin lg:px-6 py-gutter-sm flex items-center justify-between gap-gutter-sm">
+      <button type="button" id="back-btn" aria-label="Kembali" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-light-surface-container-lowest border border-light-outline-variant hover:bg-light-surface-container-low">
         <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
-      </a>
-      <h1 class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Detail Venue &amp; Jadwal</h1>
-      <button id="fav-btn" type="button" aria-label="Simpan ke favorit" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface">
-        <span id="fav-icon" class="material-symbols-outlined text-[20px]" aria-hidden="true">favorite_border</span>
       </button>
+      <h1 id="hdr-title" class="font-title text-title-md text-light-on-surface truncate">Detail Venue</h1>
+      <div class="flex gap-2">
+        <button type="button" id="share-btn" aria-label="Bagikan" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-light-surface-container-lowest border border-light-outline-variant hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">share</span></button>
+        <button type="button" id="fav-btn" aria-label="Simpan ke favorit" aria-pressed="false" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-light-surface-container-lowest border border-light-outline-variant hover:bg-light-surface-container-low text-light-error"><span id="fav-icon" class="material-symbols-outlined text-[20px]" aria-hidden="true">favorite</span></button>
+      </div>
     </header>
 
-    <main class="flex-1 flex flex-col gap-gutter-xl">
-
-      <!-- Galeri Venue -->
-      <section class="relative h-56 bg-light-surface-container-high">
-        <img src="/assets/img/badminton-hall.jpg" alt="GOR Sudirman Badminton Surabaya" class="w-full h-full object-cover">
-        <span class="absolute bottom-3 right-3 px-3 py-1 rounded-full bg-light-inverse-surface text-light-inverse-on-surface font-mono text-mono-sm" data-design-text-token="mono-sm">1 / 4 Foto</span>
-      </section>
-
-      <div class="px-page-margin flex flex-col gap-gutter-xl">
-
-        <!-- Info Utama Venue -->
-        <section class="flex flex-col gap-gutter-sm">
-          <div class="flex items-start justify-between gap-gutter-sm">
-            <div>
-              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-surface-variant text-light-primary font-label text-label-sm mb-1" data-design-text-token="label-sm">Badminton • Indoor</span>
-              <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">GOR Sudirman Badminton</h2>
-            </div>
-            <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-md text-light-on-surface" data-design-text-token="label-md">
-              <span class="material-symbols-outlined text-[16px] text-warning" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
-              4.8 (124)
-            </span>
-          </div>
-          <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Jl. Panglima Sudirman No. 48, Genteng, Surabaya • Buka 07:00 – 23:00 WIB</p>
-
-          <!-- Fasilitas -->
-          <div class="flex flex-wrap gap-gutter-sm pt-2">
-            <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">
-              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">local_parking</span> Parkir Luas
-            </span>
-            <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">
-              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">shower</span> Ruang Bilas
-            </span>
-            <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">
-              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">mosque</span> Mushola
-            </span>
-            <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">
-              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">sports_bar</span> Kantin
-            </span>
-          </div>
+    <div class="lg:grid lg:grid-cols-[1fr_400px] lg:gap-gutter-xl lg:px-6 lg:pt-gutter-xl lg:items-start">
+      <!-- Kiri: info venue -->
+      <main class="flex flex-col gap-gutter-xl min-w-0">
+        <section class="relative h-56 lg:h-[380px] bg-light-surface-container-high lg:rounded-xl overflow-hidden">
+          <img id="v-img" src="" alt="" class="w-full h-full object-cover">
+          <span id="v-badge" class="absolute top-3 left-3 px-3 py-1 rounded-full bg-light-surface-container-lowest font-label text-label-md border border-light-outline-variant"></span>
         </section>
 
-        <!-- 1. Pilih Lapangan (Ketuk Gambar Lapangan + Status Posisi di Kanan) -->
-        <section aria-labelledby="court-select-heading" class="flex flex-col gap-gutter-md">
-          <div class="flex items-center justify-between gap-2">
-            <h3 id="court-select-heading" class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">1. Pilih Lapangan</h3>
-            <div class="overflow-hidden px-3 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container">
-              <span id="court-layout-status" class="inline-block font-label text-label-sm font-semibold whitespace-nowrap">Posisi: Menyamping</span>
+        <div class="px-page-margin lg:px-0 flex flex-col gap-gutter-xl">
+          <section class="flex flex-col gap-gutter-sm">
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <h2 id="v-name" class="font-headline text-headline-md lg:text-headline-lg text-light-on-surface">Memuat venue…</h2>
+              <span id="v-rating" class="shrink-0 inline-flex items-center gap-1 px-3 py-1 rounded-full bg-light-primary text-light-on-primary font-label text-label-md"></span>
             </div>
-          </div>
+            <p id="v-addr" class="flex items-start gap-1 font-body text-body-md text-light-on-surface-variant"></p>
+            <p id="v-desc" class="font-body text-body-lg text-light-on-surface"></p>
+            <div id="v-facs" class="flex flex-wrap gap-gutter-sm pt-1"></div>
+          </section>
 
-          <div class="p-gutter-md rounded-xl bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-3">
-            <div id="court-blueprint-interactive" class="flex flex-col gap-3">
-              <!-- Zona Menyamping -->
-              <div class="grid grid-cols-2 gap-2.5">
-                <button type="button" data-court="Lapangan 1 (Karpet BWF)" data-spec="Karpet Standar Turnamen • 1 Jam" data-price="85000" data-pos="Menyamping" class="blueprint-court p-2.5 rounded-lg bg-light-primary text-light-on-primary border-2 border-light-primary flex flex-col items-center gap-1.5 transition-colors">
-                  <svg viewBox="0 0 80 120" class="w-full h-24" fill="none" aria-hidden="true">
-                    <rect x="6" y="6" width="68" height="108" stroke="currentColor" stroke-width="1.8"></rect>
-                    <line x1="12" y1="6" x2="12" y2="114" stroke="currentColor" stroke-width="1.1"></line>
-                    <line x1="68" y1="6" x2="68" y2="114" stroke="currentColor" stroke-width="1.1"></line>
-                    <line x1="6" y1="15" x2="74" y2="15" stroke="currentColor" stroke-width="1.1"></line>
-                    <line x1="6" y1="105" x2="74" y2="105" stroke="currentColor" stroke-width="1.1"></line>
-                    <line x1="6" y1="45" x2="74" y2="45" stroke="currentColor" stroke-width="1.2"></line>
-                    <line x1="6" y1="75" x2="74" y2="75" stroke="currentColor" stroke-width="1.2"></line>
-                    <line x1="40" y1="6" x2="40" y2="45" stroke="currentColor" stroke-width="1.2"></line>
-                    <line x1="40" y1="75" x2="40" y2="114" stroke="currentColor" stroke-width="1.2"></line>
-                    <line x1="4" y1="60" x2="76" y2="60" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2"></line>
-                  </svg>
-                  <span class="font-label text-label-sm font-semibold">Lapangan 1</span>
-                </button>
-                <button type="button" data-court="Lapangan 2 (VIP AC)" data-spec="Ber-AC Penuh • Durasi 1 Jam" data-price="115000" data-pos="Menyamping" class="blueprint-court p-2.5 rounded-lg bg-light-surface-container-lowest text-light-primary border border-light-outline-variant hover:border-light-primary flex flex-col items-center gap-1.5 transition-colors">
-                  <svg viewBox="0 0 80 120" class="w-full h-24" fill="none" aria-hidden="true">
-                    <rect x="6" y="6" width="68" height="108" stroke="currentColor" stroke-width="1.8"></rect>
-                    <line x1="12" y1="6" x2="12" y2="114" stroke="currentColor" stroke-width="1.1"></line>
-                    <line x1="68" y1="6" x2="68" y2="114" stroke="currentColor" stroke-width="1.1"></line>
-                    <line x1="6" y1="15" x2="74" y2="15" stroke="currentColor" stroke-width="1.1"></line>
-                    <line x1="6" y1="105" x2="74" y2="105" stroke="currentColor" stroke-width="1.1"></line>
-                    <line x1="6" y1="45" x2="74" y2="45" stroke="currentColor" stroke-width="1.2"></line>
-                    <line x1="6" y1="75" x2="74" y2="75" stroke="currentColor" stroke-width="1.2"></line>
-                    <line x1="40" y1="6" x2="40" y2="45" stroke="currentColor" stroke-width="1.2"></line>
-                    <line x1="40" y1="75" x2="40" y2="114" stroke="currentColor" stroke-width="1.2"></line>
-                    <line x1="4" y1="60" x2="76" y2="60" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2"></line>
-                  </svg>
-                  <span class="font-label text-label-sm font-semibold">Lapangan 2</span>
-                </button>
-              </div>
+          <section aria-labelledby="courts-h" class="flex flex-col gap-gutter-md">
+            <h3 id="courts-h" class="font-headline text-title-lg text-light-on-surface">Lapangan di venue ini</h3>
+            <div id="court-list" class="grid sm:grid-cols-2 gap-gutter-sm"></div>
+          </section>
 
-              <!-- Zona Membelakangi -->
-              <div class="grid grid-cols-1">
-                <button type="button" data-court="Lapangan 3 (Standar)" data-spec="Area Selatan • Durasi 1 Jam" data-price="75000" data-pos="Membelakangi" class="blueprint-court p-2.5 rounded-lg bg-light-surface-container-lowest text-light-primary border border-light-outline-variant hover:border-light-primary flex items-center justify-center gap-4 transition-colors">
-                  <svg viewBox="0 0 120 70" class="w-36 h-16" fill="none" aria-hidden="true">
-                    <rect x="6" y="6" width="108" height="58" stroke="currentColor" stroke-width="1.8"></rect>
-                    <line x1="6" y1="12" x2="114" y2="12" stroke="currentColor" stroke-width="1.1"></line>
-                    <line x1="6" y1="58" x2="114" y2="58" stroke="currentColor" stroke-width="1.1"></line>
-                    <line x1="15" y1="6" x2="15" y2="64" stroke="currentColor" stroke-width="1.1"></line>
-                    <line x1="105" y1="6" x2="105" y2="64" stroke="currentColor" stroke-width="1.1"></line>
-                    <line x1="45" y1="6" x2="45" y2="64" stroke="currentColor" stroke-width="1.2"></line>
-                    <line x1="75" y1="6" x2="75" y2="64" stroke="currentColor" stroke-width="1.2"></line>
-                    <line x1="6" y1="35" x2="45" y2="35" stroke="currentColor" stroke-width="1.2"></line>
-                    <line x1="75" y1="35" x2="114" y2="35" stroke="currentColor" stroke-width="1.2"></line>
-                    <line x1="60" y1="4" x2="60" y2="66" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2"></line>
-                  </svg>
-                  <span class="font-label text-label-sm font-semibold">Lapangan 3</span>
-                </button>
-              </div>
+          <section aria-labelledby="map-h" class="flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between">
+              <h3 id="map-h" class="font-headline text-title-lg text-light-on-surface">Lokasi</h3>
+              <a id="gmaps" href="#" target="_blank" rel="noopener" class="inline-flex items-center gap-1 font-label text-label-lg text-light-primary hover:underline"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">directions</span>Petunjuk arah</a>
             </div>
+            <div id="v-map" class="h-64 rounded-lg border border-light-outline-variant overflow-hidden bg-light-surface-variant"></div>
+          </section>
 
-            <!-- Info Lapangan Terpilih -->
-            <div class="p-3 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex items-center justify-between gap-2">
-              <div class="min-w-0">
-                <p id="selected-court-title" class="font-title text-title-md text-light-on-surface truncate">Lapangan 1 (Karpet BWF)</p>
-                <p id="selected-court-spec" class="font-body text-label-md text-light-on-surface-variant truncate">Karpet Standar Turnamen • 1 Jam</p>
-              </div>
-              <span id="selected-court-price" class="font-mono text-mono-md tabular-nums text-light-primary shrink-0">Rp 85.000</span>
+          <section class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-lg flex flex-col gap-1">
+            <h3 class="font-title text-title-md text-light-on-surface">Aturan &amp; kebijakan pembatalan</h3>
+            <ul class="list-disc pl-5 font-body text-body-md text-light-on-surface-variant">
+              <li>Datang 10 menit sebelum jam main dan tunjukkan tiket QR ke petugas.</li>
+              <li>Batal ≥ 24 jam sebelum main: harga sewa kembali 100%.</li>
+              <li>Batal 2–24 jam sebelum main: kembali 50%. Kurang dari 2 jam: tidak bisa dibatalkan.</li>
+              <li>Biaya layanan Rp 3.000 tidak dikembalikan, kecuali venue yang membatalkan.</li>
+            </ul>
+          </section>
+        </div>
+      </main>
+
+      <!-- Kanan: panel booking -->
+      <aside id="booking" class="px-page-margin lg:px-0 mt-gutter-xl lg:mt-0 lg:sticky lg:top-[150px]">
+        <div class="bg-light-surface-container-lowest rounded-lg lg:rounded-xl border border-light-outline-variant lg:shadow-md p-gutter-lg flex flex-col gap-gutter-lg">
+          <div class="flex items-baseline justify-between">
+            <h3 class="font-headline text-title-lg text-light-on-surface">Pesan lapangan</h3>
+            <span class="font-label text-label-sm text-light-on-surface-variant">mulai <b id="v-price" class="font-mono text-light-primary"></b>/jam</span>
+          </div>
+
+          <!-- 1. Tanggal -->
+          <div class="flex flex-col gap-gutter-sm">
+            <span class="font-label text-label-lg text-light-on-surface">1. Tanggal main</span>
+            <div class="grid grid-cols-[1fr_1.4fr_1.1fr] gap-2">
+              <label class="flex flex-col gap-0.5"><span class="font-label text-label-sm text-light-on-surface-variant">Tanggal</span><select id="d-day" class="min-h-[44px] rounded border-light-outline-variant font-label text-label-lg focus:border-light-primary focus:ring-light-primary"></select></label>
+              <label class="flex flex-col gap-0.5"><span class="font-label text-label-sm text-light-on-surface-variant">Bulan</span><select id="d-month" class="min-h-[44px] rounded border-light-outline-variant font-label text-label-lg focus:border-light-primary focus:ring-light-primary"></select></label>
+              <label class="flex flex-col gap-0.5"><span class="font-label text-label-sm text-light-on-surface-variant">Tahun</span><select id="d-year" class="min-h-[44px] rounded border-light-outline-variant font-label text-label-lg focus:border-light-primary focus:ring-light-primary"></select></label>
             </div>
-          </div>
-        </section>
-
-        <!-- Kalender & Slot Waktu (Booking Calendar) -->
-        <section aria-labelledby="schedule-heading" class="flex flex-col gap-gutter-md">
-          <h3 id="schedule-heading" class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">2. Pilih Tanggal &amp; Jam (WIB)</h3>
-
-          <!-- Date Selector -->
-          <div class="grid grid-cols-4 gap-gutter-sm">
-            <button type="button" data-date="Sab, 6 Des" class="date-btn p-2.5 rounded-md bg-light-primary text-light-on-primary text-center flex flex-col items-center">
-              <span class="font-label text-label-sm" data-design-text-token="label-sm">Sab</span>
-              <span class="font-mono text-mono-md" data-design-text-token="mono-md">6 Des</span>
-            </button>
-            <button type="button" data-date="Min, 7 Des" class="date-btn p-2.5 rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface text-center flex flex-col items-center">
-              <span class="font-label text-label-sm" data-design-text-token="label-sm">Min</span>
-              <span class="font-mono text-mono-md" data-design-text-token="mono-md">7 Des</span>
-            </button>
-            <button type="button" data-date="Sen, 8 Des" class="date-btn p-2.5 rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface text-center flex flex-col items-center">
-              <span class="font-label text-label-sm" data-design-text-token="label-sm">Sen</span>
-              <span class="font-mono text-mono-md" data-design-text-token="mono-md">8 Des</span>
-            </button>
-            <button type="button" data-date="Sel, 9 Des" class="date-btn p-2.5 rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface text-center flex flex-col items-center">
-              <span class="font-label text-label-sm" data-design-text-token="label-sm">Sel</span>
-              <span class="font-mono text-mono-md" data-design-text-token="mono-md">9 Des</span>
-            </button>
+            <div id="quick-dates" class="flex gap-2 overflow-x-auto pb-1"></div>
+            <p id="date-note" class="font-body text-body-md text-light-on-surface-variant"></p>
           </div>
 
-          <!-- Legend Status Slot (Color + Label, accessible) -->
-          <div class="flex flex-wrap items-center gap-gutter-md text-label-sm font-label">
-            <span class="inline-flex items-center gap-1.5 text-light-on-surface"><span class="w-3 h-3 rounded-sm bg-light-surface-container-lowest border border-light-primary"></span> Tersedia</span>
-            <span class="inline-flex items-center gap-1.5 text-light-primary"><span class="w-3 h-3 rounded-sm bg-light-primary"></span> Dipilih</span>
-            <span class="inline-flex items-center gap-1.5 text-on-warning-container"><span class="w-3 h-3 rounded-sm bg-warning-container"></span> Ditahan</span>
-            <span class="inline-flex items-center gap-1.5 text-light-on-surface-variant"><span class="w-3 h-3 rounded-sm bg-light-surface-container-high"></span> Terisi</span>
+          <!-- 2. Lapangan -->
+          <div class="flex flex-col gap-gutter-sm">
+            <span class="font-label text-label-lg text-light-on-surface">2. Pilih lapangan</span>
+            <div id="court-pick" class="grid grid-cols-2 gap-2"></div>
           </div>
 
-          <!-- Time Slots Grid -->
-          <div class="grid grid-cols-3 gap-gutter-sm">
-            <button type="button" disabled class="p-3 rounded bg-light-surface-container-high text-light-on-surface-variant cursor-not-allowed flex flex-col items-center">
-              <span class="font-mono text-mono-md tabular-nums" data-design-text-token="mono-md">16:00</span>
-              <span class="font-label text-label-sm" data-design-text-token="label-sm">Terisi</span>
-            </button>
-            <button type="button" data-slot="17:00 - 18:00" class="slot-btn p-3 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:border-light-primary flex flex-col items-center">
-              <span class="font-mono text-mono-md tabular-nums" data-design-text-token="mono-md">17:00</span>
-              <span class="font-label text-label-sm text-success" data-design-text-token="label-sm">Tersedia</span>
-            </button>
-            <button type="button" data-slot="18:00 - 19:00" class="slot-btn p-3 rounded bg-light-primary text-light-on-primary border border-light-primary flex flex-col items-center">
-              <span class="font-mono text-mono-md tabular-nums" data-design-text-token="mono-md">18:00</span>
-              <span class="font-label text-label-sm" data-design-text-token="label-sm">Dipilih</span>
-            </button>
-            <button type="button" disabled class="p-3 rounded bg-warning-container text-on-warning-container cursor-not-allowed flex flex-col items-center">
-              <span class="font-mono text-mono-md tabular-nums" data-design-text-token="mono-md">19:00</span>
-              <span class="font-label text-label-sm" data-design-text-token="label-sm">Ditahan 8m</span>
-            </button>
-            <button type="button" data-slot="20:00 - 21:00" class="slot-btn p-3 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:border-light-primary flex flex-col items-center">
-              <span class="font-mono text-mono-md tabular-nums" data-design-text-token="mono-md">20:00</span>
-              <span class="font-label text-label-sm text-success" data-design-text-token="label-sm">Tersedia</span>
-            </button>
-            <button type="button" data-slot="21:00 - 22:00" class="slot-btn p-3 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:border-light-primary flex flex-col items-center">
-              <span class="font-mono text-mono-md tabular-nums" data-design-text-token="mono-md">21:00</span>
-              <span class="font-label text-label-sm text-success" data-design-text-token="label-sm">Tersedia</span>
-            </button>
+          <!-- 3. Jam -->
+          <div class="flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-lg text-light-on-surface">3. Jam mulai</span>
+              <span class="flex items-center gap-3 font-label text-label-sm text-light-on-surface-variant"><span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm border border-light-outline-variant"></span>Kosong</span><span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-light-surface-container-high"></span>Terisi</span></span>
+            </div>
+            <div id="slots" class="grid grid-cols-4 gap-2"></div>
+            <label class="flex items-center justify-between gap-2 pt-1">
+              <span class="font-label text-label-lg text-light-on-surface">4. Durasi</span>
+              <select id="hours" class="min-h-[40px] rounded border-light-outline-variant font-label text-label-lg focus:border-light-primary focus:ring-light-primary">
+                <option value="1">1 jam</option><option value="2">2 jam</option><option value="3">3 jam</option><option value="4">4 jam</option>
+              </select>
+            </label>
           </div>
-        </section>
 
-        <!-- Kebijakan Pembatalan & Aturan -->
-        <section class="p-gutter-lg rounded-lg bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-gutter-xs">
-          <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Aturan &amp; Kebijakan Pembatalan</h3>
-          <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Wajib memakai sepatu badminton non-marking. Pembatalan gratis hingga 24 jam sebelum jadwal bermain.</p>
-        </section>
+          <div id="summary" class="rounded-md bg-light-surface-container-low p-gutter-md flex flex-col gap-1 font-body text-body-md"></div>
+          <p id="book-err" role="alert" class="hidden font-body text-body-md text-light-error"></p>
+          <button type="button" id="book-btn" class="hidden lg:inline-flex w-full min-h-[48px] items-center justify-center rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container disabled:opacity-50 disabled:cursor-not-allowed">Pesan Sekarang</button>
+        </div>
+      </aside>
+    </div>
 
-      </div>
-    </main>
-
-    <!-- Edge-Darkening Gradient Backdrop + Floating Blur Booking Bar with Flip -->
-    <div aria-hidden="true" class="pointer-events-none fixed bottom-0 left-0 right-0 z-20 max-w-md mx-auto h-28 bg-gradient-to-t from-light-on-surface/55 via-light-on-surface/20 to-transparent"></div>
-    <footer id="floating-booking-bar" class="fixed bottom-4 left-4 right-4 z-30 max-w-[358px] mx-auto rounded-full bg-light-surface-container-lowest/85 backdrop-blur-md border border-light-outline-variant shadow-lg px-4 py-2.5 flex items-center justify-between gap-3">
+    <!-- Bar pesan (HP) -->
+    <footer class="lg:hidden fixed bottom-4 left-4 right-4 z-30 max-w-[400px] mx-auto rounded-full bg-light-surface-container-lowest/95 backdrop-blur-md border border-light-outline-variant shadow-lg pl-5 pr-2 py-2 flex items-center justify-between gap-gutter-md">
       <div class="min-w-0">
-        <span id="summary-slot" class="block font-label text-label-sm text-light-on-surface-variant truncate" data-design-text-token="label-sm">Lapangan 1 • Sab, 6 Des • 18:00</span>
-        <span id="summary-price" class="font-mono text-mono-lg tabular-nums text-light-primary" data-design-text-token="mono-lg">Rp 85.000</span>
+        <span id="bar-info" class="block font-label text-label-sm text-light-on-surface-variant truncate">Pilih jam main</span>
+        <span id="bar-total" class="block font-mono text-mono-lg tabular-nums text-light-primary">–</span>
       </div>
-      <a id="book-cta" href="../customer-checkout/Pembayaran.html" class="shrink-0 inline-flex items-center justify-center min-h-[44px] px-5 rounded-full bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container transition-transform duration-state-change" data-design-text-token="label-md">
-        Pesan Sekarang
-      </a>
+      <button type="button" id="book-btn-m" class="shrink-0 min-h-[44px] px-5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg disabled:opacity-50">Pesan</button>
     </footer>
-
   </div>
-
-  <script>
-    (function () {
-      let selectedCourt = 'Lapangan 1 (Karpet BWF)';
-      let selectedPrice = 85000;
-      let selectedDate = 'Sab, 6 Des';
-      let selectedSlot = '18:00 - 19:00';
-      let currentPos = 'Menyamping';
-      const floatingBar = document.getElementById('floating-booking-bar');
-      const statusEl = document.getElementById('court-layout-status');
-
-      function courtSvg(sport, heightCls) {
-        const h = heightCls || 'h-24';
-        if (sport === 'Padel') {
-          return '<svg viewBox="0 0 80 120" class="w-full ' + h + '" fill="none" aria-hidden="true">' +
-            '<rect x="6" y="6" width="68" height="108" rx="4" stroke="currentColor" stroke-width="2.2"/>' +
-            '<line x1="6" y1="30" x2="74" y2="30" stroke="currentColor" stroke-width="1.3"/>' +
-            '<line x1="6" y1="90" x2="74" y2="90" stroke="currentColor" stroke-width="1.3"/>' +
-            '<line x1="40" y1="30" x2="40" y2="90" stroke="currentColor" stroke-width="1.3"/>' +
-            '<line x1="4" y1="60" x2="76" y2="60" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2"/>' +
-          '</svg>';
-        }
-        if (sport === 'Basket') {
-          return '<svg viewBox="0 0 80 120" class="w-full ' + h + '" fill="none" aria-hidden="true">' +
-            '<rect x="6" y="6" width="68" height="108" stroke="currentColor" stroke-width="2"/>' +
-            '<line x1="6" y1="60" x2="74" y2="60" stroke="currentColor" stroke-width="1.5"/>' +
-            '<circle cx="40" cy="60" r="12" stroke="currentColor" stroke-width="1.5"/>' +
-            '<rect x="28" y="6" width="24" height="24" stroke="currentColor" stroke-width="1.3"/>' +
-            '<rect x="28" y="90" width="24" height="24" stroke="currentColor" stroke-width="1.3"/>' +
-            '<path d="M14 6 L14 16 A26 26 0 0 0 66 16 L66 6" stroke="currentColor" stroke-width="1.3"/>' +
-            '<path d="M14 114 L14 104 A26 26 0 0 1 66 104 L66 114" stroke="currentColor" stroke-width="1.3"/>' +
-          '</svg>';
-        }
-        return '<svg viewBox="0 0 80 120" class="w-full ' + h + '" fill="none" aria-hidden="true">' +
-          '<rect x="6" y="6" width="68" height="108" stroke="currentColor" stroke-width="1.8"/>' +
-          '<line x1="12" y1="6" x2="12" y2="114" stroke="currentColor" stroke-width="1.1"/>' +
-          '<line x1="68" y1="6" x2="68" y2="114" stroke="currentColor" stroke-width="1.1"/>' +
-          '<line x1="6" y1="15" x2="74" y2="15" stroke="currentColor" stroke-width="1.1"/>' +
-          '<line x1="6" y1="105" x2="74" y2="105" stroke="currentColor" stroke-width="1.1"/>' +
-          '<line x1="6" y1="45" x2="74" y2="45" stroke="currentColor" stroke-width="1.2"/>' +
-          '<line x1="6" y1="75" x2="74" y2="75" stroke="currentColor" stroke-width="1.2"/>' +
-          '<line x1="40" y1="6" x2="40" y2="45" stroke="currentColor" stroke-width="1.2"/>' +
-          '<line x1="40" y1="75" x2="40" y2="114" stroke="currentColor" stroke-width="1.2"/>' +
-          '<line x1="4" y1="60" x2="76" y2="60" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2"/>' +
-        '</svg>';
-      }
-
-      function loadExportedLayoutIfAny() {
-        try {
-          const raw = localStorage.getItem('courty_exported_layout');
-          if (!raw) return;
-          const items = JSON.parse(raw);
-          if (!Array.isArray(items) || !items.length) return;
-          const container = document.getElementById('court-blueprint-interactive');
-          container.innerHTML = '<div class="grid grid-cols-2 gap-2.5">' + items.map(function (item, idx) {
-            const price = idx === 1 ? 115000 : 85000;
-            const active = idx === 0;
-            const cls = active
-              ? 'bg-light-primary text-light-on-primary border-2 border-light-primary'
-              : 'bg-light-surface-container-lowest text-light-primary border border-light-outline-variant hover:border-light-primary';
-            const rot = item.angle ? 'style="transform: rotate(' + item.angle + 'deg);"' : '';
-            return '<button type="button" data-court="' + item.label + ' (' + item.sport + ')" data-spec="Tata Letak GOR • ' + (item.angle || 0) + '°" data-price="' + price + '" data-pos="' + item.pos + '" class="blueprint-court p-2.5 rounded-lg ' + cls + ' flex flex-col items-center gap-1.5 transition-colors">' +
-              '<div class="w-16" ' + rot + '>' + courtSvg(item.sport, 'h-20') + '</div>' +
-              '<span class="font-label text-label-sm font-semibold">' + item.label + '</span>' +
-            '</button>';
-          }).join('') + '</div>';
-          selectedCourt = items[0].label + ' (' + items[0].sport + ')';
-          selectedPrice = 85000;
-          currentPos = items[0].pos;
-          statusEl.textContent = 'Posisi: ' + currentPos;
-        } catch (e) {}
-      }
-
-      function animateStatus(newPos) {
-        if (!newPos || newPos === currentPos) return;
-        currentPos = newPos;
-        statusEl.classList.remove('animate-status-in', 'animate-status-out');
-        void statusEl.offsetWidth;
-        statusEl.classList.add('animate-status-out');
-        setTimeout(function () {
-          statusEl.textContent = 'Posisi: ' + newPos;
-          statusEl.classList.remove('animate-status-out');
-          void statusEl.offsetWidth;
-          statusEl.classList.add('animate-status-in');
-        }, 150);
-      }
-
-      function triggerFlip() {
-        floatingBar.classList.remove('animate-nav-flip');
-        void floatingBar.offsetWidth;
-        floatingBar.classList.add('animate-nav-flip');
-      }
-
-      function updateSummary() {
-        const shortCourt = selectedCourt.split(' (')[0];
-        document.getElementById('summary-slot').textContent = shortCourt + ' • ' + selectedDate + ' • ' + selectedSlot.split(' - ')[0];
-        document.getElementById('summary-price').textContent = 'Rp ' + selectedPrice.toLocaleString('id-ID');
-        const q = new URLSearchParams({
-          court: selectedCourt,
-          price: selectedPrice,
-          date: selectedDate,
-          slot: selectedSlot
-        });
-        document.getElementById('book-cta').href = '../customer-checkout/Pembayaran.html?' + q.toString();
-        triggerFlip();
-      }
-
-      function bindBlueprintCourts() {
-        const btns = document.querySelectorAll('.blueprint-court');
-        btns.forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            selectedCourt = btn.getAttribute('data-court');
-            selectedPrice = parseInt(btn.getAttribute('data-price'), 10);
-            const spec = btn.getAttribute('data-spec') || 'Durasi 1 Jam';
-            const pos = btn.getAttribute('data-pos') || 'Menyamping';
-            const isRow = btn.classList.contains('flex-row') || pos === 'Membelakangi' && btn.querySelector('svg[viewBox="0 0 120 70"]');
-
-            btns.forEach(function (b) {
-              const bRow = b.querySelector('svg[viewBox="0 0 120 70"]');
-              const baseLayout = bRow
-                ? 'blueprint-court p-2.5 rounded-lg flex items-center justify-center gap-4 transition-colors '
-                : 'blueprint-court p-2.5 rounded-lg flex flex-col items-center gap-1.5 transition-colors ';
-              b.className = b === btn
-                ? baseLayout + 'bg-light-primary text-light-on-primary border-2 border-light-primary'
-                : baseLayout + 'bg-light-surface-container-lowest text-light-primary border border-light-outline-variant hover:border-light-primary';
-            });
-
-            document.getElementById('selected-court-title').textContent = selectedCourt;
-            document.getElementById('selected-court-spec').textContent = spec;
-            document.getElementById('selected-court-price').textContent = 'Rp ' + selectedPrice.toLocaleString('id-ID');
-            animateStatus(pos);
-            updateSummary();
-          });
-        });
-      }
-
-      document.querySelectorAll('.date-btn').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          selectedDate = btn.getAttribute('data-date');
-          document.querySelectorAll('.date-btn').forEach(function (b) {
-            b.className = b === btn
-              ? 'date-btn p-2.5 rounded-md bg-light-primary text-light-on-primary text-center flex flex-col items-center'
-              : 'date-btn p-2.5 rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface text-center flex flex-col items-center';
-          });
-          updateSummary();
-        });
-      });
-
-      document.querySelectorAll('.slot-btn').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          selectedSlot = btn.getAttribute('data-slot');
-          document.querySelectorAll('.slot-btn').forEach(function (b) {
-            if (b === btn) {
-              b.className = 'slot-btn p-3 rounded bg-light-primary text-light-on-primary border border-light-primary flex flex-col items-center';
-              b.children[1].className = 'font-label text-label-sm';
-              b.children[1].textContent = 'Dipilih';
-            } else {
-              b.className = 'slot-btn p-3 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:border-light-primary flex flex-col items-center';
-              b.children[1].className = 'font-label text-label-sm text-success';
-              b.children[1].textContent = 'Tersedia';
-            }
-          });
-          updateSummary();
-        });
-      });
-
-      document.getElementById('fav-btn').addEventListener('click', function () {
-        const icon = document.getElementById('fav-icon');
-        const isFav = icon.textContent === 'favorite';
-        icon.textContent = isFav ? 'favorite_border' : 'favorite';
-        icon.style.fontVariationSettings = isFav ? "'FILL' 0" : "'FILL' 1";
-        // Simpan ke daftar Venue Favorit (dibaca di halaman Profil).
-        try {
-          const id = new URLSearchParams(location.search).get('venue') || 'sudirman';
-          let favs = JSON.parse(localStorage.getItem('courty.favs') || '[]').filter(function (x) { return x !== id; });
-          if (!isFav) favs.push(id);
-          localStorage.setItem('courty.favs', JSON.stringify(favs));
-          if (window.Courty) window.Courty.toast(isFav ? 'Dihapus dari favorit' : 'Disimpan ke Venue Favorit');
-        } catch (e) {}
-      });
-      try {
-        const vid = new URLSearchParams(location.search).get('venue') || 'sudirman';
-        if (JSON.parse(localStorage.getItem('courty.favs') || '[]').indexOf(vid) >= 0) {
-          const ic = document.getElementById('fav-icon'); ic.textContent = 'favorite'; ic.style.fontVariationSettings = "'FILL' 1";
-        }
-      } catch (e) {}
-
-      loadExportedLayoutIfAny();
-      bindBlueprintCourts();
-    })();
-  </script>
-
 
   <script src="/assets/courty.js"></script>
   <script>
-    // Isi detail venue sesuai ?venue= dari data Supabase (dengan cadangan lokal).
     (function () {
-      var C = window.Courty; if (!C) return;
-      var P = new URLSearchParams(location.search), id = P.get('venue') || 'sudirman';
+      var C = window.Courty, esc = C.esc;
+      var P = new URLSearchParams(location.search);
+      var venueId = P.get('venue') || 'sudirman';
+      var MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
       var ICON = { 'Parkir': 'local_parking', 'Ruang Bilas': 'shower', 'Shower': 'shower', 'Mushola': 'mosque', 'Kantin': 'restaurant', 'Kafe': 'local_cafe', 'Wi-Fi': 'wifi', 'Tribun': 'stadium', 'Locker': 'lock', 'AC Penuh': 'ac_unit', 'Lampu Malam': 'light_mode', 'Pro Shop': 'storefront', 'Lounge': 'weekend', 'Pelatih': 'sports', 'Ruang Ganti': 'checkroom', 'Rumput Sintetis': 'grass' };
       function icon(f) { for (var k in ICON) if (f.indexOf(k) === 0) return ICON[k]; return 'check_circle'; }
-      C.getVenues().then(function (list) {
-        var v = list.filter(function (x) { return x.id === id; })[0]; if (!v) return;
-        document.title = v.name + ' — Courty';
-        var main = document.querySelector('main');
-        var img = main.querySelector('section.relative img'); if (img) { img.src = v.img; img.alt = v.name; }
-        var h2 = main.querySelector('h2'); if (h2) h2.textContent = v.name;
-        var badge = h2 && h2.parentNode.querySelector('span'); if (badge) badge.textContent = C.sportLabel(v.sport) + ' • ' + v.env;
-        var rating = h2 && h2.parentNode.parentNode.querySelector(':scope > span'); if (rating) rating.innerHTML = '<span class="material-symbols-outlined text-[16px] text-warning" style="font-variation-settings:\'FILL\' 1" aria-hidden="true">star</span>' + v.rating + ' (' + (v.reviews || 0) + ')';
-        var addr = h2 && h2.closest('section').querySelector('p'); if (addr) addr.textContent = v.area + ' • ' + String(v.distance).replace('.', ',') + ' km dari lokasimu • Buka ' + (v.open || '') + ' WIB';
-        var facs = addr && addr.nextElementSibling; if (facs) facs.innerHTML = v.facilities.map(function (f) {
-          return '<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-label text-label-sm"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">' + icon(f) + '</span> ' + C.esc(f) + '</span>';
+
+      var V = null, courts = [], taken = [];
+      var S = { date: P.get('date') || C.todayISO(0), court: null, start: P.get('time') ? parseInt(P.get('time'), 10) : null, hours: 1 };
+      var today = new Date(C.todayISO(0) + 'T00:00:00'), maxDate = new Date(C.todayISO(90) + 'T00:00:00');
+
+      document.getElementById('back-btn').onclick = function () { C.goBack('/customer-explore/CariLapangan.html'); };
+      document.getElementById('share-btn').onclick = function () {
+        var url = location.origin + location.pathname + '?venue=' + venueId;
+        if (navigator.share) navigator.share({ title: V ? V.name : 'Courty', url: url }).catch(function () {});
+        else { try { navigator.clipboard.writeText(url); } catch (e) {} C.toast('Tautan venue disalin'); }
+      };
+
+      // ----- Favorit -----
+      function favs() { try { return JSON.parse(localStorage.getItem('courty.favs') || '[]'); } catch (e) { return []; } }
+      function syncFav() {
+        var on = favs().indexOf(venueId) >= 0, ic = document.getElementById('fav-icon');
+        ic.style.fontVariationSettings = on ? "'FILL' 1" : "'FILL' 0"; document.getElementById('fav-btn').setAttribute('aria-pressed', String(on));
+      }
+      document.getElementById('fav-btn').onclick = function () {
+        var f = favs(), on = f.indexOf(venueId) >= 0;
+        f = f.filter(function (x) { return x !== venueId; }); if (!on) f.push(venueId);
+        try { localStorage.setItem('courty.favs', JSON.stringify(f)); } catch (e) {}
+        syncFav(); C.toast(on ? 'Dihapus dari favorit' : 'Disimpan ke Venue Favorit');
+      };
+      syncFav();
+
+      // ----- Tanggal: dropdown tanggal/bulan/tahun -----
+      var dDay = document.getElementById('d-day'), dMonth = document.getElementById('d-month'), dYear = document.getElementById('d-year');
+      function parts(iso) { var a = iso.split('-'); return { y: +a[0], m: +a[1], d: +a[2] }; }
+      function iso(y, m, d) { return y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0'); }
+      function daysIn(y, m) { return new Date(y, m, 0).getDate(); }
+      function fillDateSelects() {
+        var p = parts(S.date), y0 = today.getFullYear();
+        dYear.innerHTML = [y0, y0 + 1].map(function (y) { return '<option' + (y === p.y ? ' selected' : '') + '>' + y + '</option>'; }).join('');
+        dMonth.innerHTML = MONTHS.map(function (n, i) {
+          var first = new Date(p.y, i, 1), last = new Date(p.y, i + 1, 0);
+          var off = last < today || first > maxDate;
+          return '<option value="' + (i + 1) + '"' + (i + 1 === p.m ? ' selected' : '') + (off ? ' disabled' : '') + '>' + n + '</option>';
         }).join('');
-        var back = document.querySelector('header a[aria-label="Kembali ke pencarian"]'); if (back) back.href = '/customer-explore/CariLapangan.html?sport=' + encodeURIComponent(v.sport);
+        var n = daysIn(p.y, p.m), html = '';
+        for (var d = 1; d <= n; d++) {
+          var dt = new Date(p.y, p.m - 1, d), off = dt < today || dt > maxDate;
+          html += '<option value="' + d + '"' + (d === p.d ? ' selected' : '') + (off ? ' disabled' : '') + '>' + d + '</option>';
+        }
+        dDay.innerHTML = html;
+      }
+      function setDateFromSelects(changed) {
+        var y = +dYear.value, m = +dMonth.value, d = Math.min(+dDay.value || 1, daysIn(y, m));
+        var dt = new Date(y, m - 1, d);
+        if (dt < today) dt = new Date(today); if (dt > maxDate) dt = new Date(maxDate);
+        S.date = iso(dt.getFullYear(), dt.getMonth() + 1, dt.getDate());
+        S.start = null; loadSlots();
+      }
+      [dDay, dMonth, dYear].forEach(function (el) { el.onchange = setDateFromSelects; });
+      function quickDates() {
+        var opts = [[0, 'Hari ini'], [1, 'Besok']];
+        var dow = today.getDay(), toSat = (6 - dow + 7) % 7 || 7; opts.push([toSat, 'Sabtu ini']); opts.push([toSat + 1, 'Minggu ini']); opts.push([7, '+1 minggu']);
+        document.getElementById('quick-dates').innerHTML = opts.map(function (o) {
+          var v = C.todayISO(o[0]), on = v === S.date;
+          return '<button type="button" data-q="' + v + '" class="shrink-0 min-h-[34px] px-3 rounded-full border font-label text-label-md ' + (on ? 'bg-light-primary text-light-on-primary border-light-primary' : 'border-light-outline-variant hover:border-light-primary') + '">' + o[1] + '</button>';
+        }).join('');
+        document.querySelectorAll('[data-q]').forEach(function (b) { b.onclick = function () { S.date = b.getAttribute('data-q'); S.start = null; loadSlots(); }; });
+      }
+
+      // ----- Lapangan & jam -----
+      function openRange() {
+        var m = String((V && V.open) || '06:00–23:00').match(/(\d{1,2}):\d{2}\D+(\d{1,2}):\d{2}/);
+        var a = m ? +m[1] : 6, b = m ? +m[2] : 23; if (b === 0 || b < a) b = 24; return [a, b];
+      }
+      function isTaken(court, h) {
+        return taken.some(function (t) { return String(t.court_id) === String(court.id) && h >= t.start_hour && h < t.start_hour + t.hours; });
+      }
+      function isPast(h) { var d = new Date(S.date + 'T' + String(h).padStart(2, '0') + ':00:00+07:00'); return d <= new Date(); }
+      function freeRun(court, h) { var r = openRange(), n = 0; while (h + n < r[1] && !isTaken(court, h + n) && n < 4) n++; return n; }
+      function renderCourts() {
+        document.getElementById('court-pick').innerHTML = courts.map(function (c) {
+          var on = S.court && String(S.court.id) === String(c.id);
+          var r = openRange(), free = 0; for (var h = r[0]; h < r[1]; h++) if (!isTaken(c, h) && !isPast(h)) free++;
+          return '<button type="button" data-court="' + esc(c.id) + '" aria-pressed="' + on + '" class="text-left p-3 rounded-md border ' + (on ? 'border-light-primary bg-light-surface-variant ring-1 ring-light-primary' : 'border-light-outline-variant hover:border-light-primary') + '">' +
+            '<span class="block font-label text-label-lg text-light-on-surface">' + esc(c.name) + '</span>' +
+            '<span class="block font-mono text-mono-sm text-light-primary">' + C.rp(c.price_per_hour) + '/jam</span>' +
+            '<span class="block font-label text-label-sm ' + (free ? 'text-success' : 'text-light-error') + '">' + (free ? free + ' jam kosong' : 'Penuh') + '</span></button>';
+        }).join('');
+        document.querySelectorAll('[data-court]').forEach(function (b) {
+          b.onclick = function () { S.court = courts.filter(function (c) { return String(c.id) === b.getAttribute('data-court'); })[0]; if (S.start != null && (isTaken(S.court, S.start) || isPast(S.start))) S.start = null; render(); };
+        });
+      }
+      function renderSlots() {
+        var r = openRange(), html = '';
+        for (var h = r[0]; h < r[1]; h++) {
+          var busy = !S.court || isTaken(S.court, h), past = isPast(h), on = S.start != null && h >= S.start && h < S.start + S.hours;
+          var dis = busy || past;
+          html += '<button type="button" data-h="' + h + '"' + (dis ? ' disabled' : '') + ' aria-pressed="' + on + '" class="min-h-[40px] rounded-md font-mono text-mono-sm border ' +
+            (on ? 'bg-light-primary text-light-on-primary border-light-primary' : dis ? 'bg-light-surface-container-high text-light-on-surface-variant/60 border-transparent line-through cursor-not-allowed' : 'border-light-outline-variant hover:border-light-primary') + '">' + C.hourLabel(h) + '</button>';
+        }
+        var el = document.getElementById('slots'); el.innerHTML = html;
+        el.querySelectorAll('[data-h]:not([disabled])').forEach(function (b) {
+          b.onclick = function () { S.start = +b.getAttribute('data-h'); var run = freeRun(S.court, S.start); if (S.hours > run) S.hours = run; render(); };
+        });
+        var hs = document.getElementById('hours'), run = S.start != null ? freeRun(S.court, S.start) : 4;
+        Array.prototype.forEach.call(hs.options, function (o) { o.disabled = +o.value > run; });
+        hs.value = String(S.hours);
+      }
+      document.getElementById('hours').onchange = function (e) { S.hours = +e.target.value; render(); };
+
+      function renderSummary() {
+        var ok = S.court && S.start != null;
+        var dateLabel = new Date(S.date + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+        document.getElementById('date-note').textContent = dateLabel;
+        var sum = document.getElementById('summary');
+        if (!ok) {
+          sum.innerHTML = '<span class="text-light-on-surface-variant">' + (S.court ? 'Pilih jam mulai yang masih kosong.' : 'Pilih lapangan dulu.') + '</span>';
+          document.getElementById('bar-info').textContent = S.court ? S.court.name + ' • pilih jam' : 'Pilih lapangan & jam';
+          document.getElementById('bar-total').textContent = '–';
+        } else {
+          var sub = S.court.price_per_hour * S.hours;
+          sum.innerHTML =
+            '<div class="flex justify-between"><span class="text-light-on-surface-variant">' + esc(S.court.name) + '</span><span>' + C.hourLabel(S.start) + '–' + C.hourLabel(S.start + S.hours) + '</span></div>' +
+            '<div class="flex justify-between"><span class="text-light-on-surface-variant">' + C.rp(S.court.price_per_hour) + ' × ' + S.hours + ' jam</span><span class="font-mono">' + C.rp(sub) + '</span></div>' +
+            '<div class="flex justify-between"><span class="text-light-on-surface-variant">Biaya layanan</span><span class="font-mono">' + C.rp(3000) + '</span></div>' +
+            '<div class="flex justify-between pt-1 mt-1 border-t border-light-outline-variant font-title text-title-md"><span>Total</span><span class="font-mono text-light-primary">' + C.rp(sub + 3000) + '</span></div>';
+          document.getElementById('bar-info').textContent = S.court.name + ' • ' + new Date(S.date + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) + ' • ' + C.hourLabel(S.start) + '–' + C.hourLabel(S.start + S.hours);
+          document.getElementById('bar-total').textContent = C.rp(sub + 3000);
+        }
+        document.getElementById('book-btn').disabled = !ok; document.getElementById('book-btn-m').disabled = !ok;
+      }
+      function render() { fillDateSelects(); quickDates(); renderCourts(); renderSlots(); renderSummary(); }
+      function loadSlots() {
+        render();
+        C.bookedSlots(venueId, S.date).then(function (t) { taken = t; if (S.court && S.start != null && (isTaken(S.court, S.start) || isPast(S.start))) S.start = null; render(); });
+      }
+      function book() {
+        if (!S.court || S.start == null) return;
+        var q = new URLSearchParams({ venue: venueId, court: S.court.id, date: S.date, start: S.start, hours: S.hours });
+        location.href = '/customer-checkout/Pembayaran.html?' + q;
+      }
+      document.getElementById('book-btn').onclick = book; document.getElementById('book-btn-m').onclick = book;
+
+      // ----- Muat venue -----
+      Promise.all([C.getVenue(venueId), C.getCourts(venueId)]).then(function (r) {
+        V = r[0]; courts = r[1] || [];
+        if (!V) { document.getElementById('v-name').textContent = 'Venue tidak ditemukan'; return; }
+        document.title = V.name + ' — Courty';
+        document.getElementById('hdr-title').textContent = V.name;
+        var img = document.getElementById('v-img'); img.src = V.img; img.alt = V.name;
+        document.getElementById('v-badge').textContent = C.sportLabel(V.sport) + ' • ' + V.env;
+        document.getElementById('v-name').textContent = V.name;
+        document.getElementById('v-rating').innerHTML = '<span class="material-symbols-outlined text-[16px]" style="font-variation-settings:\'FILL\' 1" aria-hidden="true">star</span>' + V.rating + ' <span class="opacity-80">(' + V.reviews + ')</span>';
+        document.getElementById('v-addr').innerHTML = '<span class="material-symbols-outlined text-[18px]" aria-hidden="true">location_on</span><span>' + esc(V.address) + ' • Buka ' + esc(V.open) + ' WIB</span>';
+        document.getElementById('v-desc').textContent = V.description;
+        document.getElementById('v-price').textContent = C.rp(Math.min.apply(null, courts.map(function (c) { return c.price_per_hour; }).concat([V.price])));
+        document.getElementById('v-facs').innerHTML = V.facilities.map(function (f) {
+          return '<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-label text-label-md"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">' + icon(f) + '</span>' + esc(f) + '</span>';
+        }).join('');
+        document.getElementById('court-list').innerHTML = courts.map(function (c) {
+          return '<div class="flex gap-3 p-3 rounded-md border border-light-outline-variant bg-light-surface-container-lowest"><span class="shrink-0 inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-variant text-light-primary"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">grid_view</span></span>' +
+            '<div class="min-w-0"><p class="font-label text-label-lg">' + esc(c.name) + ' <span class="font-mono text-mono-sm text-light-primary">' + C.rp(c.price_per_hour) + '/jam</span></p>' +
+            '<p class="font-body text-body-md text-light-on-surface-variant">' + esc(c.surface || '') + (c.position_note ? ' • ' + esc(c.position_note) : '') + '</p></div></div>';
+        }).join('');
+        S.court = courts.filter(function (c) { return String(c.id) === P.get('court'); })[0] || courts[0] || null;
+        if (V.lat) {
+          document.getElementById('gmaps').href = C.gmapsUrl(V);
+          C.makeMap(document.getElementById('v-map'), [V.lat, V.lng], 15).then(function (m) {
+            L.marker([V.lat, V.lng], { icon: C.priceMarker(L, esc(V.name), true) }).addTo(m);
+          });
+        } else document.getElementById('v-map').parentNode.classList.add('hidden');
+        loadSlots();
       });
+      render();
     })();
   </script>
 </body></html>

@@ -340,7 +340,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <script>
     (function () {
       var C = window.Courty;
-      var HOME = location.origin + '/customer-home/Beranda.html';
+      var NEXT = new URLSearchParams(location.search).get('next') || '';
+      var HOME = location.origin + (/^\/(?!\/)/.test(NEXT) ? NEXT : '/customer-home/Beranda.html');
 
       // ---------- Carousel (PC) ----------
       var slides = [
@@ -401,7 +402,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         document.getElementById('google-label').textContent = reg ? 'Daftar dengan Google' : 'Masuk dengan Google';
         hideMsg('auth-msg'); fitHeight();
         if (focus) setTimeout(function () { (reg ? pReg : pLogin).querySelector('input').focus({ preventScroll: true }); }, 420);
-        try { history.replaceState(null, '', reg ? '?mode=register' : location.pathname); } catch (e) {}
+        try { var qs = new URLSearchParams(); if (reg) qs.set('mode', 'register'); if (NEXT) qs.set('next', NEXT); history.replaceState(null, '', location.pathname + (qs.toString() ? '?' + qs : '')); } catch (e) {}
       }
       tLogin.addEventListener('click', function () { setMode('login', true); });
       tReg.addEventListener('click', function () { setMode('register', true); });

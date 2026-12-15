@@ -157,182 +157,193 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
 </head>
 <body data-app-page="bookings" class="bg-light-surface text-light-on-surface font-body antialiased">
-  <div class="app-root min-h-[884px] max-w-md mx-auto bg-light-surface flex flex-col pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+  <div class="min-h-screen max-w-md lg:max-w-5xl mx-auto bg-light-surface flex flex-col pb-28 lg:pb-16">
 
-    <!-- Header & Tabs -->
-    <header class="sticky top-0 z-20 bg-light-surface border-b border-light-outline-variant px-page-margin pt-gutter-md pb-gutter-sm flex flex-col gap-gutter-md">
-      <h1 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Booking Saya</h1>
-
-      <div role="tablist" aria-label="Status booking" class="grid grid-cols-3 p-1 rounded-full bg-light-surface-container-low border border-light-outline-variant">
-        <button role="tab" data-tab="upcoming" aria-selected="true" class="booking-tab min-h-9 rounded-full bg-light-primary text-light-on-primary font-label text-label-md">Mendatang</button>
-        <button role="tab" data-tab="completed" aria-selected="false" class="booking-tab min-h-9 rounded-full text-light-on-surface-variant font-label text-label-md">Selesai</button>
-        <button role="tab" data-tab="cancelled" aria-selected="false" class="booking-tab min-h-9 rounded-full text-light-on-surface-variant font-label text-label-md">Dibatalkan</button>
+    <header class="sticky top-0 lg:top-16 z-20 bg-light-surface/95 backdrop-blur border-b border-light-outline-variant px-page-margin lg:px-6 pt-gutter-md pb-gutter-sm flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between">
+        <h1 class="font-headline text-headline-md text-light-on-surface">Booking Saya</h1>
+        <a href="/customer-explore/CariLapangan.html" class="inline-flex items-center gap-1 min-h-[40px] px-4 rounded-full bg-light-primary text-light-on-primary font-label text-label-md"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>Booking baru</a>
+      </div>
+      <div role="tablist" aria-label="Status booking" class="relative grid grid-cols-3 p-1 rounded-full bg-light-surface-container-low border border-light-outline-variant">
+        <span id="tab-ind" aria-hidden="true" class="absolute top-1 bottom-1 left-1 w-[calc(33.333%-2.7px)] rounded-full bg-light-primary transition-transform duration-surface-enter"></span>
+        <button role="tab" data-tab="upcoming" class="relative z-10 min-h-10 rounded-full font-label text-label-md">Mendatang <span data-count="upcoming"></span></button>
+        <button role="tab" data-tab="completed" class="relative z-10 min-h-10 rounded-full font-label text-label-md">Selesai <span data-count="completed"></span></button>
+        <button role="tab" data-tab="cancelled" class="relative z-10 min-h-10 rounded-full font-label text-label-md">Dibatalkan <span data-count="cancelled"></span></button>
       </div>
     </header>
 
-    <main class="flex-1 px-page-margin pt-gutter-lg flex flex-col gap-gutter-md">
-
-      <!-- UPCOMING TAB -->
-      <section id="panel-upcoming" class="booking-panel flex flex-col gap-gutter-md">
-        <article class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
-          <div class="flex items-start justify-between gap-gutter-sm">
-            <div>
-              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm mb-1.5" data-design-text-token="label-sm">
-                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">check_circle</span> Terkonfirmasi
-              </span>
-              <h2 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">GOR Sudirman Badminton</h2>
-              <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Lapangan 2 (Karpet BWF) • Genteng</p>
-              <p class="font-mono text-mono-sm text-light-on-surface mt-1" data-design-text-token="mono-sm">Sab, 6 Des 2026 • 19:00–20:00 WIB</p>
-            </div>
-            <span class="font-mono text-mono-sm tabular-nums text-light-on-surface-variant">GOR-8492</span>
-          </div>
-          <div class="flex items-center justify-between gap-gutter-sm pt-2 border-t border-light-outline-variant">
-            <button id="open-cancel" type="button" class="min-h-[40px] px-4 rounded-full bg-light-surface-container-low text-light-error font-label text-label-md">Batalkan</button>
-            <a href="../customer-checkout/Pembayaran.html?mode=ticket" class="inline-flex items-center justify-center min-h-[40px] px-5 rounded-full bg-light-primary text-light-on-primary font-label text-label-md">Tiket QR</a>
-          </div>
-        </article>
-      </section>
-
-      <!-- COMPLETED TAB (Eligible for Reviews!) -->
-      <section id="panel-completed" class="booking-panel hidden flex-col gap-gutter-md">
-        <article class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
-          <div class="flex items-start justify-between gap-gutter-sm">
-            <div>
-              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-label text-label-sm mb-1.5" data-design-text-token="label-sm">Selesai</span>
-              <h2 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">MERR Arena Futsal</h2>
-              <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Lapangan Turf A • Mulyorejo</p>
-              <p class="font-mono text-mono-sm text-light-on-surface mt-1" data-design-text-token="mono-sm">Rab, 3 Des 2026 • 20:00–21:00 WIB</p>
-            </div>
-            <span class="font-mono text-mono-sm tabular-nums text-light-primary">Rp 150.000</span>
-          </div>
-          <div class="flex items-center justify-between gap-gutter-sm pt-2 border-t border-light-outline-variant">
-            <a href="../customer-venue/DetailVenue.html?venue=futsal-merr" class="min-h-[40px] px-4 rounded-full bg-light-surface-container-low text-light-on-surface font-label text-label-md inline-flex items-center">Pesan Lagi</a>
-            <button id="open-review" type="button" class="min-h-[40px] px-5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md">Beri Ulasan</button>
-          </div>
-        </article>
-      </section>
-
-      <!-- CANCELLED & REFUND STATUS TAB -->
-      <section id="panel-cancelled" class="booking-panel hidden flex-col gap-gutter-md">
-        <article class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-sm">
-          <div class="flex items-start justify-between gap-gutter-sm">
-            <div>
-              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-error-container text-light-on-error-container font-label text-label-sm mb-1.5" data-design-text-token="label-sm">Dibatalkan</span>
-              <h2 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Pakuwon Padel Club</h2>
-              <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Court 3 Outdoor • 1 Des 2026</p>
-            </div>
-            <span class="px-2.5 py-1 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">Refund Diproses</span>
-          </div>
-          <p class="font-body text-label-md text-light-on-surface-variant pt-2 border-t border-light-outline-variant">Pengembalian dana Rp 260.000 estimasi 1–3 hari kerja ke QRIS asal.</p>
-        </article>
-      </section>
-
+    <main class="flex-1 px-page-margin lg:px-6 pt-gutter-lg flex flex-col gap-gutter-md">
+      <div id="guest-note" class="hidden rounded-lg bg-info-container text-on-info-container p-gutter-md flex items-start gap-gutter-sm">
+        <span class="material-symbols-outlined" aria-hidden="true">info</span>
+        <p class="flex-1 font-body text-body-md">Kamu belum masuk. Yang tampil hanya booking yang dibuat di perangkat ini. <a class="underline font-label" href="/customer-auth/Auth.html?next=/customer-bookings/BookingSaya.html">Masuk</a> untuk melihat booking di akunmu.</p>
+      </div>
+      <section id="list" class="grid lg:grid-cols-2 gap-gutter-md items-start"></section>
     </main>
 
-    <!-- Edge-Darkening Gradient Backdrop + Floating Blur Bottom Navigation -->
     <div aria-hidden="true" class="pointer-events-none fixed bottom-0 left-0 right-0 z-20 max-w-md mx-auto h-28 bg-gradient-to-t from-light-on-surface/55 via-light-on-surface/20 to-transparent"></div>
     <nav aria-label="Navigasi utama" class="fixed bottom-4 left-4 right-4 z-30 max-w-[358px] mx-auto rounded-full bg-light-surface-container-lowest/85 backdrop-blur-md border border-light-outline-variant shadow-lg px-2 py-1.5 grid grid-cols-5 items-center">
-      <a href="../customer-home/Beranda.html" class="flex flex-col items-center justify-center min-h-[48px] text-light-on-surface-variant hover:text-light-primary">
-        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">home</span>
-        <span class="font-label text-label-sm mt-0.5" data-design-text-token="label-sm">Beranda</span>
-      </a>
-      <a href="../customer-explore/CariLapangan.html" class="flex flex-col items-center justify-center min-h-[48px] text-light-on-surface-variant hover:text-light-primary">
-        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">explore</span>
-        <span class="font-label text-label-sm mt-0.5" data-design-text-token="label-sm">Cari</span>
-      </a>
-      <a href="../customer-blind-game/BlindGame.html" class="flex flex-col items-center justify-center min-h-[48px] text-light-on-surface-variant hover:text-light-primary">
-        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">groups</span>
-        <span class="font-label text-label-sm mt-0.5" data-design-text-token="label-sm">Blind Game</span>
-      </a>
-      <a href="../customer-bookings/BookingSaya.html" aria-current="page" class="flex flex-col items-center justify-center min-h-[48px] text-light-primary">
-        <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">confirmation_number</span>
-        <span class="font-label text-label-sm mt-0.5" data-design-text-token="label-sm">Booking</span>
-      </a>
-      <a href="../customer-profile/Profil.html" class="flex flex-col items-center justify-center min-h-[48px] text-light-on-surface-variant hover:text-light-primary">
-        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">person</span>
-        <span class="font-label text-label-sm mt-0.5" data-design-text-token="label-sm">Profil</span>
-      </a>
+      <a href="/customer-home/Beranda.html" class="flex flex-col items-center justify-center min-h-[48px] text-light-on-surface-variant hover:text-light-primary"><span class="material-symbols-outlined text-[22px]" aria-hidden="true">home</span><span class="font-label text-label-sm mt-0.5">Beranda</span></a>
+      <a href="/customer-explore/CariLapangan.html" class="flex flex-col items-center justify-center min-h-[48px] text-light-on-surface-variant hover:text-light-primary"><span class="material-symbols-outlined text-[22px]" aria-hidden="true">explore</span><span class="font-label text-label-sm mt-0.5">Cari</span></a>
+      <a href="/customer-blind-game/BlindGame.html" class="flex flex-col items-center justify-center min-h-[48px] text-light-on-surface-variant hover:text-light-primary"><span class="material-symbols-outlined text-[22px]" aria-hidden="true">groups</span><span class="font-label text-label-sm mt-0.5">Blind Game</span></a>
+      <a href="/customer-bookings/BookingSaya.html" aria-current="page" class="flex flex-col items-center justify-center min-h-[48px] text-light-primary"><span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">confirmation_number</span><span class="font-label text-label-sm mt-0.5">Booking</span></a>
+      <a href="/customer-profile/Profil.html" class="flex flex-col items-center justify-center min-h-[48px] text-light-on-surface-variant hover:text-light-primary"><span class="material-symbols-outlined text-[22px]" aria-hidden="true">person</span><span class="font-label text-label-sm mt-0.5">Profil</span></a>
     </nav>
-
-    <!-- Review Modal -->
-    <div id="review-modal" class="hidden fixed inset-0 z-40 bg-light-on-surface/40 flex items-end justify-center max-w-md mx-auto">
-      <form id="review-form" class="w-full bg-light-surface-container-lowest rounded-t-xl p-gutter-xl flex flex-col gap-gutter-md">
-        <div class="flex items-center justify-between">
-          <h3 class="font-headline text-title-lg text-light-on-surface">Ulasan MERR Arena Futsal</h3>
-          <button id="close-review" type="button" aria-label="Tutup" class="w-10 h-10 rounded-full flex items-center justify-center hover:bg-light-surface-container-low">
-            <span class="material-symbols-outlined" aria-hidden="true">close</span>
-          </button>
-        </div>
-        <div class="flex items-center gap-2">
-          <button type="button" class="star-btn text-warning" data-star="1"><span class="material-symbols-outlined text-[28px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span></button>
-          <button type="button" class="star-btn text-warning" data-star="2"><span class="material-symbols-outlined text-[28px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span></button>
-          <button type="button" class="star-btn text-warning" data-star="3"><span class="material-symbols-outlined text-[28px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span></button>
-          <button type="button" class="star-btn text-warning" data-star="4"><span class="material-symbols-outlined text-[28px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span></button>
-          <button type="button" class="star-btn text-warning" data-star="5"><span class="material-symbols-outlined text-[28px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span></button>
-        </div>
-        <textarea required rows="3" placeholder="Bagaimana kondisi lapangan dan fasilitasnya?" class="p-3 rounded bg-light-surface-container-lowest border border-light-outline-variant font-body text-body-md"></textarea>
-        <button type="submit" class="w-full min-h-[48px] rounded-full bg-light-primary text-light-on-primary font-label text-label-lg">Kirim Ulasan</button>
-      </form>
-    </div>
-
-    <!-- Cancel Confirmation Modal -->
-    <div id="cancel-modal" class="hidden fixed inset-0 z-40 bg-light-on-surface/40 flex items-end justify-center max-w-md mx-auto">
-      <div class="w-full bg-light-surface-container-lowest rounded-t-xl p-gutter-xl flex flex-col gap-gutter-md">
-        <h3 class="font-headline text-title-lg text-light-on-surface">Ajukan Pembatalan?</h3>
-        <p class="font-body text-body-md text-light-on-surface-variant">Karena jadwal bermain kurang dari 24 jam, pengembalian dana mengikuti kebijakan venue (simulasi).</p>
-        <div class="grid grid-cols-2 gap-gutter-sm">
-          <button id="close-cancel" type="button" class="min-h-[44px] rounded-full bg-light-surface-container-low text-light-on-surface font-label text-label-md">Kembali</button>
-          <button id="confirm-cancel" type="button" class="min-h-[44px] rounded-full bg-light-error text-light-on-error font-label text-label-md">Ya, Batalkan</button>
-        </div>
-      </div>
-    </div>
-
   </div>
 
+  <script src="/assets/courty.js"></script>
   <script>
     (function () {
-      document.querySelectorAll('.booking-tab').forEach(function (tab) {
-        tab.addEventListener('click', function () {
-          const target = tab.getAttribute('data-tab');
-          document.querySelectorAll('.booking-tab').forEach(function (t) {
-            const active = t === tab;
-            t.setAttribute('aria-selected', active ? 'true' : 'false');
-            t.className = active
-              ? 'booking-tab min-h-9 rounded-full bg-light-primary text-light-on-primary font-label text-label-md'
-              : 'booking-tab min-h-9 rounded-full text-light-on-surface-variant font-label text-label-md';
-          });
-          document.querySelectorAll('.booking-panel').forEach(function (p) {
-            if (p.id === 'panel-' + target) {
-              p.classList.remove('hidden');
-              p.classList.add('flex');
-            } else {
-              p.classList.add('hidden');
-              p.classList.remove('flex');
-            }
-          });
+      var C = window.Courty, esc = C.esc, P = new URLSearchParams(location.search);
+      var all = [], tab = P.get('tab') || 'upcoming';
+      var REASONS = ['Jadwal saya berubah', 'Teman main berhalangan', 'Sakit / cedera', 'Salah pilih tanggal atau jam', 'Cuaca buruk (lapangan outdoor)', 'Lainnya'];
+
+      function dateShort(iso) { return new Date(iso + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }); }
+      function untilLabel(b) {
+        var h = (C.startDate(b) - Date.now()) / 3600000;
+        if (h < 0) return ''; if (h < 1) return 'Mulai < 1 jam lagi'; if (h < 24) return 'Mulai ' + Math.floor(h) + ' jam lagi';
+        return Math.floor(h / 24) + ' hari lagi';
+      }
+      function card(b) {
+        var v = b.venues || {}, c = b.courts || {}, st = C.bookingState(b);
+        var chip = st === 'cancelled' ? '<span class="px-2.5 py-0.5 rounded-full bg-light-error-container text-light-on-error-container font-label text-label-sm">Dibatalkan</span>'
+          : st === 'completed' ? '<span class="px-2.5 py-0.5 rounded-full bg-light-surface-container-high font-label text-label-sm">Selesai</span>'
+          : '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm"><span class="material-symbols-outlined text-[14px]" aria-hidden="true">check_circle</span>Terkonfirmasi</span>';
+        var actions = st === 'upcoming'
+          ? '<button type="button" data-cancel="' + esc(b.id) + '" class="min-h-[40px] px-4 rounded-full bg-light-surface-container-low text-light-error font-label text-label-md hover:bg-light-error-container">Batalkan</button><a href="/customer-checkout/Pembayaran.html?ticket=' + encodeURIComponent(b.id) + '" class="min-h-[40px] px-5 inline-flex items-center rounded-full bg-light-primary text-light-on-primary font-label text-label-md">Tiket QR</a>'
+          : st === 'completed'
+          ? '<button type="button" data-review="' + esc(b.id) + '" class="min-h-[40px] px-4 rounded-full bg-light-surface-container-low font-label text-label-md">' + (reviewed(b) ? 'Ulasan terkirim ✓' : 'Beri ulasan') + '</button><a href="/customer-venue/DetailVenue.html?venue=' + encodeURIComponent(b.venue_id) + '" class="min-h-[40px] px-5 inline-flex items-center rounded-full bg-light-primary text-light-on-primary font-label text-label-md">Pesan lagi</a>'
+          : '<a href="/customer-checkout/Pembayaran.html?ticket=' + encodeURIComponent(b.id) + '" class="min-h-[40px] px-4 inline-flex items-center rounded-full bg-light-surface-container-low font-label text-label-md">Detail</a><a href="/customer-venue/DetailVenue.html?venue=' + encodeURIComponent(b.venue_id) + '" class="min-h-[40px] px-5 inline-flex items-center rounded-full bg-light-primary text-light-on-primary font-label text-label-md">Pesan lagi</a>';
+        var refund = st === 'cancelled' ? '<div class="rounded-md bg-light-surface-container-low p-3 font-body text-body-md"><p><span class="text-light-on-surface-variant">Alasan:</span> ' + esc(b.cancel_reason || '-') + (b.cancelled_by === 'venue' ? ' <span class="text-light-on-surface-variant">(dibatalkan venue)</span>' : '') + '</p>' +
+          '<p><span class="text-light-on-surface-variant">Refund:</span> <b class="font-mono">' + C.rp(b.refund_amount || 0) + '</b> • ' + (b.refund_status === 'selesai' ? 'sudah diterima' : b.refund_status === 'tidak_ada' ? 'tidak ada refund' : 'diproses, 1–3 hari kerja ke ' + (C.METHOD_LABEL[b.payment_method] || 'metode pembayaran')) + '</p></div>' : '';
+        return '<article class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant overflow-hidden flex flex-col">' +
+          '<div class="flex gap-gutter-md p-gutter-lg pb-gutter-md">' +
+            '<img src="' + esc(v.image_url || '') + '" alt="" class="w-20 h-20 rounded-md object-cover shrink-0 bg-light-surface-variant">' +
+            '<div class="min-w-0 flex-1"><div class="flex items-center justify-between gap-2">' + chip + '<span class="font-mono text-mono-sm text-light-on-surface-variant">' + esc(b.code) + '</span></div>' +
+              '<h2 class="font-title text-title-lg truncate mt-1">' + esc(v.name || b.venue_id) + '</h2>' +
+              '<p class="font-body text-body-md text-light-on-surface-variant truncate">' + esc(c.name || '') + (c.position_note ? ' • ' + esc(c.position_note) : '') + '</p>' +
+              '<p class="font-label text-label-lg mt-0.5">' + dateShort(b.play_date) + ' • ' + C.timeRange(b) + '</p>' +
+              (st === 'upcoming' ? '<p class="font-label text-label-sm text-light-primary">' + untilLabel(b) + (b.local ? ' • tersimpan di perangkat ini' : '') + '</p>' : '') +
+            '</div></div>' +
+          (refund ? '<div class="px-gutter-lg pb-gutter-md">' + refund + '</div>' : '') +
+          '<div class="mt-auto flex items-center justify-between gap-2 px-gutter-lg py-gutter-md border-t border-light-outline-variant"><span class="font-mono text-mono-md text-light-primary">' + C.rp(b.total) + '</span><div class="flex gap-2">' + actions + '</div></div></article>';
+      }
+      function reviewed(b) { try { return (JSON.parse(localStorage.getItem('courty.reviews') || '{}'))[b.id]; } catch (e) { return false; } }
+
+      function render() {
+        var groups = { upcoming: [], completed: [], cancelled: [] };
+        all.forEach(function (b) { groups[C.bookingState(b)].push(b); });
+        groups.upcoming.sort(function (a, b) { return C.startDate(a) - C.startDate(b); });
+        groups.completed.sort(function (a, b) { return C.startDate(b) - C.startDate(a); });
+        groups.cancelled.sort(function (a, b) { return new Date(b.cancelled_at || 0) - new Date(a.cancelled_at || 0); });
+        var idx = ['upcoming', 'completed', 'cancelled'].indexOf(tab);
+        document.getElementById('tab-ind').style.transform = 'translateX(' + (idx * 100) + '%)';
+        document.querySelectorAll('[data-tab]').forEach(function (t) {
+          var on = t.getAttribute('data-tab') === tab; t.setAttribute('aria-selected', String(on));
+          t.className = 'relative z-10 min-h-10 rounded-full font-label text-label-md transition-colors ' + (on ? 'text-light-on-primary' : 'text-light-on-surface-variant');
         });
-      });
+        Object.keys(groups).forEach(function (k) { var el = document.querySelector('[data-count="' + k + '"]'); if (el) el.textContent = groups[k].length ? '(' + groups[k].length + ')' : ''; });
+        var list = groups[tab], el = document.getElementById('list');
+        el.innerHTML = list.length ? list.map(card).join('') :
+          '<div class="lg:col-span-2 text-center py-section flex flex-col items-center gap-gutter-md"><span class="material-symbols-outlined text-[44px] text-light-on-surface-variant" aria-hidden="true">' + (tab === 'cancelled' ? 'event_busy' : 'confirmation_number') + '</span>' +
+          '<p class="font-title text-title-lg">' + (tab === 'upcoming' ? 'Belum ada booking mendatang' : tab === 'completed' ? 'Belum ada booking yang selesai' : 'Tidak ada booking yang dibatalkan') + '</p>' +
+          (tab === 'upcoming' ? '<a href="/customer-explore/CariLapangan.html" class="min-h-[44px] px-6 inline-flex items-center rounded-full bg-light-primary text-light-on-primary font-label text-label-lg">Cari lapangan</a>' : '') + '</div>';
+        el.querySelectorAll('[data-cancel]').forEach(function (b) { b.onclick = function () { openCancel(byId(b.getAttribute('data-cancel'))); }; });
+        el.querySelectorAll('[data-review]').forEach(function (b) { b.onclick = function () { openReview(byId(b.getAttribute('data-review'))); }; });
+      }
+      function byId(id) { return all.filter(function (b) { return String(b.id) === String(id); })[0]; }
+      document.querySelectorAll('[data-tab]').forEach(function (t) { t.onclick = function () { tab = t.getAttribute('data-tab'); render(); }; });
 
-      const revModal = document.getElementById('review-modal');
-      document.getElementById('open-review').addEventListener('click', function () { revModal.classList.remove('hidden'); });
-      document.getElementById('close-review').addEventListener('click', function () { revModal.classList.add('hidden'); });
-      document.getElementById('review-form').addEventListener('submit', function (e) {
-        e.preventDefault();
-        revModal.classList.add('hidden');
-        document.getElementById('open-review').textContent = 'Ulasan Terkirim';
-        document.getElementById('open-review').disabled = true;
-      });
+      // ---------- Prosedur pembatalan (3 langkah) ----------
+      function openCancel(b) {
+        if (!b) return;
+        var pol = C.refundPolicy(b), v = b.venues || {}, state = { step: 1, reason: '', other: '', agree: false };
+        var w = C.sheet('Batalkan Booking', '<div data-cbody></div>');
+        var body = w.querySelector('[data-cbody]');
+        function stepper() {
+          return '<ol class="flex items-center gap-2 font-label text-label-sm text-light-on-surface-variant mb-gutter-md">' + ['Kebijakan', 'Alasan', 'Konfirmasi'].map(function (n, i) {
+            var k = i + 1, on = k <= state.step;
+            return '<li class="flex items-center gap-1 ' + (on ? 'text-light-primary' : '') + '"><span class="w-5 h-5 rounded-full flex items-center justify-center border ' + (k < state.step ? 'bg-light-primary text-light-on-primary border-light-primary' : on ? 'border-light-primary' : 'border-light-outline-variant') + '">' + k + '</span>' + n + '</li>' + (k < 3 ? '<li aria-hidden="true">—</li>' : '');
+          }).join('') + '</ol>';
+        }
+        function draw() {
+          var reasonText = state.reason === 'Lainnya' ? state.other.trim() : state.reason;
+          if (!pol.allowed) {
+            body.innerHTML = '<div class="flex flex-col items-center text-center gap-gutter-md"><span class="material-symbols-outlined text-[40px] text-light-error" aria-hidden="true">block</span><p class="font-title text-title-lg">Tidak bisa dibatalkan</p><p class="font-body text-body-md text-light-on-surface-variant">' + esc(pol.reason) + ' Hubungi pengelola venue bila ada keadaan darurat.</p><button type="button" data-close class="w-full min-h-[48px] rounded-full bg-light-primary text-light-on-primary font-label text-label-lg">Tutup</button></div>';
+            return;
+          }
+          if (state.step === 1) {
+            body.innerHTML = stepper() +
+              '<div class="rounded-md border border-light-outline-variant p-gutter-md font-body text-body-md"><p class="font-label text-label-lg">' + esc(v.name || '') + ' • ' + esc(b.code) + '</p><p class="text-light-on-surface-variant">' + dateShort(b.play_date) + ' • ' + C.timeRange(b) + ' • ' + untilLabel(b) + '</p></div>' +
+              '<table class="w-full font-body text-body-md"><tbody>' +
+                '<tr class="' + (pol.pct === 100 ? 'font-semibold text-light-primary' : 'text-light-on-surface-variant') + '"><td class="py-1">≥ 24 jam sebelum main</td><td class="text-right">100% harga sewa</td></tr>' +
+                '<tr class="' + (pol.pct === 50 ? 'font-semibold text-light-primary' : 'text-light-on-surface-variant') + '"><td class="py-1">2–24 jam sebelum main</td><td class="text-right">50% harga sewa</td></tr>' +
+                '<tr class="text-light-on-surface-variant"><td class="py-1">&lt; 2 jam sebelum main</td><td class="text-right">Tidak bisa batal</td></tr></tbody></table>' +
+              '<div class="rounded-md bg-light-surface-container-low p-gutter-md font-body text-body-md flex flex-col gap-1">' +
+                '<div class="flex justify-between"><span class="text-light-on-surface-variant">Total dibayar</span><span class="font-mono">' + C.rp(b.total) + '</span></div>' +
+                '<div class="flex justify-between"><span class="text-light-on-surface-variant">Biaya layanan (tidak dikembalikan)</span><span class="font-mono">−' + C.rp(b.service_fee || 0) + '</span></div>' +
+                (pol.pct < 100 ? '<div class="flex justify-between"><span class="text-light-on-surface-variant">Potongan ' + (100 - pol.pct) + '%</span><span class="font-mono">−' + C.rp(b.total - (b.service_fee || 0) - pol.refund) + '</span></div>' : '') +
+                '<div class="flex justify-between pt-1 border-t border-light-outline-variant font-title text-title-md"><span>Estimasi refund</span><span class="font-mono text-light-primary">' + C.rp(pol.refund) + '</span></div>' +
+                '<p class="text-label-md text-light-on-surface-variant">' + esc(pol.note) + ' Dana kembali ke ' + (C.METHOD_LABEL[b.payment_method] || 'metode pembayaran') + ' dalam 1–3 hari kerja.</p></div>' +
+              '<button type="button" data-next class="w-full min-h-[48px] rounded-full bg-light-primary text-light-on-primary font-label text-label-lg">Lanjut</button>' +
+              '<button type="button" data-close class="w-full min-h-[44px] rounded-full bg-light-surface-container-low font-label text-label-md">Tidak jadi</button>';
+          } else if (state.step === 2) {
+            body.innerHTML = stepper() + '<p class="font-label text-label-lg">Kenapa kamu membatalkan?</p><div class="flex flex-col gap-1">' + REASONS.map(function (r) {
+                return '<label class="flex items-center gap-2 min-h-[44px] px-3 rounded-md border cursor-pointer ' + (state.reason === r ? 'border-light-primary bg-light-surface-variant/50' : 'border-light-outline-variant') + '"><input type="radio" name="reason" value="' + esc(r) + '"' + (state.reason === r ? ' checked' : '') + ' class="text-light-primary focus:ring-light-primary"><span class="font-body text-body-md">' + esc(r) + '</span></label>';
+              }).join('') + '</div>' +
+              (state.reason === 'Lainnya' ? '<textarea data-other rows="3" maxlength="200" placeholder="Tulis alasanmu" class="w-full rounded border-light-outline-variant font-body text-body-md focus:border-light-primary focus:ring-light-primary">' + esc(state.other) + '</textarea>' : '') +
+              '<div class="grid grid-cols-2 gap-2"><button type="button" data-prev class="min-h-[48px] rounded-full bg-light-surface-container-low font-label text-label-lg">Kembali</button><button type="button" data-next ' + (reasonText ? '' : 'disabled') + ' class="min-h-[48px] rounded-full bg-light-primary text-light-on-primary font-label text-label-lg disabled:opacity-50">Lanjut</button></div>';
+          } else if (state.step === 3) {
+            body.innerHTML = stepper() +
+              '<div class="rounded-md border border-light-outline-variant p-gutter-md font-body text-body-md flex flex-col gap-1">' +
+                '<div class="flex justify-between"><span class="text-light-on-surface-variant">Booking</span><span class="font-label">' + esc(b.code) + '</span></div>' +
+                '<div class="flex justify-between"><span class="text-light-on-surface-variant">Alasan</span><span class="text-right">' + esc(reasonText) + '</span></div>' +
+                '<div class="flex justify-between"><span class="text-light-on-surface-variant">Refund</span><span class="font-mono text-light-primary">' + C.rp(pol.refund) + '</span></div></div>' +
+              '<label class="flex items-start gap-2 font-body text-body-md cursor-pointer"><input type="checkbox" data-agree' + (state.agree ? ' checked' : '') + ' class="mt-1 rounded text-light-primary focus:ring-light-primary"><span>Saya mengerti pembatalan tidak bisa diurungkan dan slot akan dilepas untuk pemain lain.</span></label>' +
+              '<p data-err role="alert" class="hidden font-body text-body-md text-light-error"></p>' +
+              '<div class="grid grid-cols-2 gap-2"><button type="button" data-prev class="min-h-[48px] rounded-full bg-light-surface-container-low font-label text-label-lg">Kembali</button><button type="button" data-confirm ' + (state.agree ? '' : 'disabled') + ' class="min-h-[48px] rounded-full bg-light-error text-light-on-error font-label text-label-lg disabled:opacity-50">Batalkan booking</button></div>';
+          } else {
+            body.innerHTML = '<div class="flex flex-col items-center text-center gap-gutter-md"><span class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-success-container text-success"><span class="material-symbols-outlined text-[32px]" aria-hidden="true">check_circle</span></span>' +
+              '<p class="font-title text-title-lg">Booking dibatalkan</p><p class="font-body text-body-md text-light-on-surface-variant">Refund <b>' + C.rp(state.result.refund_amount || 0) + '</b> ' + (state.result.refund_amount ? 'sedang diproses, masuk ke ' + (C.METHOD_LABEL[b.payment_method] || 'metode pembayaranmu') + ' dalam 1–3 hari kerja.' : '') + ' Slot sudah dilepas.</p>' +
+              '<button type="button" data-close class="w-full min-h-[48px] rounded-full bg-light-primary text-light-on-primary font-label text-label-lg">Selesai</button></div>';
+          }
+          var n = body.querySelector('[data-next]'); if (n) n.onclick = function () { state.step++; draw(); };
+          var pv = body.querySelector('[data-prev]'); if (pv) pv.onclick = function () { state.step--; draw(); };
+          body.querySelectorAll('input[name=reason]').forEach(function (r) { r.onchange = function () { state.reason = r.value; draw(); }; });
+          var o = body.querySelector('[data-other]'); if (o) { o.oninput = function () { state.other = o.value; body.querySelector('[data-next]').disabled = !o.value.trim(); }; o.focus(); }
+          var ag = body.querySelector('[data-agree]'); if (ag) ag.onchange = function () { state.agree = ag.checked; body.querySelector('[data-confirm]').disabled = !ag.checked; };
+          var cf = body.querySelector('[data-confirm]');
+          if (cf) cf.onclick = function () {
+            cf.disabled = true; cf.textContent = 'Memproses…';
+            C.cancelBooking(b, reasonText).then(function (res) { state.result = res; state.step = 4; draw(); load(); })
+              .catch(function (e) { var er = body.querySelector('[data-err]'); er.textContent = e.message; er.classList.remove('hidden'); cf.disabled = false; cf.textContent = 'Batalkan booking'; });
+          };
+        }
+        draw();
+      }
 
-      const canModal = document.getElementById('cancel-modal');
-      document.getElementById('open-cancel').addEventListener('click', function () { canModal.classList.remove('hidden'); });
-      document.getElementById('close-cancel').addEventListener('click', function () { canModal.classList.add('hidden'); });
-      document.getElementById('confirm-cancel').addEventListener('click', function () {
-        canModal.classList.add('hidden');
-        document.querySelector('[data-tab="cancelled"]').click();
-      });
+      // ---------- Ulasan ----------
+      function openReview(b) {
+        if (!b) return; var stars = 5;
+        var w = C.sheet('Ulasan ' + ((b.venues || {}).name || ''), '<div class="flex justify-center gap-1" data-stars></div><textarea data-text rows="4" placeholder="Ceritakan pengalamanmu (lapangan, kebersihan, pelayanan)…" class="w-full rounded border-light-outline-variant font-body text-body-md focus:border-light-primary focus:ring-light-primary"></textarea><button type="button" data-send class="w-full min-h-[48px] rounded-full bg-light-primary text-light-on-primary font-label text-label-lg">Kirim ulasan</button>');
+        function drawStars() {
+          w.querySelector('[data-stars]').innerHTML = [1, 2, 3, 4, 5].map(function (i) { return '<button type="button" data-s="' + i + '" aria-label="' + i + ' bintang" class="w-11 h-11 text-warning"><span class="material-symbols-outlined text-[32px]" style="font-variation-settings:\'FILL\' ' + (i <= stars ? 1 : 0) + '">star</span></button>'; }).join('');
+          w.querySelectorAll('[data-s]').forEach(function (s) { s.onclick = function () { stars = +s.getAttribute('data-s'); drawStars(); }; });
+        }
+        drawStars();
+        w.querySelector('[data-send]').onclick = function () {
+          try { var r = JSON.parse(localStorage.getItem('courty.reviews') || '{}'); r[b.id] = { stars: stars, text: w.querySelector('[data-text]').value }; localStorage.setItem('courty.reviews', JSON.stringify(r)); } catch (e) {}
+          C.closeLayer(); C.toast('Terima kasih atas ulasanmu!'); render();
+        };
+      }
+
+      function load() {
+        return Promise.all([C.myBookings(), C.session()]).then(function (r) {
+          all = r[0]; document.getElementById('guest-note').classList.toggle('hidden', !!r[1]);
+          render();
+        }).catch(function (e) { document.getElementById('list').innerHTML = '<p class="text-light-error">Gagal memuat booking: ' + esc(e.message) + '</p>'; });
+      }
+      document.getElementById('list').innerHTML = '<p class="lg:col-span-2 text-center py-12 font-body text-body-md text-light-on-surface-variant">Memuat booking…</p>';
+      load().then(function () { var id = P.get('cancel'); if (id) { tab = 'upcoming'; render(); openCancel(byId(id)); } });
     })();
   </script>
-
-
-  <script src="/assets/courty.js"></script>
 </body></html>

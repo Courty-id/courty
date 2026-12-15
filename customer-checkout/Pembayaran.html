@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="id"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Checkout &amp; Tiket Digital — Courty</title>
+  <title>Pembayaran — Courty</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
@@ -164,257 +164,176 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </style>
 </head>
 <body data-app-page="checkout" class="bg-light-surface text-light-on-surface font-body antialiased">
-  <div class="app-root app-narrow min-h-[884px] max-w-md mx-auto bg-light-surface flex flex-col pb-32" data-stitch-vh="min-h-[884px]===min-h-screen">
+  <div class="min-h-screen max-w-md lg:max-w-5xl mx-auto bg-light-surface flex flex-col pb-16">
 
-    <!-- Contextual Header -->
-    <header class="sticky top-0 z-20 bg-light-surface border-b border-light-outline-variant px-page-margin py-gutter-sm flex items-center justify-between gap-gutter-sm">
-      <a href="../customer-venue/DetailVenue.html" aria-label="Kembali ke detail venue" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low">
-        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
-      </a>
-      <h1 id="page-title" class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Ringkasan Pembayaran</h1>
-      <span class="w-11"></span>
+    <header class="sticky top-0 lg:top-16 z-20 bg-light-surface/95 backdrop-blur border-b border-light-outline-variant px-page-margin lg:px-6 py-gutter-sm flex items-center gap-gutter-sm">
+      <button type="button" id="back-btn" aria-label="Kembali" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-light-surface-container-lowest border border-light-outline-variant hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span></button>
+      <h1 id="page-title" class="font-title text-title-md text-light-on-surface">Pembayaran</h1>
+      <ol id="steps" class="hidden sm:flex ml-auto items-center gap-2 font-label text-label-md text-light-on-surface-variant" aria-label="Langkah">
+        <li data-step="1" class="flex items-center gap-1"><span class="w-6 h-6 rounded-full flex items-center justify-center border">1</span>Ringkasan</li><li aria-hidden="true">—</li>
+        <li data-step="2" class="flex items-center gap-1"><span class="w-6 h-6 rounded-full flex items-center justify-center border">2</span>Bayar</li><li aria-hidden="true">—</li>
+        <li data-step="3" class="flex items-center gap-1"><span class="w-6 h-6 rounded-full flex items-center justify-center border">3</span>Tiket</li>
+      </ol>
     </header>
 
-    <main class="flex-1 px-page-margin pt-gutter-lg flex flex-col gap-gutter-xl">
-
-      <!-- Notice Simulasi -->
-      <div role="note" class="p-gutter-md rounded bg-info-container text-on-info-container flex items-start gap-gutter-sm">
-        <span class="material-symbols-outlined text-[18px] mt-0.5 shrink-0" aria-hidden="true">info</span>
-        <p class="font-body text-label-md" data-design-text-token="label-md">Mode Prototipe: Pembayaran bersifat simulasi UI dan tidak memproses transaksi keuangan nyata.</p>
-      </div>
-
-      <!-- STATE 1: CHECKOUT FORM -->
-      <section id="state-checkout" class="flex flex-col gap-gutter-xl">
-        <!-- Ringkasan Venue -->
-        <div class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-sm">
-          <div class="flex items-center justify-between">
-            <span class="font-label text-label-sm text-light-primary" data-design-text-token="label-sm">Slot Ditahan • 09:42</span>
-            <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">WIB</span>
-          </div>
-          <h2 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">GOR Sudirman Badminton</h2>
-          <p id="co-court" class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Lapangan 1 (Karpet BWF) • 1 Jam</p>
-          <p id="co-schedule" class="font-mono text-mono-md tabular-nums text-light-on-surface" data-design-text-token="mono-md">Sab, 6 Des • 18:00 - 19:00 WIB</p>
-        </div>
-
-        <!-- Kode Promo -->
-        <div class="flex flex-col gap-gutter-xs">
-          <label for="promo-input" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Kode Promo (Coba: GORBARU)</label>
-          <div class="flex gap-gutter-sm">
-            <input id="promo-input" type="text" placeholder="Masukkan kode promo" class="flex-1 min-h-[44px] px-4 rounded bg-light-surface-container-lowest border border-light-outline-variant font-mono text-mono-md text-light-on-surface uppercase">
-            <button id="apply-promo" type="button" class="min-h-[44px] px-5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md">Pakai</button>
-          </div>
-          <p id="promo-msg" class="hidden font-label text-label-sm"></p>
-        </div>
-
-        <!-- Rincian Harga -->
-        <div class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-sm">
-          <h3 class="font-title text-title-md text-light-on-surface mb-1" data-design-text-token="title-md">Rincian Biaya</h3>
-          <div class="flex justify-between font-body text-body-md text-light-on-surface-variant">
-            <span>Sewa Lapangan (1 Jam)</span>
-            <span id="price-base" class="font-mono tabular-nums">Rp 85.000</span>
-          </div>
-          <div class="flex justify-between font-body text-body-md text-light-on-surface-variant">
-            <span>Biaya Layanan Platform</span>
-            <span class="font-mono tabular-nums">Rp 3.000</span>
-          </div>
-          <div id="discount-row" class="hidden justify-between font-body text-body-md text-success">
-            <span>Diskon Promo (GORBARU)</span>
-            <span class="font-mono tabular-nums">-Rp 25.000</span>
-          </div>
-          <div class="flex justify-between pt-2 border-t border-light-outline-variant font-title text-title-md text-light-on-surface">
-            <span>Total Bayar</span>
-            <span id="price-total" class="font-mono text-mono-lg tabular-nums text-light-primary">Rp 88.000</span>
-          </div>
-        </div>
-
-        <!-- Metode Pembayaran -->
-        <div class="flex flex-col gap-gutter-sm">
-          <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Pilih Metode Pembayaran</h3>
-          <label class="flex items-center justify-between p-gutter-lg rounded-lg bg-light-surface-container-lowest border-2 border-light-primary cursor-pointer">
-            <span class="flex items-center gap-gutter-md">
-              <span class="material-symbols-outlined text-light-primary" aria-hidden="true">qr_code_scanner</span>
-              <span class="font-label text-label-lg text-light-on-surface">QRIS (Semua E-Wallet &amp; Bank)</span>
-            </span>
-            <input type="radio" name="pay" value="QRIS" checked class="text-light-primary focus:ring-light-primary">
-          </label>
-          <label class="flex items-center justify-between p-gutter-lg rounded-lg bg-light-surface-container-lowest border border-light-outline-variant cursor-pointer">
-            <span class="flex items-center gap-gutter-md">
-              <span class="material-symbols-outlined text-light-on-surface-variant" aria-hidden="true">account_balance</span>
-              <span class="font-label text-label-lg text-light-on-surface">Virtual Account BCA / Mandiri</span>
-            </span>
-            <input type="radio" name="pay" value="VA" class="text-light-primary focus:ring-light-primary">
-          </label>
-        </div>
-      </section>
-
-      <!-- STATE 2: PAYMENT PENDING (Never show success while pending!) -->
-      <section id="state-pending" class="hidden flex-col items-center text-center gap-gutter-lg bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-xl">
-        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-warning-container text-on-warning-container font-label text-label-md" data-design-text-token="label-md">
-          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">schedule</span>
-          Menunggu Pembayaran
-        </span>
-        <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Selesaikan Pembayaran QRIS</h2>
-        <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Pindai kode QR di bawah ini sebelum batas waktu berakhir.</p>
-
-        <!-- QR Placeholder -->
-        <div class="w-44 h-44 rounded-lg bg-light-surface-container-low border-2 border-dashed border-light-outline-variant flex flex-col items-center justify-center gap-2">
-          <span class="material-symbols-outlined text-[64px] text-light-on-surface" aria-hidden="true">qr_code_2</span>
-          <span class="font-mono text-mono-sm text-light-on-surface-variant">SIMULASI QRIS</span>
-        </div>
-
-        <div class="w-full flex flex-col gap-gutter-sm">
-          <button id="sim-success" type="button" class="w-full min-h-[44px] rounded-full bg-light-primary text-light-on-primary font-label text-label-lg">Simulasikan Pembayaran Berhasil</button>
-          <button id="sim-fail" type="button" class="w-full min-h-[44px] rounded-full bg-light-surface-container-low text-light-error font-label text-label-md">Simulasikan Gagal / Kedaluwarsa</button>
-        </div>
-      </section>
-
-      <!-- STATE 3: PAYMENT FAILED -->
-      <section id="state-failed" class="hidden flex-col items-center text-center gap-gutter-lg bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-xl">
-        <span class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-light-error-container text-light-on-error-container">
-          <span class="material-symbols-outlined text-[28px]" aria-hidden="true">error</span>
-        </span>
-        <div>
-          <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Pembayaran Tidak Berhasil</h2>
-          <p class="font-body text-body-md text-light-on-surface-variant mt-1" data-design-text-token="body-md">Batas waktu pembayaran habis atau transaksi dibatalkan. Slot dilepaskan kembali.</p>
-        </div>
-        <button id="retry-pay" type="button" class="w-full min-h-[48px] rounded-full bg-light-primary text-light-on-primary font-label text-label-lg">Coba Bayar Lagi</button>
-      </section>
-
-      <!-- STATE 4: BOOKING CONFIRMED & DIGITAL TICKET -->
-      <section id="state-success" class="hidden flex-col gap-gutter-lg">
-        <div class="bg-light-primary text-light-on-primary rounded-lg p-gutter-xl text-center flex flex-col items-center gap-gutter-sm">
-          <span class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-light-secondary-container text-light-on-secondary-container">
-            <span class="material-symbols-outlined text-[28px]" aria-hidden="true">check_circle</span>
-          </span>
-          <h2 class="font-headline text-headline-md text-light-on-primary" data-design-text-token="headline-md">Booking Berhasil!</h2>
-          <p class="font-body text-body-md text-light-on-primary-container" data-design-text-token="body-md">Tunjukkan tiket QR ini saat tiba di lokasi venue.</p>
-        </div>
-
-        <div class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-xl flex flex-col items-center gap-gutter-md">
-          <div class="w-full flex items-center justify-between border-b border-light-outline-variant pb-3">
-            <span class="font-label text-label-md text-light-on-surface-variant">Kode Booking</span>
-            <span class="font-mono text-mono-lg tabular-nums text-light-primary">GOR-8492</span>
-          </div>
-
-          <div class="w-40 h-40 rounded-lg bg-light-surface-container-low border border-light-outline-variant flex items-center justify-center">
-            <span class="material-symbols-outlined text-[96px] text-light-on-surface" aria-hidden="true">qr_code_2</span>
-          </div>
-
-          <div class="w-full flex flex-col gap-2 pt-2 border-t border-light-outline-variant text-left">
-            <p class="font-title text-title-md text-light-on-surface">GOR Sudirman Badminton</p>
-            <p id="tkt-court" class="font-body text-body-md text-light-on-surface-variant">Lapangan 1 (Karpet BWF)</p>
-            <p id="tkt-schedule" class="font-mono text-mono-md tabular-nums text-light-on-surface">Sab, 6 Des • 18:00 - 19:00 WIB</p>
-          </div>
-
-          <div class="w-full grid grid-cols-2 gap-gutter-sm pt-2">
-            <a href="../customer-home/Beranda.html" class="inline-flex items-center justify-center min-h-[44px] px-4 rounded-full bg-light-surface-container-low text-light-on-surface font-label text-label-md">Ke Beranda</a>
-            <button type="button" onclick="window.Courty ? Courty.toast(&#39;Pengingat ditambahkan ke kalender (simulasi)&#39;) : null" class="inline-flex items-center justify-center min-h-[44px] px-4 rounded-full bg-light-primary text-light-on-primary font-label text-label-md">Simpan Jadwal</button>
-          </div>
-        </div>
-      </section>
-
-    </main>
-
-    <!-- Edge-Darkening Gradient Backdrop + Floating Blur Pay CTA Bar with Flip -->
-    <div id="pay-bar-backdrop" aria-hidden="true" class="pointer-events-none fixed bottom-0 left-0 right-0 z-20 max-w-md mx-auto h-28 bg-gradient-to-t from-light-on-surface/55 via-light-on-surface/20 to-transparent"></div>
-    <footer id="floating-pay-bar" class="fixed bottom-4 left-4 right-4 z-30 max-w-[358px] mx-auto rounded-full bg-light-surface-container-lowest/85 backdrop-blur-md border border-light-outline-variant shadow-lg px-4 py-2.5 flex items-center justify-between gap-3 animate-nav-flip">
-      <div class="min-w-0">
-        <span class="block font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Total Bayar</span>
-        <span id="floating-total" class="font-mono text-mono-lg tabular-nums text-light-primary" data-design-text-token="mono-lg">Rp 88.000</span>
-      </div>
-      <button id="pay-now-btn" type="button" class="shrink-0 inline-flex items-center justify-center min-h-[44px] px-5 rounded-full bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container transition-transform duration-state-change">
-        Bayar Sekarang (Simulasi)
-      </button>
-    </footer>
+    <main id="view" class="flex-1 px-page-margin lg:px-6 pt-gutter-lg lg:pt-gutter-xl"></main>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+  <script src="/assets/courty.js"></script>
   <script>
     (function () {
-      const params = new URLSearchParams(window.location.search);
-      const basePrice = parseInt(params.get('price') || '85000', 10);
-      const court = params.get('court') || 'Lapangan 1 (Karpet BWF)';
-      const date = params.get('date') || 'Sab, 6 Des';
-      const slot = params.get('slot') || '18:00 - 19:00';
-      let discount = 0;
+      var C = window.Courty, esc = C.esc, P = new URLSearchParams(location.search);
+      var view = document.getElementById('view');
+      var V = null, court = null, sess = null, order = null, isFirst = true;
+      var S = { method: 'qris', promo: '' };
+      document.getElementById('back-btn').onclick = function () { C.goBack('/customer-bookings/BookingSaya.html'); };
 
-      document.getElementById('co-court').textContent = court + ' • 1 Jam';
-      document.getElementById('co-schedule').textContent = date + ' • ' + slot + ' WIB';
-      document.getElementById('tkt-court').textContent = court;
-      document.getElementById('tkt-schedule').textContent = date + ' • ' + slot + ' WIB';
-      document.getElementById('price-base').textContent = 'Rp ' + basePrice.toLocaleString('id-ID');
-
-      function updateTotal() {
-        const total = Math.max(0, basePrice + 3000 - discount);
-        const formatted = 'Rp ' + total.toLocaleString('id-ID');
-        document.getElementById('price-total').textContent = formatted;
-        document.getElementById('floating-total').textContent = formatted;
-      }
-      updateTotal();
-
-      const floatingPayBar = document.getElementById('floating-pay-bar');
-      const payBarBackdrop = document.getElementById('pay-bar-backdrop');
-
-      function showState(id, title) {
-        ['state-checkout', 'state-pending', 'state-failed', 'state-success'].forEach(function (s) {
-          const el = document.getElementById(s);
-          if (s === id) {
-            el.classList.remove('hidden');
-            el.classList.add('flex', 'animate-nav-flip');
-          } else {
-            el.classList.add('hidden');
-            el.classList.remove('flex', 'animate-nav-flip');
-          }
+      function setStep(n) {
+        document.querySelectorAll('#steps [data-step]').forEach(function (li) {
+          var k = +li.getAttribute('data-step'), dot = li.querySelector('span');
+          li.classList.toggle('text-light-primary', k <= n);
+          dot.className = 'w-6 h-6 rounded-full flex items-center justify-center border ' + (k < n ? 'bg-light-primary text-light-on-primary border-light-primary' : k === n ? 'border-light-primary text-light-primary' : 'border-light-outline-variant');
+          if (k < n) dot.innerHTML = '<span class="material-symbols-outlined text-[14px]">check</span>'; else dot.textContent = k;
         });
-        if (id === 'state-checkout') {
-          floatingPayBar.classList.remove('hidden');
-          floatingPayBar.classList.add('flex', 'animate-nav-flip');
-          payBarBackdrop.classList.remove('hidden');
-        } else {
-          floatingPayBar.classList.add('hidden');
-          floatingPayBar.classList.remove('flex', 'animate-nav-flip');
-          payBarBackdrop.classList.add('hidden');
-        }
-        document.getElementById('page-title').textContent = title;
+      }
+      function dateLong(iso) { return new Date(iso + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); }
+      function card(inner, cls) { return '<section class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg ' + (cls || '') + '">' + inner + '</section>'; }
+      function errorView(msg, back) {
+        view.innerHTML = card('<div class="text-center flex flex-col items-center gap-gutter-md py-gutter-lg"><span class="material-symbols-outlined text-[40px] text-light-error" aria-hidden="true">error</span><p class="font-title text-title-lg">' + esc(msg) + '</p><a href="' + (back || '/customer-explore/CariLapangan.html') + '" class="min-h-[44px] px-6 inline-flex items-center rounded-full bg-light-primary text-light-on-primary font-label text-label-lg">Kembali</a></div>', 'max-w-lg mx-auto');
       }
 
-      if (params.get('mode') === 'ticket') {
-        showState('state-success', 'Tiket Booking Digital');
+      // ================= 1. Ringkasan =================
+      function quote() { return C.priceQuote(court.price_per_hour, order.hours, S.promo, isFirst); }
+      function renderSummary() {
+        setStep(1); document.getElementById('page-title').textContent = 'Ringkasan Pembayaran';
+        var q = quote();
+        var loginBox = sess ? '' :
+          '<div class="rounded-lg bg-info-container text-on-info-container p-gutter-md flex flex-col sm:flex-row sm:items-center gap-gutter-sm">' +
+            '<span class="material-symbols-outlined" aria-hidden="true">account_circle</span>' +
+            '<p class="flex-1 font-body text-body-md">Kamu belum masuk. Booking tetap bisa dibuat, tapi hanya tersimpan di perangkat ini dan tidak terlihat oleh pengelola venue.</p>' +
+            '<a href="/customer-auth/Auth.html?next=' + encodeURIComponent(location.pathname + location.search) + '" class="shrink-0 inline-flex items-center justify-center min-h-[40px] px-4 rounded-full bg-light-primary text-light-on-primary font-label text-label-md">Masuk dulu</a></div>';
+        view.innerHTML = '<div class="grid lg:grid-cols-[1fr_380px] gap-gutter-xl lg:items-start">' +
+          '<div class="flex flex-col gap-gutter-lg">' + loginBox +
+            card('<div class="flex gap-gutter-md"><img src="' + esc(V.img) + '" alt="" class="w-24 h-24 rounded-md object-cover shrink-0">' +
+              '<div class="min-w-0"><span class="font-label text-label-sm text-light-on-surface-variant">' + esc(C.sportLabel(V.sport)) + ' • ' + esc(V.env) + '</span>' +
+              '<h2 class="font-title text-title-lg">' + esc(V.name) + '</h2><p class="font-body text-body-md text-light-on-surface-variant">' + esc(court.name) + (court.position_note ? ' • ' + esc(court.position_note) : '') + '</p></div></div>' +
+              '<dl class="grid grid-cols-2 gap-2 mt-gutter-md pt-gutter-md border-t border-light-outline-variant font-body text-body-md">' +
+                '<dt class="text-light-on-surface-variant">Tanggal</dt><dd class="text-right font-label text-label-lg">' + dateLong(order.date) + '</dd>' +
+                '<dt class="text-light-on-surface-variant">Jam</dt><dd class="text-right font-label text-label-lg">' + C.hourLabel(order.start) + '–' + C.hourLabel(order.start + order.hours) + ' WIB (' + order.hours + ' jam)</dd>' +
+                '<dt class="text-light-on-surface-variant">Alamat</dt><dd class="text-right">' + esc(V.address) + '</dd></dl>' +
+              '<a href="/customer-venue/DetailVenue.html?venue=' + encodeURIComponent(V.id) + '&date=' + order.date + '&court=' + court.id + '" class="inline-flex mt-gutter-sm font-label text-label-md text-light-primary hover:underline">Ubah jadwal</a>') +
+            card('<h3 class="font-title text-title-md mb-gutter-sm">Metode pembayaran</h3><div class="flex flex-col gap-2">' +
+              [['qris', 'qr_code_2', 'QRIS', 'Semua e-wallet & m-banking'], ['va_bca', 'account_balance', 'Virtual Account BCA', 'Dicek otomatis'], ['va_mandiri', 'account_balance', 'Virtual Account Mandiri', 'Dicek otomatis']].map(function (m) {
+                return '<label class="flex items-center gap-gutter-md p-3 rounded-md border cursor-pointer ' + (S.method === m[0] ? 'border-light-primary bg-light-surface-variant/50' : 'border-light-outline-variant') + '">' +
+                  '<input type="radio" name="method" value="' + m[0] + '"' + (S.method === m[0] ? ' checked' : '') + ' class="text-light-primary focus:ring-light-primary">' +
+                  '<span class="material-symbols-outlined text-light-primary" aria-hidden="true">' + m[1] + '</span><span class="flex-1"><span class="block font-label text-label-lg">' + m[2] + '</span><span class="block font-body text-body-md text-light-on-surface-variant">' + m[3] + '</span></span></label>';
+              }).join('') + '</div>') +
+          '</div>' +
+          '<aside class="lg:sticky lg:top-[150px] flex flex-col gap-gutter-md">' +
+            card('<label class="flex flex-col gap-1"><span class="font-label text-label-md">Kode promo <span class="text-light-on-surface-variant">(coba: GORBARU)</span></span>' +
+              '<span class="flex gap-2"><input id="promo" value="' + esc(S.promo) + '" placeholder="Masukkan kode" class="flex-1 min-w-0 min-h-[44px] px-3 rounded uppercase border-light-outline-variant font-mono focus:border-light-primary focus:ring-light-primary"><button type="button" id="promo-apply" class="min-h-[44px] px-4 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md">Pakai</button></span></label>' +
+              (S.promo ? '<p class="mt-1 font-body text-body-md ' + (q.error ? 'text-light-error' : 'text-success') + '">' + (q.error ? esc(q.error) : 'Promo dipakai: hemat ' + C.rp(q.discount)) + '</p>' : '') +
+              '<dl class="mt-gutter-md flex flex-col gap-1 font-body text-body-md">' +
+                '<div class="flex justify-between"><dt class="text-light-on-surface-variant">Sewa ' + C.rp(court.price_per_hour) + ' × ' + order.hours + ' jam</dt><dd class="font-mono">' + C.rp(q.subtotal) + '</dd></div>' +
+                '<div class="flex justify-between"><dt class="text-light-on-surface-variant">Biaya layanan</dt><dd class="font-mono">' + C.rp(q.fee) + '</dd></div>' +
+                (q.discount ? '<div class="flex justify-between text-success"><dt>Diskon GORBARU</dt><dd class="font-mono">−' + C.rp(q.discount) + '</dd></div>' : '') +
+                '<div class="flex justify-between pt-2 mt-1 border-t border-light-outline-variant font-title text-title-lg"><dt>Total</dt><dd class="font-mono text-light-primary">' + C.rp(q.total) + '</dd></div></dl>' +
+              '<button type="button" id="pay-btn" class="mt-gutter-md w-full min-h-[48px] rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container">Bayar ' + C.rp(q.total) + '</button>' +
+              '<p class="mt-2 font-body text-label-md text-light-on-surface-variant text-center">Prototipe: pembayaran disimulasikan, tidak ada uang yang ditarik.</p>') +
+          '</aside></div>';
+        view.querySelectorAll('input[name=method]').forEach(function (r) { r.onchange = function () { S.method = r.value; renderSummary(); }; });
+        document.getElementById('promo-apply').onclick = function () { S.promo = document.getElementById('promo').value.trim().toUpperCase(); renderSummary(); };
+        document.getElementById('pay-btn').onclick = function () { if (quote().error) { S.promo = ''; } renderPay(); };
       }
 
-      document.getElementById('apply-promo').addEventListener('click', function () {
-        const code = document.getElementById('promo-input').value.trim().toUpperCase();
-        const msg = document.getElementById('promo-msg');
-        msg.classList.remove('hidden');
-        if (code === 'GORBARU') {
-          discount = 25000;
-          document.getElementById('discount-row').classList.remove('hidden');
-          document.getElementById('discount-row').classList.add('flex');
-          msg.className = 'font-label text-label-sm text-success';
-          msg.textContent = 'Promo GORBARU berhasil diterapkan!';
-        } else {
-          discount = 0;
-          document.getElementById('discount-row').classList.add('hidden');
-          msg.className = 'font-label text-label-sm text-light-error';
-          msg.textContent = 'Kode promo tidak ditemukan. Coba GORBARU.';
-        }
-        updateTotal();
-      });
+      // ================= 2. Bayar (simulasi) =================
+      var timer = null;
+      function renderPay() {
+        setStep(2); document.getElementById('page-title').textContent = 'Selesaikan Pembayaran';
+        var q = quote(), qr = '', va = '';
+        if (S.method === 'qris' && window.qrcode) { var g = qrcode(0, 'M'); g.addData('COURTY-SIMULASI|' + V.id + '|' + order.date + '|' + order.start + '|' + q.total); g.make(); qr = g.createSvgTag({ cellSize: 5, margin: 2, scalable: true }); }
+        if (S.method !== 'qris') va = (S.method === 'va_bca' ? '3901' : '8908') + ' ' + String(Math.floor(1e11 + Math.random() * 9e11)).replace(/(\d{4})(?=\d)/g, '$1 ');
+        view.innerHTML = card('<div class="flex flex-col items-center text-center gap-gutter-md">' +
+          '<span class="font-label text-label-md text-light-on-surface-variant">Selesaikan dalam <b id="countdown" class="font-mono text-light-error">10:00</b></span>' +
+          (qr ? '<div class="w-56 h-56 p-2 rounded-lg border border-light-outline-variant bg-white [&>svg]:w-full [&>svg]:h-full">' + qr + '</div><p class="font-body text-body-md text-light-on-surface-variant">Scan QRIS dengan e-wallet atau m-banking.</p>'
+              : '<p class="font-label text-label-md text-light-on-surface-variant">' + C.METHOD_LABEL[S.method] + '</p><p class="font-mono text-headline-md tracking-wider">' + va + '</p><button type="button" id="copy-va" class="font-label text-label-md text-light-primary hover:underline">Salin nomor VA</button>') +
+          '<p class="font-title text-title-lg">Total <span class="font-mono text-light-primary">' + C.rp(q.total) + '</span></p>' +
+          '<p id="pay-err" role="alert" class="hidden font-body text-body-md text-light-error"></p>' +
+          '<button type="button" id="paid-btn" class="w-full min-h-[48px] rounded-full bg-light-primary text-light-on-primary font-label text-label-lg disabled:opacity-60">Saya sudah bayar (simulasi)</button>' +
+          '<button type="button" id="change-btn" class="w-full min-h-[44px] rounded-full bg-light-surface-container-low font-label text-label-md">Ganti metode</button></div>', 'max-w-md mx-auto');
+        var cp = document.getElementById('copy-va'); if (cp) cp.onclick = function () { try { navigator.clipboard.writeText(va.replace(/\s/g, '')); } catch (e) {} C.toast('Nomor VA disalin'); };
+        var left = 600; clearInterval(timer);
+        timer = setInterval(function () {
+          left--; var el = document.getElementById('countdown'); if (!el) return clearInterval(timer);
+          el.textContent = String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0');
+          if (left <= 0) { clearInterval(timer); errorView('Waktu pembayaran habis. Slot dilepas, silakan pesan ulang.', '/customer-venue/DetailVenue.html?venue=' + encodeURIComponent(V.id)); }
+        }, 1000);
+        document.getElementById('change-btn').onclick = function () { clearInterval(timer); renderSummary(); };
+        document.getElementById('paid-btn').onclick = function () {
+          var b = this; b.disabled = true; b.textContent = 'Memverifikasi pembayaran…';
+          C.createBooking({ venue: V, court: court, date: order.date, start: order.start, hours: order.hours, method: S.method, promo: quote().error ? '' : S.promo })
+            .then(function (bk) { return bk.local ? bk : C.findBooking(bk.id).then(function (x) { return x || bk; }); })
+            .then(function (bk) { clearInterval(timer); try { history.replaceState(null, '', location.pathname + '?ticket=' + encodeURIComponent(bk.id)); } catch (e) {} renderTicket(bk, true); })
+            .catch(function (e) { var er = document.getElementById('pay-err'); er.textContent = e.message; er.classList.remove('hidden'); b.disabled = false; b.textContent = 'Coba lagi'; });
+        };
+      }
 
-      document.getElementById('pay-now-btn').addEventListener('click', function () {
-        showState('state-pending', 'Menunggu Pembayaran');
-      });
-      document.getElementById('sim-success').addEventListener('click', function () {
-        showState('state-success', 'Tiket Booking Digital');
-      });
-      document.getElementById('sim-fail').addEventListener('click', function () {
-        showState('state-failed', 'Pembayaran Gagal');
-      });
-      document.getElementById('retry-pay').addEventListener('click', function () {
-        showState('state-checkout', 'Ringkasan Pembayaran');
+      // ================= 3. Tiket =================
+      function ics(b, vname) {
+        var d = b.play_date.replace(/-/g, ''), s = String(b.start_hour).padStart(2, '0'), e = String(b.start_hour + b.hours).padStart(2, '0');
+        var body = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Courty//ID', 'BEGIN:VEVENT', 'UID:' + b.code + '@courty', 'DTSTART;TZID=Asia/Jakarta:' + d + 'T' + s + '0000', 'DTEND;TZID=Asia/Jakarta:' + d + 'T' + e + '0000',
+          'SUMMARY:Main di ' + vname, 'DESCRIPTION:Kode booking ' + b.code, 'BEGIN:VALARM', 'TRIGGER:-PT2H', 'ACTION:DISPLAY', 'DESCRIPTION:Pengingat main', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+        var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([body], { type: 'text/calendar' })); a.download = 'courty-' + b.code + '.ics'; a.click();
+      }
+      function renderTicket(b, fresh) {
+        setStep(3); document.getElementById('page-title').textContent = 'Tiket Digital';
+        var v = b.venues || {}, c = b.courts || {}, state = C.bookingState(b);
+        var qr = ''; if (window.qrcode) { var g = qrcode(0, 'M'); g.addData('COURTY|' + b.code); g.make(); qr = g.createSvgTag({ cellSize: 6, margin: 1, scalable: true }); }
+        var statusChip = state === 'cancelled' ? '<span class="px-3 py-1 rounded-full bg-light-error-container text-light-on-error-container font-label text-label-md">Dibatalkan</span>'
+          : state === 'completed' ? '<span class="px-3 py-1 rounded-full bg-light-surface-container-high font-label text-label-md">Selesai</span>'
+          : '<span class="px-3 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-md">Terkonfirmasi</span>';
+        view.innerHTML = '<div class="max-w-md mx-auto flex flex-col gap-gutter-lg">' +
+          (fresh ? '<div class="text-center"><span class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-success-container text-success mb-2"><span class="material-symbols-outlined text-[32px]" aria-hidden="true">check_circle</span></span><h2 class="font-headline text-headline-md">Booking Berhasil!</h2><p class="font-body text-body-md text-light-on-surface-variant">Tiket sudah masuk ke Booking Saya' + (b.local ? ' (tersimpan di perangkat ini)' : '') + '.</p></div>' : '') +
+          '<section class="rounded-xl overflow-hidden border border-light-outline-variant bg-light-surface-container-lowest">' +
+            '<div class="bg-light-primary text-light-on-primary p-gutter-lg flex items-start justify-between gap-2"><div><p class="font-label text-label-sm opacity-80">Kode booking</p><p class="font-mono text-mono-lg tracking-wider">' + esc(b.code) + '</p></div>' + statusChip + '</div>' +
+            '<div class="p-gutter-lg flex flex-col items-center gap-gutter-md">' +
+              (state === 'upcoming' ? '<div class="w-48 h-48 p-2 bg-white rounded-md border border-light-outline-variant [&>svg]:w-full [&>svg]:h-full">' + qr + '</div><p class="font-body text-label-md text-light-on-surface-variant">Tunjukkan QR ini ke petugas venue saat datang.</p>' : '') +
+              '<dl class="w-full grid grid-cols-[auto_1fr] gap-x-gutter-md gap-y-1 font-body text-body-md">' +
+                '<dt class="text-light-on-surface-variant">Venue</dt><dd class="text-right font-label text-label-lg">' + esc(v.name || '') + '</dd>' +
+                '<dt class="text-light-on-surface-variant">Lapangan</dt><dd class="text-right">' + esc(c.name || '') + (c.position_note ? '<span class="block text-label-md text-light-on-surface-variant">' + esc(c.position_note) + '</span>' : '') + '</dd>' +
+                '<dt class="text-light-on-surface-variant">Tanggal</dt><dd class="text-right">' + dateLong(b.play_date) + '</dd>' +
+                '<dt class="text-light-on-surface-variant">Jam</dt><dd class="text-right">' + C.timeRange(b) + '</dd>' +
+                '<dt class="text-light-on-surface-variant">Pembayaran</dt><dd class="text-right">' + (C.METHOD_LABEL[b.payment_method] || b.payment_method) + '</dd>' +
+                '<dt class="text-light-on-surface-variant">Total</dt><dd class="text-right font-mono text-light-primary">' + C.rp(b.total) + '</dd>' +
+                (state === 'cancelled' ? '<dt class="text-light-on-surface-variant">Refund</dt><dd class="text-right">' + C.rp(b.refund_amount || 0) + ' (' + (b.refund_status === 'selesai' ? 'selesai' : b.refund_status === 'tidak_ada' ? 'tidak ada' : 'diproses 1–3 hari kerja') + ')</dd>' : '') +
+              '</dl></div></section>' +
+          '<div class="grid grid-cols-2 gap-gutter-sm">' +
+            (state === 'upcoming' ? '<button type="button" id="ics-btn" class="min-h-[44px] rounded-full border border-light-outline-variant font-label text-label-md inline-flex items-center justify-center gap-1"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">event</span>Simpan ke kalender</button>' : '') +
+            '<a href="/customer-bookings/BookingSaya.html" class="min-h-[44px] rounded-full bg-light-primary text-light-on-primary font-label text-label-md inline-flex items-center justify-center ' + (state === 'upcoming' ? '' : 'col-span-2') + '">Lihat Booking Saya</a>' +
+            (state === 'upcoming' && v.lat ? '<a target="_blank" rel="noopener" href="' + C.gmapsUrl(v) + '" class="min-h-[44px] rounded-full border border-light-outline-variant font-label text-label-md inline-flex items-center justify-center gap-1"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">directions</span>Petunjuk arah</a>' : '') +
+            (state === 'upcoming' ? '<a href="/customer-bookings/BookingSaya.html?cancel=' + encodeURIComponent(b.id) + '" class="min-h-[44px] rounded-full border border-light-error text-light-error font-label text-label-md inline-flex items-center justify-center">Batalkan booking</a>' : '') +
+          '</div></div>';
+        var ib = document.getElementById('ics-btn'); if (ib) ib.onclick = function () { ics(b, v.name || 'Courty'); C.toast('File kalender diunduh'); };
+      }
+
+      // ================= Start =================
+      view.innerHTML = '<p class="text-center py-12 font-body text-body-md text-light-on-surface-variant">Memuat…</p>';
+      if (P.get('ticket') || P.get('mode') === 'ticket') {
+        var id = P.get('ticket');
+        (id ? C.findBooking(id) : C.myBookings().then(function (l) { return l.filter(function (b) { return C.bookingState(b) === 'upcoming'; }).sort(function (a, b) { return C.startDate(a) - C.startDate(b); })[0]; }))
+          .then(function (b) { if (!b) return errorView(id ? 'Tiket tidak ditemukan.' : 'Belum ada booking mendatang.', '/customer-bookings/BookingSaya.html'); renderTicket(b, false); });
+        return;
+      }
+      order = { venue: P.get('venue'), court: P.get('court'), date: P.get('date'), start: parseInt(P.get('start'), 10), hours: parseInt(P.get('hours') || '1', 10) };
+      if (!order.venue || !order.court || !order.date || isNaN(order.start)) return errorView('Pilih venue, lapangan, dan jam dulu.');
+      Promise.all([C.getVenue(order.venue), C.getCourts(order.venue), C.session(), C.myBookings().catch(function () { return []; })]).then(function (r) {
+        V = r[0]; court = (r[1] || []).filter(function (c) { return String(c.id) === String(order.court); })[0]; sess = r[2];
+        isFirst = !r[3].some(function (b) { return b.status !== 'cancelled'; });
+        if (!V || !court) return errorView('Venue atau lapangan tidak ditemukan.');
+        if (C.startDate({ play_date: order.date, start_hour: order.start }) <= new Date()) return errorView('Jam main sudah lewat. Pilih jadwal lain.', '/customer-venue/DetailVenue.html?venue=' + encodeURIComponent(V.id));
+        renderSummary();
       });
     })();
   </script>
-
-
-  <script src="/assets/courty.js"></script>
 </body></html>
