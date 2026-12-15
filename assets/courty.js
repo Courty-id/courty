@@ -186,7 +186,7 @@
   function timeRange(b) { return hourLabel(b.start_hour) + '–' + hourLabel(b.start_hour + b.hours) + ' WIB'; }
   var METHOD_LABEL = { qris: 'QRIS', va_bca: 'Virtual Account BCA', va_mandiri: 'Virtual Account Mandiri' };
 
-  // ---------- Peta (Leaflet + OpenStreetMap/CARTO) ----------
+  // ---------- Peta (Leaflet + OpenStreetMap) ----------
   var leafletPromise = null;
   function loadLeaflet() {
     if (!leafletPromise) {
@@ -198,8 +198,8 @@
   function makeMap(el, center, zoom) {
     return loadLeaflet().then(function (L) {
       var m = L.map(el, { scrollWheelZoom: false, zoomControl: true }).setView(center || [-7.2754, 112.7417], zoom || 12);
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-        maxZoom: 19, subdomains: 'abcd', attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
       }).addTo(m);
       return m;
     });

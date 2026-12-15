@@ -236,11 +236,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <section id="list" class="flex flex-col gap-gutter-md"></section>
 
         <section id="map" class="hidden flex-col gap-gutter-md">
-          <div class="relative w-full h-80 lg:h-[460px] rounded-lg bg-light-surface-variant border border-light-outline-variant overflow-hidden">
-            <svg class="absolute inset-0 w-full h-full opacity-40" aria-hidden="true"><defs><pattern id="g" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#6F7A72" stroke-width="0.6"/></pattern></defs><rect width="100%" height="100%" fill="url(#g)"/><path d="M0 220 C 200 160, 380 300, 900 200" stroke="#0369A1" stroke-width="10" fill="none" opacity=".35"/></svg>
-            <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm">Peta simulasi • Surabaya</span>
-            <div id="pins" class="absolute inset-0"></div>
-          </div>
+          <div id="leaflet-map" class="w-full h-80 lg:h-[460px] rounded-lg bg-light-surface-variant border border-light-outline-variant overflow-hidden"></div>
           <div id="map-card"></div>
         </section>
 
@@ -270,7 +266,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       var venues = C.FALLBACK_VENUES, mapSel = null;
       var PRICES = [[0, 'Semua harga'], [100000, '≤ Rp 100rb/jam'], [200000, '≤ Rp 200rb/jam'], [300000, '≤ Rp 300rb/jam']];
       var FACS = ['Parkir', 'Ruang Bilas', 'Kantin', 'Mushola', 'Wi-Fi', 'Tribun', 'Lampu Malam', 'Shower', 'Locker', 'AC Penuh'];
-      var REGION_POS = { 'Surabaya Pusat': [48, 38], 'Surabaya Timur': [74, 45], 'Surabaya Barat': [18, 55], 'Surabaya Selatan': [50, 75], 'Surabaya Utara': [55, 14] };
 
       // ----- Bar atas (PC) -----
       var bSport = document.getElementById('bar-sport'), bRegion = document.getElementById('bar-region'), bDate = document.getElementById('bar-date'), bTime = document.getElementById('bar-time');
@@ -439,17 +434,24 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           '<button type="button" data-reset class="min-h-[44px] px-6 rounded-full ' + (soon ? 'bg-light-surface-container-low text-light-on-surface' : 'bg-light-primary text-light-on-primary') + ' font-label text-label-lg">Lihat semua venue</button></div>';
         var n = el.querySelector('[data-notify]'); if (n) n.onclick = function () { C.toast('Siap! Kami kabari saat ' + sp.label + ' tersedia.'); n.disabled = true; n.textContent = 'Pengingat aktif ✓'; };
       }
+      var lmap = null, lmarkers = null;
       function renderMap(list) {
-        var pins = document.getElementById('pins');
         if (!mapSel || list.indexOf(mapSel) < 0) mapSel = list[0] || null;
-        var seen = {};
-        pins.innerHTML = list.map(function (v) {
-          var p = REGION_POS[v.region] || [50, 50], k = v.region; seen[k] = (seen[k] || 0) + 1;
-          var x = p[0] + (seen[k] - 1) * 9, y = p[1] + (seen[k] - 1) * 7, on = v === mapSel;
-          return '<button type="button" data-pin="' + esc(v.id) + '" style="left:' + x + '%;top:' + y + '%" class="absolute -translate-x-1/2 -translate-y-1/2 px-3 py-1.5 rounded-full font-mono text-mono-sm shadow-md border ' + (on ? 'bg-light-primary text-light-on-primary border-light-surface-container-lowest z-10 scale-110' : 'bg-light-surface-container-lowest text-light-on-surface border-light-outline-variant hover:border-light-primary') + ' transition">' + Math.round(v.price / 1000) + 'rb</button>';
-        }).join('');
-        pins.querySelectorAll('[data-pin]').forEach(function (b) { b.onclick = function () { mapSel = list.filter(function (v) { return v.id === b.getAttribute('data-pin'); })[0]; renderMap(list); }; });
         document.getElementById('map-card').innerHTML = mapSel ? card(mapSel) : '';
+        var el = document.getElementById('leaflet-map');
+        (lmap ? Promise.resolve(lmap) : C.makeMap(el, [-7.2754, 112.7417], 12).then(function (m) { lmap = m; lmarkers = L.layerGroup().addTo(m); return m; })).then(function (m) {
+          setTimeout(function () { m.invalidateSize(); }, 50);
+          lmarkers.clearLayers();
+          var pts = [];
+          list.forEach(function (v) {
+            if (!v.lat) return; pts.push([v.lat, v.lng]);
+            L.marker([v.lat, v.lng], { icon: C.priceMarker(L, Math.round(v.price / 1000) + 'rb', v === mapSel), title: v.name, zIndexOffset: v === mapSel ? 1000 : 0 })
+              .on('click', function () { mapSel = v; renderMap(list); })
+              .bindTooltip(esc(v.name), { direction: 'top', offset: [0, -28] })
+              .addTo(lmarkers);
+          });
+          if (pts.length > 1) m.fitBounds(pts, { padding: [40, 40], maxZoom: 14 }); else if (pts.length) m.setView(pts[0], 14);
+        });
       }
       function syncTabs() {
         var map = S.view === 'map';

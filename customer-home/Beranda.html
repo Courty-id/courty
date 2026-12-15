@@ -346,8 +346,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       // ----- Sesi blind game -----
       var sessions = [
-        { title: 'Mabar Sabtu Malam Gubeng', sport: 'Badminton • Menengah', venue: 'GOR Kertajaya • 20:00–22:00 WIB', left: 2, price: 35000 },
-        { title: 'Futsal Fun Match MERR', sport: 'Futsal • Semua Level', venue: 'MERR Arena Futsal • Min 19:00 WIB', left: 4, price: 45000 }
+        { id: 1, title: 'Mabar Sabtu Malam Gubeng', sport: 'Badminton • Menengah', venue: 'GOR Kertajaya • 20:00–22:00 WIB', left: 2, price: 35000 },
+        { id: 2, title: 'Futsal Fun Match MERR', sport: 'Futsal • Semua Level', venue: 'MERR Arena Futsal • Min 19:00 WIB', left: 4, price: 45000 }
       ];
       document.getElementById('session-list').innerHTML = sessions.map(function (s, i) {
         return '<article class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md' + (i ? ' hidden lg:flex' : '') + '">' +
@@ -358,7 +358,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             '<span class="shrink-0 px-2.5 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md">' + s.left + ' Slot Sisa</span></div>' +
           '<div class="flex items-center justify-between pt-2 mt-auto border-t border-light-outline-variant">' +
             '<span class="font-mono text-mono-md tabular-nums text-light-primary">' + C.rp(s.price) + '/org</span>' +
-            '<a href="/customer-blind-game/BlindGame.html" class="inline-flex items-center justify-center min-h-[40px] px-5 rounded-full bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container">Gabung Sesi</a></div></article>';
+            '<a href="/customer-blind-game/BlindGame.html?session=' + s.id + '" class="inline-flex items-center justify-center min-h-[40px] px-5 rounded-full bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container">Lihat Sesi</a></div></article>';
       }).join('');
 
       // ----- Rekomendasi venue (dari Supabase) -----

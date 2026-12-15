@@ -157,195 +157,177 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
 </head>
 <body data-app-page="blind" class="bg-light-surface text-light-on-surface font-body antialiased">
-  <div class="app-root min-h-[884px] max-w-md mx-auto bg-light-surface flex flex-col pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+  <div class="min-h-screen max-w-md lg:max-w-6xl mx-auto bg-light-surface flex flex-col pb-28 lg:pb-16">
 
-    <!-- Header -->
-    <header class="sticky top-0 z-20 bg-light-surface border-b border-light-outline-variant px-page-margin py-gutter-md flex items-center justify-between gap-gutter-sm">
-      <div>
-        <h1 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Blind Game</h1>
-        <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Temukan teman bermain di Surabaya</p>
+    <header class="sticky top-0 lg:top-16 z-20 bg-light-surface/95 backdrop-blur border-b border-light-outline-variant px-page-margin lg:px-6 py-gutter-md flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <div>
+          <h1 class="font-headline text-headline-md text-light-on-surface">Blind Game</h1>
+          <p class="font-body text-body-md text-light-on-surface-variant">Main bareng pemain lain di Surabaya</p>
+        </div>
+        <button type="button" id="open-create" class="inline-flex items-center gap-1 min-h-[44px] px-4 rounded-full bg-light-primary text-light-on-primary font-label text-label-md"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_circle</span>Buat Sesi</button>
       </div>
-      <button id="open-create" type="button" class="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-full bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container">
-        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_circle</span>
-        <span>Buat Sesi</span>
-      </button>
+      <div id="chips" class="flex gap-2 overflow-x-auto pb-1 -mx-page-margin px-page-margin lg:mx-0 lg:px-0"></div>
     </header>
 
-    <main class="flex-1 px-page-margin pt-gutter-lg flex flex-col gap-gutter-lg">
-
-      <!-- Safety & Privacy Notice -->
-      <div role="note" class="p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant flex items-start gap-gutter-sm">
-        <span class="material-symbols-outlined text-[18px] text-light-primary mt-0.5 shrink-0" aria-hidden="true">shield</span>
-        <p class="font-body text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Privasi terjaga: Nomor telepon &amp; lokasi pribadi tidak ditampilkan. Pertemuan selalu dilakukan di venue resmi.</p>
+    <main class="flex-1 px-page-margin lg:px-6 pt-gutter-lg flex flex-col gap-gutter-lg">
+      <div class="flex items-start gap-gutter-sm p-gutter-md rounded-md bg-light-surface-container-low border border-light-outline-variant font-body text-body-md text-light-on-surface-variant">
+        <span class="material-symbols-outlined text-light-primary" aria-hidden="true">verified_user</span>
+        <p>Nomor telepon dan alamat pribadi tidak ditampilkan. Semua sesi selalu di venue resmi, dan biaya dibayar lewat Courty.</p>
       </div>
-
-      <!-- Filter Sport -->
-      <div class="flex items-center gap-gutter-sm overflow-x-auto pb-1">
-        <button type="button" data-sport="Semua" class="sport-filter-chip shrink-0 min-h-[36px] px-4 rounded-full bg-light-primary text-light-on-primary font-label text-label-md">Semua</button>
-        <button type="button" data-sport="Badminton" class="sport-filter-chip shrink-0 min-h-[36px] px-4 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-md">Badminton</button>
-        <button type="button" data-sport="Futsal" class="sport-filter-chip shrink-0 min-h-[36px] px-4 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-md">Futsal</button>
-        <button type="button" data-sport="Padel" class="sport-filter-chip shrink-0 min-h-[36px] px-4 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-md">Padel</button>
-      </div>
-
-      <!-- Open Sessions List -->
-      <section id="sessions-list" class="flex flex-col gap-gutter-md">
-        <!-- Rendered by JS -->
-      </section>
-
+      <section id="list" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-gutter-md"></section>
     </main>
 
-    <!-- Edge-Darkening Gradient Backdrop + Floating Blur Bottom Navigation -->
     <div aria-hidden="true" class="pointer-events-none fixed bottom-0 left-0 right-0 z-20 max-w-md mx-auto h-28 bg-gradient-to-t from-light-on-surface/55 via-light-on-surface/20 to-transparent"></div>
-    <nav aria-label="Navigasi utama" class="fixed bottom-4 left-4 right-4 z-30 max-w-[358px] mx-auto flex items-center justify-between gap-2">
     <nav aria-label="Navigasi utama" class="fixed bottom-4 left-4 right-4 z-30 max-w-[358px] mx-auto rounded-full bg-light-surface-container-lowest/85 backdrop-blur-md border border-light-outline-variant shadow-lg px-2 py-1.5 grid grid-cols-5 items-center">
-      <a href="../customer-home/Beranda.html" class="flex flex-col items-center justify-center min-h-[48px] text-light-on-surface-variant hover:text-light-primary">
-        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">home</span>
-        <span class="font-label text-label-sm mt-0.5" data-design-text-token="label-sm">Beranda</span>
-      </a>
-      <a href="../customer-explore/CariLapangan.html" class="flex flex-col items-center justify-center min-h-[48px] text-light-on-surface-variant hover:text-light-primary">
-        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">explore</span>
-        <span class="font-label text-label-sm mt-0.5" data-design-text-token="label-sm">Cari</span>
-      </a>
-      <a href="../customer-blind-game/BlindGame.html" aria-current="page" class="flex flex-col items-center justify-center min-h-[48px] text-light-primary">
-        <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">groups</span>
-        <span class="font-label text-label-sm mt-0.5" data-design-text-token="label-sm">Blind Game</span>
-      </a>
-      <a href="../customer-bookings/BookingSaya.html" class="flex flex-col items-center justify-center min-h-[48px] text-light-on-surface-variant hover:text-light-primary">
-        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">confirmation_number</span>
-        <span class="font-label text-label-sm mt-0.5" data-design-text-token="label-sm">Booking</span>
-      </a>
-      <a href="../customer-profile/Profil.html" class="flex flex-col items-center justify-center min-h-[48px] text-light-on-surface-variant hover:text-light-primary">
-        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">person</span>
-        <span class="font-label text-label-sm mt-0.5" data-design-text-token="label-sm">Profil</span>
-      </a>
+      <a href="/customer-home/Beranda.html" class="flex flex-col items-center justify-center min-h-[48px] text-light-on-surface-variant hover:text-light-primary"><span class="material-symbols-outlined text-[22px]" aria-hidden="true">home</span><span class="font-label text-label-sm mt-0.5">Beranda</span></a>
+      <a href="/customer-explore/CariLapangan.html" class="flex flex-col items-center justify-center min-h-[48px] text-light-on-surface-variant hover:text-light-primary"><span class="material-symbols-outlined text-[22px]" aria-hidden="true">explore</span><span class="font-label text-label-sm mt-0.5">Cari</span></a>
+      <a href="/customer-blind-game/BlindGame.html" aria-current="page" class="flex flex-col items-center justify-center min-h-[48px] text-light-primary"><span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">groups</span><span class="font-label text-label-sm mt-0.5">Blind Game</span></a>
+      <a href="/customer-bookings/BookingSaya.html" class="flex flex-col items-center justify-center min-h-[48px] text-light-on-surface-variant hover:text-light-primary"><span class="material-symbols-outlined text-[22px]" aria-hidden="true">confirmation_number</span><span class="font-label text-label-sm mt-0.5">Booking</span></a>
+      <a href="/customer-profile/Profil.html" class="flex flex-col items-center justify-center min-h-[48px] text-light-on-surface-variant hover:text-light-primary"><span class="material-symbols-outlined text-[22px]" aria-hidden="true">person</span><span class="font-label text-label-sm mt-0.5">Profil</span></a>
     </nav>
+  </div>
 
-    <!-- Create Session Modal -->
-    <div id="create-modal" class="hidden fixed inset-0 z-40 bg-light-on-surface/40 flex items-end justify-center max-w-md mx-auto">
-      <form id="create-form" class="w-full bg-light-surface-container-lowest rounded-t-xl p-gutter-xl flex flex-col gap-gutter-md">
-        <div class="flex items-center justify-between">
-          <h2 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Buat Sesi Blind Game</h2>
-          <button id="close-create" type="button" aria-label="Tutup" class="w-10 h-10 rounded-full flex items-center justify-center hover:bg-light-surface-container-low">
-            <span class="material-symbols-outlined" aria-hidden="true">close</span>
-          </button>
-        </div>
-
-        <label class="flex flex-col gap-1">
-          <span class="font-label text-label-md text-light-on-surface">Judul Sesi</span>
-          <input id="new-title" required type="text" placeholder="Contoh: Mabar Badminton Santai" class="min-h-[44px] px-4 rounded bg-light-surface-container-lowest border border-light-outline-variant font-body text-body-md">
-        </label>
-
-        <div class="grid grid-cols-2 gap-gutter-sm">
-          <label class="flex flex-col gap-1">
-            <span class="font-label text-label-md text-light-on-surface">Olahraga</span>
-            <select id="new-sport" class="min-h-[44px] px-3 rounded bg-light-surface-container-lowest border border-light-outline-variant font-body text-body-md">
-              <option value="Badminton">Badminton</option>
-              <option value="Futsal">Futsal</option>
-              <option value="Padel">Padel</option>
-            </select>
-          </label>
-          <label class="flex flex-col gap-1">
-            <span class="font-label text-label-md text-light-on-surface">Patungan / Org</span>
-            <input id="new-price" required type="number" value="40000" class="min-h-[44px] px-4 rounded bg-light-surface-container-lowest border border-light-outline-variant font-mono text-mono-md">
-          </label>
-        </div>
-
-        <button type="submit" class="w-full min-h-[48px] rounded-full bg-light-primary text-light-on-primary font-label text-label-lg mt-2">Publikasikan Sesi</button>
-      </form>
-    </div>
-
-  </nav></div>
-
+  <script src="/assets/courty.js"></script>
   <script>
     (function () {
-      const sessions = [
-        { id: 1, title: 'Mabar Sabtu Malam Gubeng', sport: 'Badminton', level: 'Menengah', venue: 'GOR Kertajaya, Surabaya', time: 'Sab, 6 Des • 20:00 WIB', joined: 6, max: 8, price: 35000, status: 'Hampir Penuh', host: 'Dimas A.' },
-        { id: 2, title: 'Futsal Fun Match MERR', sport: 'Futsal', level: 'Semua Level', venue: 'MERR Arena Futsal', time: 'Min, 7 Des • 19:00 WIB', joined: 8, max: 12, price: 45000, status: 'Terbuka', host: 'Bagas P.' },
-        { id: 3, title: 'Padel Pagi Surabaya Barat', sport: 'Padel', level: 'Pemula - Menengah', venue: 'Pakuwon Padel Club', time: 'Min, 7 Des • 07:00 WIB', joined: 3, max: 4, price: 75000, status: 'Hampir Penuh', host: 'Nadia S.' }
-      ];
-      let activeSport = 'Semua';
+      var C = window.Courty, esc = C.esc, P = new URLSearchParams(location.search);
+      var DAY = { Min: 0, Sen: 1, Sel: 2, Rab: 3, Kam: 4, Jum: 5, Sab: 6 };
+      var NAMES = ['Dimas', 'Bagas', 'Nadia', 'Rara', 'Fajar', 'Putri', 'Yoga', 'Sinta', 'Arif', 'Mega', 'Rizal', 'Dewi'];
+      var sessions = [], venues = [], sport = 'Semua', me = null;
 
+      function store(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
+      function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+      function joinedSet() { return store('courty.joined', []); }
+      function nextDate(label) {
+        var d = DAY[String(label || '').slice(0, 3)], now = new Date(C.todayISO(0) + 'T00:00:00');
+        if (d == null) return C.todayISO(1);
+        var add = (d - now.getDay() + 7) % 7 || 7; return C.todayISO(add);
+      }
+      function normalize(x, venueMap) {
+        var v = venueMap[x.venue_id] || {};
+        var time = String(x.schedule_label || '').match(/(\d{2}:\d{2})/);
+        return { id: String(x.id), title: x.title, sport: x.sport_slug, level: x.level, venueId: x.venue_id, venueName: v.name || x.venue_name, address: v.address || x.venue_name,
+          lat: v.lat, lng: v.lng, img: x.image_url || v.img, court: x.court_name || 'Ditentukan host', position: x.position_note || '',
+          date: nextDate(x.schedule_label), start: x.start_time || (time ? time[1] : '19:00'), end: x.end_time || '', joined: x.joined, max: x.max_players,
+          price: x.price_per_person, host: x.host, details: x.details || '', mine: false };
+      }
+      function sportName(slug) { var m = { badminton: 'Badminton', futsal: 'Futsal', basketball: 'Basketball', padel: 'Padel', tennis: 'Tennis', volleyball: 'Volleyball', 'mini-soccer': 'Mini Soccer' }; return m[slug] || slug; }
+      function count(s) { return s.joined + (joinedSet().indexOf(s.id) >= 0 ? 1 : 0); }
+      function dateLabel(iso) { return new Date(iso + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' }); }
+
+      function renderChips() {
+        var sports = ['Semua'].concat(sessions.map(function (s) { return sportName(s.sport); }).filter(function (v, i, a) { return a.indexOf(v) === i; }));
+        document.getElementById('chips').innerHTML = sports.map(function (n) {
+          var on = n === sport;
+          return '<button type="button" data-sp="' + esc(n) + '" class="shrink-0 min-h-[36px] px-4 rounded-full font-label text-label-md ' + (on ? 'bg-light-primary text-light-on-primary' : 'bg-light-surface-container-lowest border border-light-outline-variant') + '">' + esc(n === 'Semua' ? n : C.sportLabel(n)) + '</button>';
+        }).join('');
+        document.querySelectorAll('[data-sp]').forEach(function (b) { b.onclick = function () { sport = b.getAttribute('data-sp'); render(); }; });
+      }
       function render() {
-        const list = document.getElementById('sessions-list');
-        list.innerHTML = '';
-        const filtered = sessions.filter(function (s) {
-          return activeSport === 'Semua' || s.sport === activeSport;
-        });
-
-        filtered.forEach(function (s) {
-          const left = s.max - s.joined;
-          const card = document.createElement('article');
-          card.className = 'bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md';
-          card.innerHTML =
-            '<div class="flex items-start justify-between gap-gutter-sm">' +
-              '<div>' +
-                '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-tertiary-container text-light-on-tertiary-container font-label text-label-sm mb-1.5">' + s.sport + ' • ' + s.level + '</span>' +
-                '<h2 class="font-title text-title-lg text-light-on-surface">' + s.title + '</h2>' +
-                '<p class="font-body text-body-md text-light-on-surface-variant">' + s.venue + '</p>' +
-                '<p class="font-mono text-mono-sm text-light-on-surface mt-1">' + s.time + '</p>' +
-              '</div>' +
-              '<span class="shrink-0 px-2.5 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">' + (left > 0 ? left + ' Slot Sisa' : 'Penuh') + '</span>' +
-            '</div>' +
-            '<div class="flex items-center justify-between pt-2 border-t border-light-outline-variant">' +
-              '<div>' +
-                '<span class="block font-label text-label-sm text-light-on-surface-variant">Host: ' + s.host + ' (' + s.joined + '/' + s.max + ')</span>' +
-                '<span class="font-mono text-mono-md tabular-nums text-light-primary">Rp ' + s.price.toLocaleString('id-ID') + '/org</span>' +
-              '</div>' +
-              '<button type="button" data-id="' + s.id + '" class="join-btn min-h-[40px] px-5 rounded-full bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container"' + (left === 0 ? ' disabled' : '') + '>' + (left > 0 ? 'Gabung Sesi' : 'Penuh') + '</button>' +
-            '</div>';
-          list.appendChild(card);
-        });
-
-        document.querySelectorAll('.join-btn').forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            const id = parseInt(btn.getAttribute('data-id'), 10);
-            const s = sessions.find(function (x) { return x.id === id; });
-            if (s && s.joined < s.max) {
-              s.joined += 1;
-              render();
-            }
-          });
+        renderChips();
+        var list = sessions.filter(function (s) { return sport === 'Semua' || sportName(s.sport) === sport; });
+        document.getElementById('list').innerHTML = list.map(function (s) {
+          var n = count(s), left = s.max - n, joined = joinedSet().indexOf(s.id) >= 0;
+          return '<article tabindex="0" role="button" data-open="' + esc(s.id) + '" aria-label="Lihat rincian ' + esc(s.title) + '" class="cursor-pointer bg-light-surface-container-lowest rounded-lg border border-light-outline-variant overflow-hidden hover:border-light-primary hover:shadow-md transition flex flex-col">' +
+            '<div class="relative h-32"><img src="' + esc(s.img) + '" alt="" class="w-full h-full object-cover">' +
+              '<span class="absolute top-3 left-3 px-2.5 py-1 rounded-full font-label text-label-sm ' + (left <= 2 ? 'bg-light-tertiary-container text-light-on-tertiary-container' : 'bg-light-secondary-container text-light-on-secondary-container') + '">' + (left > 0 ? left + ' slot sisa' : 'Penuh') + '</span>' +
+              (s.mine ? '<span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm">Sesi kamu</span>' : joined ? '<span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Kamu ikut ✓</span>' : '') + '</div>' +
+            '<div class="p-gutter-lg flex flex-col gap-1 flex-1">' +
+              '<span class="font-label text-label-sm text-light-on-surface-variant">' + esc(C.sportLabel(sportName(s.sport))) + ' • ' + esc(s.level) + '</span>' +
+              '<h2 class="font-title text-title-lg">' + esc(s.title) + '</h2>' +
+              '<p class="flex items-center gap-1 font-body text-body-md text-light-on-surface-variant"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">location_on</span>' + esc(s.venueName) + ' • ' + esc(s.court) + '</p>' +
+              '<p class="flex items-center gap-1 font-label text-label-lg"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">schedule</span>' + new Date(s.date + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short' }) + ' • ' + s.start + (s.end ? '–' + s.end : '') + ' WIB</p>' +
+              '<div class="mt-2 h-1.5 rounded-full bg-light-surface-container-high overflow-hidden"><span class="block h-full bg-light-secondary" style="width:' + Math.round(n / s.max * 100) + '%"></span></div>' +
+              '<div class="flex items-center justify-between pt-2 mt-auto"><span class="font-label text-label-sm text-light-on-surface-variant">' + n + '/' + s.max + ' pemain • host ' + esc(s.host) + '</span><span class="font-mono text-mono-md text-light-primary">' + C.rp(s.price) + '/org</span></div>' +
+            '</div></article>';
+        }).join('') || '<p class="col-span-full text-center py-section text-light-on-surface-variant">Belum ada sesi untuk cabang ini. Buat sesi pertama!</p>';
+        document.querySelectorAll('[data-open]').forEach(function (a) {
+          a.onclick = function () { openDetail(a.getAttribute('data-open')); };
+          a.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDetail(a.getAttribute('data-open')); } };
         });
       }
 
-      document.querySelectorAll('.sport-filter-chip').forEach(function (c) {
-        c.addEventListener('click', function () {
-          activeSport = c.getAttribute('data-sport');
-          document.querySelectorAll('.sport-filter-chip').forEach(function (x) {
-            x.className = x.getAttribute('data-sport') === activeSport
-              ? 'sport-filter-chip shrink-0 min-h-[36px] px-4 rounded-full bg-light-primary text-light-on-primary font-label text-label-md'
-              : 'sport-filter-chip shrink-0 min-h-[36px] px-4 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-md';
-          });
-          render();
-        });
-      });
+      function openDetail(id) {
+        var s = sessions.filter(function (x) { return x.id === id; })[0]; if (!s) return;
+        var joined = joinedSet().indexOf(s.id) >= 0, n = count(s), left = s.max - n;
+        var players = []; for (var i = 0; i < s.joined; i++) players.push(i === 0 ? s.host : NAMES[(i * 5 + s.id.length) % NAMES.length]);
+        if (joined) players.push((me && me.name) || 'Kamu');
+        var html =
+          '<img src="' + esc(s.img) + '" alt="" class="w-full h-44 lg:h-56 object-cover rounded-md -mt-2">' +
+          '<div><span class="font-label text-label-md text-light-on-surface-variant">' + esc(C.sportLabel(sportName(s.sport))) + ' • ' + esc(s.level) + '</span><h3 class="font-headline text-headline-md">' + esc(s.title) + '</h3></div>' +
+          '<div class="grid sm:grid-cols-2 gap-gutter-md">' +
+            '<dl class="flex flex-col gap-gutter-sm font-body text-body-md">' +
+              row('location_on', 'Venue', esc(s.venueName) + '<span class="block text-light-on-surface-variant">' + esc(s.address) + '</span>') +
+              row('grid_view', 'Lapangan', '<b>' + esc(s.court) + '</b>' + (s.position ? '<span class="block text-light-on-surface-variant">' + esc(s.position) + '</span>' : '')) +
+              row('event', 'Tanggal & jam', dateLabel(s.date) + '<span class="block">' + s.start + (s.end ? '–' + s.end : '') + ' WIB • datang 15 menit lebih awal</span>') +
+              row('payments', 'Biaya', C.rp(s.price) + ' per orang, dibayar saat bergabung') +
+            '</dl>' +
+            '<div class="flex flex-col gap-gutter-sm">' +
+              '<div id="bg-map" class="h-44 rounded-md border border-light-outline-variant overflow-hidden bg-light-surface-variant"></div>' +
+              (s.lat ? '<a target="_blank" rel="noopener" href="' + C.gmapsUrl(s) + '" class="inline-flex items-center gap-1 font-label text-label-md text-light-primary hover:underline"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">directions</span>Petunjuk arah ke venue</a>' : '') +
+            '</div></div>' +
+          (s.details ? '<div class="rounded-md bg-light-surface-container-low p-gutter-md"><p class="font-label text-label-lg mb-1">Rincian & aturan main</p><p class="font-body text-body-md text-light-on-surface-variant">' + esc(s.details) + '</p></div>' : '') +
+          '<div><p class="font-label text-label-lg mb-2">Peserta ' + n + '/' + s.max + '</p><div class="flex flex-wrap gap-2">' + players.map(function (p, i) {
+            return '<span class="inline-flex items-center gap-1.5 pl-1 pr-3 py-1 rounded-full bg-light-surface-container-low font-label text-label-md"><span class="w-6 h-6 rounded-full bg-light-primary text-light-on-primary text-[10px] flex items-center justify-center">' + esc(p.split(' ').map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase()) + '</span>' + esc(p) + (i === 0 ? ' (host)' : '') + '</span>';
+          }).join('') + Array(Math.max(0, left) + 1).join('<span class="w-8 h-8 rounded-full border border-dashed border-light-outline" aria-hidden="true"></span>') + '</div></div>' +
+          '<div class="flex items-center justify-between gap-gutter-md pt-gutter-md border-t border-light-outline-variant">' +
+            '<span class="font-mono text-mono-lg text-light-primary">' + C.rp(s.price) + '<span class="font-label text-label-sm text-light-on-surface-variant">/org</span></span>' +
+            (s.mine ? '<button type="button" data-del class="min-h-[48px] px-6 rounded-full border border-light-error text-light-error font-label text-label-lg">Hapus sesi</button>'
+              : joined ? '<button type="button" data-leave class="min-h-[48px] px-6 rounded-full border border-light-error text-light-error font-label text-label-lg">Keluar dari sesi</button>'
+              : '<button type="button" data-join ' + (left > 0 ? '' : 'disabled') + ' class="min-h-[48px] px-6 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg disabled:opacity-50">' + (left > 0 ? 'Gabung Sesi' : 'Sesi penuh') + '</button>') + '</div>';
+        function row(ic, k, v) { return '<div class="flex gap-gutter-sm"><span class="material-symbols-outlined text-light-primary" aria-hidden="true">' + ic + '</span><div><dt class="font-label text-label-sm text-light-on-surface-variant">' + k + '</dt><dd>' + v + '</dd></div></div>'; }
+        var w = C.sheet('Rincian Sesi', html, { wide: true });
+        try { history.replaceState(null, '', location.pathname + '?session=' + encodeURIComponent(s.id)); } catch (e) {}
+        if (s.lat) C.makeMap(w.querySelector('#bg-map'), [s.lat, s.lng], 15).then(function (m) { L.marker([s.lat, s.lng], { icon: C.priceMarker(L, esc(s.venueName), true) }).addTo(m); setTimeout(function () { m.invalidateSize(); }, 250); });
+        else w.querySelector('#bg-map').classList.add('hidden');
+        var j = w.querySelector('[data-join]'); if (j) j.onclick = function () { var a = joinedSet(); a.push(s.id); save('courty.joined', a); C.toast('Kamu bergabung! Sampai jumpa ' + dateLabel(s.date) + '.'); render(); openDetail(s.id); };
+        var l = w.querySelector('[data-leave]'); if (l) l.onclick = function () { save('courty.joined', joinedSet().filter(function (x) { return x !== s.id; })); C.toast('Kamu keluar dari sesi'); render(); openDetail(s.id); };
+        var d = w.querySelector('[data-del]'); if (d) d.onclick = function () { save('courty.mySessions', store('courty.mySessions', []).filter(function (x) { return x.id !== s.id; })); sessions = sessions.filter(function (x) { return x.id !== s.id; }); C.closeLayer(); C.toast('Sesi dihapus'); render(); };
+      }
 
-      const modal = document.getElementById('create-modal');
-      document.getElementById('open-create').addEventListener('click', function () { modal.classList.remove('hidden'); });
-      document.getElementById('close-create').addEventListener('click', function () { modal.classList.add('hidden'); });
-      document.getElementById('create-form').addEventListener('submit', function (e) {
-        e.preventDefault();
-        sessions.unshift({
-          id: Date.now(),
-          title: document.getElementById('new-title').value,
-          sport: document.getElementById('new-sport').value,
-          level: 'Semua Level',
-          venue: 'GOR Sudirman Badminton',
-          time: 'Sab, 6 Des • 21:00 WIB',
-          joined: 1,
-          max: 6,
-          price: parseInt(document.getElementById('new-price').value || '40000', 10),
-          status: 'Terbuka',
-          host: 'Rizky P. (Anda)'
-        });
-        modal.classList.add('hidden');
+      // ----- Buat sesi -----
+      document.getElementById('open-create').onclick = function () {
+        var ready = C.SPORTS.filter(function (s) { return s.ready; });
+        var w = C.sheet('Buat Sesi Blind Game',
+          '<form data-f class="grid grid-cols-2 gap-gutter-md">' +
+            fld('Judul sesi', '<input name="title" required maxlength="60" placeholder="Contoh: Mabar Jumat Malam" class="w-full min-h-[44px] rounded border-light-outline-variant">', 2) +
+            fld('Olahraga', '<select name="sport" class="w-full min-h-[44px] rounded border-light-outline-variant">' + ready.map(function (s) { return '<option value="' + esc(s.name) + '">' + esc(s.label) + '</option>'; }).join('') + '</select>') +
+            fld('Level', '<select name="level" class="w-full min-h-[44px] rounded border-light-outline-variant"><option>Semua Level</option><option>Pemula</option><option>Menengah</option><option>Mahir</option></select>') +
+            fld('Venue', '<select name="venue" class="w-full min-h-[44px] rounded border-light-outline-variant"></select>', 2) +
+            fld('Tanggal', '<input type="date" name="date" required min="' + C.todayISO(0) + '" max="' + C.todayISO(60) + '" value="' + C.todayISO(1) + '" class="w-full min-h-[44px] rounded border-light-outline-variant">') +
+            fld('Jam mulai', '<select name="start" class="w-full min-h-[44px] rounded border-light-outline-variant">' + C.TIMES.map(function (t) { return '<option' + (t === '19:00' ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select>') +
+            fld('Maks. pemain', '<input type="number" name="max" min="2" max="24" value="8" class="w-full min-h-[44px] rounded border-light-outline-variant">') +
+            fld('Biaya / orang (Rp)', '<input type="number" name="price" min="0" step="1000" value="40000" class="w-full min-h-[44px] rounded border-light-outline-variant">') +
+            fld('Catatan untuk peserta', '<textarea name="details" rows="2" placeholder="Format main, perlengkapan, dll." class="w-full rounded border-light-outline-variant"></textarea>', 2) +
+            '<button type="submit" class="col-span-2 min-h-[48px] rounded-full bg-light-primary text-light-on-primary font-label text-label-lg">Publikasikan Sesi</button></form>', { wide: true });
+        function fld(label, input, span) { return '<label class="flex flex-col gap-1 ' + (span === 2 ? 'col-span-2' : '') + '"><span class="font-label text-label-md">' + label + '</span>' + input + '</label>'; }
+        var f = w.querySelector('[data-f]');
+        function fillVenues() { var sp = f.sport.value; f.venue.innerHTML = venues.filter(function (v) { return v.sport === sp; }).map(function (v) { return '<option value="' + esc(v.id) + '">' + esc(v.name) + '</option>'; }).join('') || '<option value="">Belum ada venue</option>'; }
+        f.sport.onchange = fillVenues; fillVenues();
+        f.onsubmit = function (e) {
+          e.preventDefault(); var v = venues.filter(function (x) { return x.id === f.venue.value; })[0];
+          if (!v) return C.toast('Pilih venue dulu', 'error');
+          var slug = { 'Basketball': 'basketball', 'Mini Soccer': 'mini-soccer', 'Tennis': 'tennis', 'Volleyball': 'volleyball' }[f.sport.value] || f.sport.value.toLowerCase();
+          var h = parseInt(f.start.value, 10);
+          var s = { id: 'my-' + Date.now().toString(36), title: f.title.value.trim(), sport: slug, level: f.level.value, venueId: v.id, venueName: v.name, address: v.address, lat: v.lat, lng: v.lng,
+            img: v.img, court: 'Ditentukan saat booking', position: '', date: f.date.value, start: f.start.value, end: String(h + 2).padStart(2, '0') + ':00', joined: 1,
+            max: Math.max(2, +f.max.value || 8), price: +f.price.value || 0, host: ((me && me.name) || 'Kamu') + ' (kamu)', details: f.details.value.trim(), mine: true };
+          var mine = store('courty.mySessions', []); mine.unshift(s); save('courty.mySessions', mine);
+          sessions.unshift(s); C.closeLayer(); render(); C.toast('Sesi dipublikasikan'); openDetail(s.id);
+        };
+      };
+
+      // ----- Muat data -----
+      C.getUser().then(function (u) { me = u; });
+      Promise.all([C.getVenues(), C.rest('blind_game_sessions?select=*&order=sort_order').catch(function () { return []; })]).then(function (r) {
+        venues = r[0]; var vm = {}; venues.forEach(function (v) { vm[v.id] = v; });
+        // sesi tanpa venue_id: cocokkan nama
+        r[1].forEach(function (x) { if (!x.venue_id) { var m = venues.filter(function (v) { return String(x.venue_name).indexOf(v.name) === 0; })[0]; if (m) x.venue_id = m.id; } });
+        sessions = store('courty.mySessions', []).filter(function (s) { return s.date >= C.todayISO(0); }).concat(r[1].map(function (x) { return normalize(x, vm); }));
         render();
+        if (P.get('session')) openDetail(P.get('session'));
       });
-
-      render();
     })();
   </script>
-
-
-  <script src="/assets/courty.js"></script>
 </body></html>
