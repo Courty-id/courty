@@ -136,9 +136,9 @@
   function endDate(b) { return new Date(startDate(b).getTime() + b.hours * 3600000); }
   // Kebijakan pembatalan (sama dengan fungsi cancel_booking di server).
   function refundPolicy(b) {
-    var hrs = (startDate(b) - Date.now()) / 3600000, base = b.total - (b.service_fee || 0);
+    var hrs = (startDate(b) - Date.now()) / 3600000, base = b.total - (b.service_fee || 0) - (b.reschedule_fee || 0);
     if (b.status !== 'confirmed') return { allowed: false, reason: 'Booking ini tidak bisa dibatalkan.' };
-    if (hrs >= 24) return { allowed: true, refund: base, pct: 100, hrs: hrs, note: 'Lebih dari 24 jam sebelum main: harga sewa dikembalikan penuh. Biaya layanan ' + rp(b.service_fee || 0) + ' tidak dikembalikan.' };
+    if (hrs >= 24) return { allowed: true, refund: base, pct: 100, hrs: hrs, note: 'Lebih dari 24 jam sebelum main: harga sewa dikembalikan penuh. Biaya layanan ' + rp(b.service_fee || 0) + (b.reschedule_fee ? ' dan biaya reschedule ' + rp(b.reschedule_fee) : '') + ' tidak dikembalikan.' };
     if (hrs >= 2) return { allowed: true, refund: Math.round(base * 0.5), pct: 50, hrs: hrs, note: '2–24 jam sebelum main: 50% harga sewa dikembalikan.' };
     return { allowed: false, hrs: hrs, reason: hrs > 0 ? 'Pembatalan ditutup 2 jam sebelum jadwal main.' : 'Jadwal main sudah lewat.' };
   }
@@ -177,6 +177,39 @@
     Object.assign(x, { status: 'cancelled', cancel_reason: reason, cancelled_by: 'customer', cancelled_at: new Date().toISOString(), refund_amount: pol.refund, refund_status: pol.refund > 0 ? 'diproses' : 'tidak_ada' });
     saveLocal(list); return Promise.resolve(x);
   }
+  // Reschedule: 1 kali, ≥24 jam gratis, 6–24 jam biaya Rp 10.000, <6 jam tidak bisa (sama dengan reschedule_booking di server).
+  var RESCHEDULE_FEE = 10000;
+  function reschedulePolicy(b) {
+    var hrs = (startDate(b) - Date.now()) / 3600000;
+    if (b.status !== 'confirmed') return { allowed: false, reason: 'Hanya booking terkonfirmasi yang bisa diubah jadwalnya.' };
+    if ((b.reschedule_count || 0) >= 1) return { allowed: false, reason: 'Jadwal booking ini sudah pernah diubah. Reschedule hanya bisa 1 kali per booking.' };
+    if (hrs < 6) return { allowed: false, reason: hrs > 0 ? 'Reschedule ditutup 6 jam sebelum jadwal main.' : 'Jadwal main sudah lewat.' };
+    return { allowed: true, fee: hrs >= 24 ? 0 : RESCHEDULE_FEE, hrs: hrs, maxDate: (function () { var d = new Date(b.play_date + 'T00:00:00'); d.setDate(d.getDate() + 30); return d.toISOString().slice(0, 10); })() };
+  }
+  function rescheduleBooking(b, court, dateISO, start) {
+    if (!b.local) return rpc('reschedule_booking', { p_id: b.id, p_court: Number(court.id), p_date: dateISO, p_start: start });
+    var pol = reschedulePolicy(b); if (!pol.allowed) return Promise.reject(new Error(pol.reason));
+    return bookedSlots(b.venue_id, dateISO).then(function (taken) {
+      var clash = taken.some(function (t) { return !(dateISO === b.play_date && String(t.court_id) === String(b.court_id) && t.start_hour === b.start_hour) && String(t.court_id) === String(court.id) && start < t.start_hour + t.hours && t.start_hour < start + b.hours; });
+      if (clash) throw new Error('Slot baru sudah terisi. Pilih jam atau lapangan lain.');
+      var list = localBookings(), x = list.filter(function (y) { return y.id === b.id; })[0];
+      var diff = Math.max(0, (court.price_per_hour - x.price_per_hour) * x.hours);
+      Object.assign(x, { rescheduled_from: { court_id: x.court_id, play_date: x.play_date, start_hour: x.start_hour, court_name: (x.courts || {}).name }, court_id: court.id, play_date: dateISO, start_hour: start,
+        price_per_hour: Math.max(x.price_per_hour, court.price_per_hour), reschedule_count: 1, reschedule_fee: pol.fee, extra_paid: diff, total: x.total + pol.fee + diff, rescheduled_at: new Date().toISOString(),
+        courts: { name: court.name, position_note: court.position_note } });
+      saveLocal(list); return x;
+    });
+  }
+
+  // ---------- Foto venue & ulasan ----------
+  function venuePhotos(venueId) { return rest('venue_photos?select=*&venue_id=eq.' + encodeURIComponent(venueId) + '&order=sort_order,created_at').catch(function () { return []; }); }
+  function venueReviews(venueId) { return rest('reviews?select=*&venue_id=eq.' + encodeURIComponent(venueId) + '&order=created_at.desc').catch(function () { return []; }); }
+  function submitReview(venueId, rating, comment) { return rpc('submit_review', { p_venue: venueId, p_rating: rating, p_comment: comment }); }
+  function refundDestination(b) {
+    return b.payment_method === 'qris' ? 'e-wallet atau rekening yang dipakai untuk membayar QRIS'
+      : 'rekening ' + (b.payment_method === 'va_bca' ? 'BCA' : b.payment_method === 'va_mandiri' ? 'Mandiri' : '') + ' yang dipakai untuk membayar Virtual Account';
+  }
+
   function bookingState(b) {
     if (b.status === 'cancelled') return 'cancelled';
     if (b.status === 'completed' || endDate(b) < new Date()) return 'completed';
@@ -469,7 +502,7 @@
     client: client, rest: rest, getVenues: getVenues, getUser: getUser, signOut: signOut, bindUser: bindUser, avatarHtml: avatarHtml,
     sportByName: sportByName, sportLabel: sportLabel, rp: rp, esc: esc, todayISO: todayISO, fmtDate: fmtDate, slotsLeft: slotsLeft,
     toast: toast, sheet: sheet, getVenue: getVenue, getCourts: getCourts, bookedSlots: bookedSlots, session: session, priceQuote: priceQuote,
-    createBooking: createBooking, myBookings: myBookings, findBooking: findBooking, cancelBooking: cancelBooking, refundPolicy: refundPolicy, bookingState: bookingState,
+    createBooking: createBooking, reschedulePolicy: reschedulePolicy, rescheduleBooking: rescheduleBooking, venuePhotos: venuePhotos, venueReviews: venueReviews, submitReview: submitReview, refundDestination: refundDestination, myBookings: myBookings, findBooking: findBooking, cancelBooking: cancelBooking, refundPolicy: refundPolicy, bookingState: bookingState,
     startDate: startDate, endDate: endDate, hourLabel: hourLabel, timeRange: timeRange, METHOD_LABEL: METHOD_LABEL, rpc: rpc,
     loadLeaflet: loadLeaflet, makeMap: makeMap, priceMarker: priceMarker, gmapsUrl: gmapsUrl, goBack: goBack, closeNotifications: closeNotifications, closeLayer: closeLayer, openSportsSheet: openSportsSheet, openNotifications: openNotifications, syncBadges: syncBadges
   };

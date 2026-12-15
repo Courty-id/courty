@@ -190,9 +190,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <div class="lg:grid lg:grid-cols-[1fr_400px] lg:gap-gutter-xl lg:px-6 lg:pt-gutter-xl lg:items-start">
       <!-- Kiri: info venue -->
       <main class="flex flex-col gap-gutter-xl min-w-0">
-        <section class="relative h-56 lg:h-[380px] bg-light-surface-container-high lg:rounded-xl overflow-hidden">
-          <img id="v-img" src="" alt="" class="w-full h-full object-cover">
-          <span id="v-badge" class="absolute top-3 left-3 px-3 py-1 rounded-full bg-light-surface-container-lowest font-label text-label-md border border-light-outline-variant"></span>
+        <section aria-label="Galeri foto" class="flex flex-col gap-2">
+          <div class="relative h-56 lg:h-[380px] bg-light-surface-container-high lg:rounded-xl overflow-hidden select-none">
+            <div id="gal-track" class="flex h-full transition-transform duration-surface-enter"></div>
+            <span id="v-badge" class="absolute top-3 left-3 px-3 py-1 rounded-full bg-light-surface-container-lowest font-label text-label-md border border-light-outline-variant"></span>
+            <button type="button" id="gal-prev" aria-label="Foto sebelumnya" class="hidden absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-light-surface-container-lowest/85 shadow flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true">chevron_left</span></button>
+            <button type="button" id="gal-next" aria-label="Foto berikutnya" class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-light-surface-container-lowest/85 shadow flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></button>
+            <span id="gal-count" class="absolute bottom-3 right-3 px-3 py-1 rounded-full bg-light-inverse-surface/80 text-light-inverse-on-surface font-mono text-mono-sm"></span>
+          </div>
+          <div id="gal-thumbs" class="hidden lg:flex gap-2 overflow-x-auto px-page-margin lg:px-0"></div>
         </section>
 
         <div class="px-page-margin lg:px-0 flex flex-col gap-gutter-xl">
@@ -219,13 +225,24 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <div id="v-map" class="h-64 rounded-lg border border-light-outline-variant overflow-hidden bg-light-surface-variant"></div>
           </section>
 
+          <section id="reviews" aria-labelledby="rev-h" class="flex flex-col gap-gutter-md scroll-mt-32">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 id="rev-h" class="font-headline text-title-lg text-light-on-surface">Ulasan pemain</h3>
+              <a id="gmaps-reviews" href="#" target="_blank" rel="noopener" class="inline-flex items-center gap-1 font-label text-label-md text-light-primary hover:underline"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">open_in_new</span>Lihat ulasan di Google Maps</a>
+            </div>
+            <div id="rev-summary"></div>
+            <div id="rev-form"></div>
+            <ul id="rev-list" class="flex flex-col gap-gutter-md"></ul>
+          </section>
+
           <section class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-lg flex flex-col gap-1">
             <h3 class="font-title text-title-md text-light-on-surface">Aturan &amp; kebijakan pembatalan</h3>
             <ul class="list-disc pl-5 font-body text-body-md text-light-on-surface-variant">
               <li>Datang 10 menit sebelum jam main dan tunjukkan tiket QR ke petugas.</li>
               <li>Batal ≥ 24 jam sebelum main: harga sewa kembali 100%.</li>
               <li>Batal 2–24 jam sebelum main: kembali 50%. Kurang dari 2 jam: tidak bisa dibatalkan.</li>
-              <li>Biaya layanan Rp 3.000 tidak dikembalikan, kecuali venue yang membatalkan.</li>
+              <li>Biaya layanan Rp 3.000 tidak dikembalikan, kecuali venue yang membatalkan. Refund dikirim ke rekening/nomor yang dipakai saat membayar.</li>
+              <li>Reschedule 1 kali: gratis ≥ 24 jam sebelum main, Rp 10.000 untuk 6–24 jam, tidak bisa &lt; 6 jam.</li>
             </ul>
           </section>
         </div>
@@ -261,7 +278,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div class="flex flex-col gap-gutter-sm">
             <div class="flex items-center justify-between">
               <span class="font-label text-label-lg text-light-on-surface">3. Jam mulai</span>
-              <span class="flex items-center gap-3 font-label text-label-sm text-light-on-surface-variant"><span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm border border-light-outline-variant"></span>Kosong</span><span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-light-surface-container-high"></span>Terisi</span></span>
+              <span class="flex items-center gap-3 font-label text-label-sm text-light-on-surface-variant"><span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm border border-light-outline-variant"></span>Kosong</span><span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-light-error-container border border-light-error/40"></span>Terisi</span><span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-light-surface-container"></span>Lewat</span></span>
             </div>
             <div id="slots" class="grid grid-cols-4 gap-2"></div>
             <label class="flex items-center justify-between gap-2 pt-1">
@@ -388,10 +405,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       function renderSlots() {
         var r = openRange(), html = '';
         for (var h = r[0]; h < r[1]; h++) {
-          var busy = !S.court || isTaken(S.court, h), past = isPast(h), on = S.start != null && h >= S.start && h < S.start + S.hours;
+          var past = isPast(h), busy = !past && (!S.court || isTaken(S.court, h)), on = S.start != null && h >= S.start && h < S.start + S.hours;
           var dis = busy || past;
-          html += '<button type="button" data-h="' + h + '"' + (dis ? ' disabled' : '') + ' aria-pressed="' + on + '" class="min-h-[40px] rounded-md font-mono text-mono-sm border ' +
-            (on ? 'bg-light-primary text-light-on-primary border-light-primary' : dis ? 'bg-light-surface-container-high text-light-on-surface-variant/60 border-transparent line-through cursor-not-allowed' : 'border-light-outline-variant hover:border-light-primary') + '">' + C.hourLabel(h) + '</button>';
+          html += '<button type="button" data-h="' + h + '"' + (dis ? ' disabled' : '') + ' aria-pressed="' + on + '" title="' + (past ? 'Jam sudah lewat' : busy ? 'Sudah dipesan' : 'Kosong') + '" class="min-h-[40px] rounded-md font-mono text-mono-sm border flex flex-col items-center justify-center leading-tight ' +
+            (on ? 'bg-light-primary text-light-on-primary border-light-primary' : busy ? 'bg-light-error-container text-light-on-error-container border-light-error/30 cursor-not-allowed' : past ? 'bg-light-surface-container text-light-on-surface-variant/50 border-transparent cursor-not-allowed' : 'border-light-outline-variant hover:border-light-primary') + '">' + C.hourLabel(h) +
+            (busy ? '<span class="font-label text-[9px]">Terisi</span>' : past ? '<span class="font-label text-[9px]">Lewat</span>' : '') + '</button>';
         }
         var el = document.getElementById('slots'); el.innerHTML = html;
         el.querySelectorAll('[data-h]:not([disabled])').forEach(function (b) {
@@ -436,13 +454,74 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       }
       document.getElementById('book-btn').onclick = book; document.getElementById('book-btn-m').onclick = book;
 
+
+      // ----- Galeri -----
+      var photos = [], gi = 0;
+      function drawGallery() {
+        var tr = document.getElementById('gal-track');
+        tr.innerHTML = photos.map(function (ph) { return '<img src="' + esc(ph.url) + '" alt="' + esc(ph.caption || V.name) + '" draggable="false" class="w-full h-full object-cover shrink-0">'; }).join('');
+        tr.style.transform = 'translateX(' + (-gi * 100) + '%)';
+        document.getElementById('gal-count').textContent = (gi + 1) + ' / ' + photos.length + ' foto';
+        ['gal-prev', 'gal-next'].forEach(function (id) { document.getElementById(id).classList.toggle('hidden', photos.length < 2); });
+        var th = document.getElementById('gal-thumbs'); th.classList.toggle('lg:flex', photos.length > 1);
+        th.innerHTML = photos.map(function (ph, i) { return '<button type="button" data-g="' + i + '" aria-label="Foto ' + (i + 1) + '" class="shrink-0 w-24 h-16 rounded-md overflow-hidden border-2 ' + (i === gi ? 'border-light-primary' : 'border-transparent opacity-70 hover:opacity-100') + '"><img src="' + esc(ph.url) + '" alt="" class="w-full h-full object-cover"></button>'; }).join('');
+        th.querySelectorAll('[data-g]').forEach(function (b) { b.onclick = function () { gi = +b.getAttribute('data-g'); drawGallery(); }; });
+      }
+      function setupGallery() {
+        photos = [{ url: V.img, caption: V.name }];
+        drawGallery();
+        C.venuePhotos(venueId).then(function (ps) { if (ps.length) { photos = photos.concat(ps.filter(function (p) { return p.url !== V.img; })); drawGallery(); } });
+        document.getElementById('gal-prev').onclick = function () { gi = (gi - 1 + photos.length) % photos.length; drawGallery(); };
+        document.getElementById('gal-next').onclick = function () { gi = (gi + 1) % photos.length; drawGallery(); };
+        var tr = document.getElementById('gal-track'), x0 = null;
+        tr.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+        tr.addEventListener('touchend', function (e) { if (x0 == null) return; var dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) { gi = (gi + (dx < 0 ? 1 : -1) + photos.length) % photos.length; drawGallery(); } x0 = null; });
+      }
+
+      // ----- Ulasan -----
+      var reviews = [], sess = null, myStars = 5;
+      function stars(n, size) { var h = ''; for (var i = 1; i <= 5; i++) h += '<span class="material-symbols-outlined text-warning" style="font-size:' + (size || 16) + 'px;font-variation-settings:\'FILL\' ' + (i <= n ? 1 : 0) + '" aria-hidden="true">star</span>'; return '<span class="inline-flex" aria-label="' + n + ' dari 5 bintang">' + h + '</span>'; }
+      function drawReviews() {
+        var n = reviews.length, avg = n ? reviews.reduce(function (a, r) { return a + r.rating; }, 0) / n : 0;
+        var dist = [5, 4, 3, 2, 1].map(function (k) { return reviews.filter(function (r) { return r.rating === k; }).length; });
+        document.getElementById('rev-summary').innerHTML = n ?
+          '<div class="flex gap-gutter-lg items-center p-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant"><div class="text-center"><p class="font-mono text-headline-lg">' + avg.toFixed(1) + '</p>' + stars(Math.round(avg)) + '<p class="font-label text-label-sm text-light-on-surface-variant">' + n + ' ulasan di Courty</p></div>' +
+          '<div class="flex-1 flex flex-col gap-1">' + dist.map(function (c, i) { return '<div class="flex items-center gap-2 font-label text-label-sm"><span class="w-3">' + (5 - i) + '</span><span class="flex-1 h-2 rounded-full bg-light-surface-container-high overflow-hidden"><span class="block h-full bg-warning" style="width:' + (n ? c / n * 100 : 0) + '%"></span></span><span class="w-5 text-right text-light-on-surface-variant">' + c + '</span></div>'; }).join('') + '</div></div>'
+          : '<p class="font-body text-body-md text-light-on-surface-variant">Belum ada ulasan di Courty untuk venue ini. Jadilah yang pertama!</p>';
+        var mine = sess && reviews.filter(function (r) { return r.user_id === sess.user.id; })[0];
+        var f = document.getElementById('rev-form');
+        if (!sess) f.innerHTML = '<div class="flex flex-wrap items-center justify-between gap-2 p-gutter-md rounded-lg border border-dashed border-light-outline"><span class="font-body text-body-md">Pernah main di sini? Bagikan pengalamanmu.</span><a href="/customer-auth/Auth.html?next=' + encodeURIComponent(location.pathname + location.search + '#reviews') + '" class="min-h-[40px] px-4 inline-flex items-center rounded-full bg-light-primary text-light-on-primary font-label text-label-md">Masuk untuk menulis ulasan</a></div>';
+        else {
+          if (mine) myStars = mine.rating;
+          f.innerHTML = '<form data-rf class="p-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-gutter-sm"><p class="font-label text-label-lg">' + (mine ? 'Ubah ulasanmu' : 'Tulis ulasan') + '</p>' +
+            '<div data-stars class="flex gap-1"></div><textarea name="c" rows="3" maxlength="1000" placeholder="Bagaimana lapangan, kebersihan, pencahayaan, dan pelayanannya?" class="w-full rounded border-light-outline-variant font-body text-body-md focus:border-light-primary focus:ring-light-primary">' + esc(mine ? mine.comment || '' : '') + '</textarea>' +
+            '<div class="flex justify-end"><button type="submit" class="min-h-[40px] px-5 rounded-full bg-light-primary text-light-on-primary font-label text-label-md">' + (mine ? 'Simpan perubahan' : 'Kirim ulasan') + '</button></div></form>';
+          var sw = f.querySelector('[data-stars]');
+          function drawStars() { sw.innerHTML = [1, 2, 3, 4, 5].map(function (i) { return '<button type="button" data-s="' + i + '" aria-label="' + i + ' bintang" class="w-9 h-9"><span class="material-symbols-outlined text-warning text-[28px]" style="font-variation-settings:\'FILL\' ' + (i <= myStars ? 1 : 0) + '">star</span></button>'; }).join(''); sw.querySelectorAll('[data-s]').forEach(function (b) { b.onclick = function () { myStars = +b.getAttribute('data-s'); drawStars(); }; }); }
+          drawStars();
+          f.querySelector('[data-rf]').onsubmit = function (e) {
+            e.preventDefault(); var btn = e.target.querySelector('[type=submit]'); btn.disabled = true;
+            C.submitReview(venueId, myStars, e.target.c.value).then(function () { C.toast('Ulasan tersimpan. Terima kasih!'); return loadReviews(); })
+              .catch(function (er) { C.toast(er.message, 'error'); btn.disabled = false; });
+          };
+        }
+        document.getElementById('rev-list').innerHTML = reviews.map(function (r) {
+          return '<li class="p-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-1">' +
+            '<div class="flex items-center gap-2"><span class="w-9 h-9 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center font-label text-label-md">' + esc(r.author_name.split(' ').map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase()) + '</span>' +
+            '<div class="flex-1 min-w-0"><p class="font-label text-label-lg truncate">' + esc(r.author_name) + (r.verified ? ' <span class="inline-flex items-center gap-0.5 font-label text-label-sm text-success"><span class="material-symbols-outlined text-[14px]" aria-hidden="true">verified</span>Pernah main di sini</span>' : '') + '</p>' +
+            '<p class="flex items-center gap-2">' + stars(r.rating, 14) + '<span class="font-label text-label-sm text-light-on-surface-variant">' + new Date(r.updated_at || r.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) + '</span></p></div></div>' +
+            (r.comment ? '<p class="font-body text-body-md">' + esc(r.comment) + '</p>' : '') +
+            (r.reply ? '<div class="mt-1 ml-gutter-lg p-3 rounded-md bg-light-surface-container-low border-l-4 border-light-primary"><p class="font-label text-label-sm text-light-primary">Balasan pengelola venue</p><p class="font-body text-body-md">' + esc(r.reply) + '</p></div>' : '') + '</li>';
+        }).join('');
+      }
+      function loadReviews() { return Promise.all([C.venueReviews(venueId), C.session()]).then(function (r) { reviews = r[0]; sess = r[1]; drawReviews(); }); }
       // ----- Muat venue -----
       Promise.all([C.getVenue(venueId), C.getCourts(venueId)]).then(function (r) {
         V = r[0]; courts = r[1] || [];
         if (!V) { document.getElementById('v-name').textContent = 'Venue tidak ditemukan'; return; }
         document.title = V.name + ' — Courty';
         document.getElementById('hdr-title').textContent = V.name;
-        var img = document.getElementById('v-img'); img.src = V.img; img.alt = V.name;
+        setupGallery();
         document.getElementById('v-badge').textContent = C.sportLabel(V.sport) + ' • ' + V.env;
         document.getElementById('v-name').textContent = V.name;
         document.getElementById('v-rating').innerHTML = '<span class="material-symbols-outlined text-[16px]" style="font-variation-settings:\'FILL\' 1" aria-hidden="true">star</span>' + V.rating + ' <span class="opacity-80">(' + V.reviews + ')</span>';
@@ -453,11 +532,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           return '<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-label text-label-md"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">' + icon(f) + '</span>' + esc(f) + '</span>';
         }).join('');
         document.getElementById('court-list').innerHTML = courts.map(function (c) {
-          return '<div class="flex gap-3 p-3 rounded-md border border-light-outline-variant bg-light-surface-container-lowest"><span class="shrink-0 inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-variant text-light-primary"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">grid_view</span></span>' +
+          return '<div class="flex gap-3 p-3 rounded-md border border-light-outline-variant bg-light-surface-container-lowest">' + (c.image_url ? '<img src="' + esc(c.image_url) + '" alt="' + esc(c.name) + '" loading="lazy" class="shrink-0 w-16 h-16 rounded object-cover">' : '<span class="shrink-0 inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-variant text-light-primary"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">grid_view</span></span>') +
             '<div class="min-w-0"><p class="font-label text-label-lg">' + esc(c.name) + ' <span class="font-mono text-mono-sm text-light-primary">' + C.rp(c.price_per_hour) + '/jam</span></p>' +
             '<p class="font-body text-body-md text-light-on-surface-variant">' + esc(c.surface || '') + (c.position_note ? ' • ' + esc(c.position_note) : '') + '</p></div></div>';
         }).join('');
         S.court = courts.filter(function (c) { return String(c.id) === P.get('court'); })[0] || courts[0] || null;
+        document.getElementById('gmaps-reviews').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(V.name + ' ' + (V.address || 'Surabaya'));
+        loadReviews().then(function () { if (location.hash === '#reviews') document.getElementById('reviews').scrollIntoView(); });
         if (V.lat) {
           document.getElementById('gmaps').href = C.gmapsUrl(V);
           C.makeMap(document.getElementById('v-map'), [V.lat, V.lng], 15).then(function (m) {
