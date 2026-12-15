@@ -284,6 +284,54 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       }
 
       // ================= 3. Tiket =================
+      // Simpan tiket sebagai gambar PNG (QR + detail) agar bisa ditunjukkan walau offline.
+      function downloadQr(b, v, c) {
+        var g = qrcode(0, 'M'); g.addData('COURTY|' + b.code); g.make();
+        var n = g.getModuleCount(), cell = 10, qrPx = n * cell, W = 720, pad = 48, H = 960;
+        var cv = document.createElement('canvas'); cv.width = W; cv.height = H; var x = cv.getContext('2d');
+        x.fillStyle = '#F7FAF5'; x.fillRect(0, 0, W, H);
+        // kartu
+        x.fillStyle = '#FFFFFF'; roundRect(x, 24, 24, W - 48, H - 48, 32); x.fill();
+        x.fillStyle = '#005137'; roundRect(x, 24, 24, W - 48, 170, 32); x.fill(); x.fillRect(24, 140, W - 48, 54);
+        // logo
+        x.fillStyle = '#FFFFFF'; x.beginPath(); x.arc(pad + 36, 96, 28, 0, Math.PI * 2); x.fill();
+        x.strokeStyle = '#005137'; x.lineWidth = 5; x.lineCap = 'round'; x.beginPath(); x.arc(pad + 36, 96, 14, Math.PI * 0.25, Math.PI * 1.75); x.stroke();
+        x.lineWidth = 4; x.beginPath(); x.moveTo(pad + 30, 96); x.lineTo(pad + 44, 96); x.stroke();
+        x.fillStyle = '#84CC16'; x.beginPath(); x.arc(pad + 50, 96, 4.5, 0, Math.PI * 2); x.fill();
+        x.fillStyle = '#FFFFFF'; x.font = '700 34px Mulish, sans-serif'; x.fillText('Courty', pad + 80, 108);
+        x.font = '600 20px "Instrument Sans", sans-serif'; x.globalAlpha = .85; x.fillText('Tiket masuk lapangan', pad + 80, 140); x.globalAlpha = 1;
+        x.textAlign = 'right'; x.font = '600 18px "Instrument Sans", sans-serif'; x.fillText('Kode booking', W - pad, 92);
+        x.font = '700 30px "Source Code Pro", monospace'; x.fillText(b.code, W - pad, 130); x.textAlign = 'left';
+        // QR
+        var qx = (W - qrPx) / 2, qy = 236;
+        x.fillStyle = '#FFFFFF'; x.fillRect(qx - 20, qy - 20, qrPx + 40, qrPx + 40);
+        x.fillStyle = '#181D1A';
+        for (var r = 0; r < n; r++) for (var k = 0; k < n; k++) if (g.isDark(r, k)) x.fillRect(qx + k * cell, qy + r * cell, cell, cell);
+        var y = qy + qrPx + 60;
+        x.textAlign = 'center'; x.fillStyle = '#40493F'; x.font = '500 20px "Instrument Sans", sans-serif';
+        x.fillText('Tunjukkan QR ini ke petugas saat datang', W / 2, y); x.textAlign = 'left';
+        // detail
+        y += 40; x.strokeStyle = '#BEC9C1'; x.lineWidth = 2; x.setLineDash([10, 8]); x.beginPath(); x.moveTo(pad, y); x.lineTo(W - pad, y); x.stroke(); x.setLineDash([]);
+        var rows = [['Venue', v.name || ''], ['Lapangan', (c.name || '') + (c.position_note ? ' • ' + c.position_note : '')], ['Tanggal', dateLong(b.play_date)], ['Jam', C.timeRange(b)], ['Total', C.rp(b.total)]];
+        y += 48;
+        rows.forEach(function (row) {
+          x.fillStyle = '#6F7A70'; x.font = '500 20px "Instrument Sans", sans-serif'; x.fillText(row[0], pad, y);
+          x.fillStyle = '#181D1A'; x.font = '600 22px "Instrument Sans", sans-serif'; x.textAlign = 'right';
+          var t = row[1]; while (x.measureText(t).width > W - pad * 2 - 140 && t.length > 4) t = t.slice(0, -2); if (t !== row[1]) t += '…';
+          x.fillText(t, W - pad, y); x.textAlign = 'left'; y += 44;
+        });
+        x.fillStyle = '#6F7A70'; x.font = '500 16px "Instrument Sans", sans-serif'; x.textAlign = 'center';
+        x.fillText('courty-two.vercel.app • datang 10 menit sebelum jam main', W / 2, H - 52);
+        cv.toBlob(function (blob) {
+          var file = new File([blob], 'courty-tiket-' + b.code + '.png', { type: 'image/png' });
+          // HP: tawarkan simpan/bagikan lewat menu share bila didukung; selain itu unduh langsung.
+          if (navigator.canShare && navigator.canShare({ files: [file] }) && /Android|iPhone|iPad/i.test(navigator.userAgent)) {
+            navigator.share({ files: [file], title: 'Tiket Courty ' + b.code }).catch(function () { save(); });
+          } else save();
+          function save() { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); C.toast('QR tiket diunduh'); }
+        }, 'image/png');
+      }
+      function roundRect(x, X, Y, w, h, r) { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); }
       function ics(b, vname) {
         var d = b.play_date.replace(/-/g, ''), s = C.hourLabel(b.start_hour).replace(':', ''), e = C.hourLabel(b.start_hour + b.hours).replace(':', '');
         var body = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Courty//ID', 'BEGIN:VEVENT', 'UID:' + b.code + '@courty', 'DTSTART;TZID=Asia/Jakarta:' + d + 'T' + s + '00', 'DTEND;TZID=Asia/Jakarta:' + d + 'T' + e + '00',
@@ -302,7 +350,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           '<section class="rounded-xl overflow-hidden border border-light-outline-variant bg-light-surface-container-lowest">' +
             '<div class="bg-light-primary text-light-on-primary p-gutter-lg flex items-start justify-between gap-2"><div><p class="font-label text-label-sm opacity-80">Kode booking</p><p class="font-mono text-mono-lg tracking-wider">' + esc(b.code) + '</p></div>' + statusChip + '</div>' +
             '<div class="p-gutter-lg flex flex-col items-center gap-gutter-md">' +
-              (state === 'upcoming' ? '<div class="w-48 h-48 p-2 bg-white rounded-md border border-light-outline-variant [&>svg]:w-full [&>svg]:h-full">' + qr + '</div><p class="font-body text-label-md text-light-on-surface-variant">Tunjukkan QR ini ke petugas venue saat datang.</p>' : '') +
+              (state === 'upcoming' ? '<div class="w-48 h-48 p-2 bg-white rounded-md border border-light-outline-variant [&>svg]:w-full [&>svg]:h-full">' + qr + '</div><button type="button" id="qr-dl" class="inline-flex items-center gap-1 min-h-[40px] px-4 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>Download QR</button><p class="font-body text-label-md text-light-on-surface-variant">Tunjukkan QR ini ke petugas venue saat datang.</p>' : '') +
               '<dl class="w-full grid grid-cols-[auto_1fr] gap-x-gutter-md gap-y-1 font-body text-body-md">' +
                 '<dt class="text-light-on-surface-variant">Venue</dt><dd class="text-right font-label text-label-lg">' + esc(v.name || '') + '</dd>' +
                 '<dt class="text-light-on-surface-variant">Lapangan</dt><dd class="text-right">' + esc(c.name || '') + (c.position_note ? '<span class="block text-label-md text-light-on-surface-variant">' + esc(c.position_note) + '</span>' : '') + '</dd>' +
@@ -321,6 +369,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             (state === 'upcoming' ? '<a href="/customer-bookings/BookingSaya.html?cancel=' + encodeURIComponent(b.id) + '" class="min-h-[44px] rounded-full border border-light-error text-light-error font-label text-label-md inline-flex items-center justify-center">Batalkan booking</a>' : '') +
           '</div></div>';
         var ib = document.getElementById('ics-btn'); if (ib) ib.onclick = function () { ics(b, v.name || 'Courty'); C.toast('File kalender diunduh'); };
+        var qd = document.getElementById('qr-dl'); if (qd) qd.onclick = function () { if (window.qrcode) downloadQr(b, v, c); };
       }
 
       // ================= Start =================

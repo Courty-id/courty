@@ -684,7 +684,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 '<div id="cam-msg" class="absolute inset-0 hidden flex-col items-center justify-center gap-3 p-gutter-lg text-center bg-light-surface-container-high"></div>' +
               '</div>' +
               '<div class="flex flex-wrap gap-2"><button type="button" id="cam-start" class="inline-flex items-center gap-1 min-h-[44px] px-5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">photo_camera</span>Nyalakan kamera</button>' +
-                '<button type="button" id="cam-stop" class="hidden inline-flex items-center gap-1 min-h-[44px] px-5 rounded-full border border-light-outline-variant font-label text-label-lg"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">videocam_off</span>Matikan</button></div>' +
+                '<button type="button" id="cam-stop" class="hidden inline-flex items-center gap-1 min-h-[44px] px-5 rounded-full border border-light-outline-variant font-label text-label-lg"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">videocam_off</span>Matikan</button>' +
+                '<label class="inline-flex items-center gap-1 min-h-[44px] px-5 rounded-full border border-light-outline-variant font-label text-label-lg cursor-pointer hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">add_photo_alternate</span>Scan dari foto<input id="qr-file" type="file" accept="image/*" capture="environment" class="sr-only"></label>' +
+                '<select id="cam-select" aria-label="Pilih kamera" class="hidden min-h-[44px] max-w-[220px] rounded-full border-light-outline-variant font-label text-label-md"></select></div>' +
               '<form id="manual" class="flex gap-2 pt-gutter-sm border-t border-light-outline-variant"><label class="flex-1 flex flex-col gap-1"><span class="font-label text-label-sm text-light-on-surface-variant">Atau ketik kode booking</span><input name="code" placeholder="mis. SUD-12345" autocomplete="off" class="min-h-[44px] rounded-full border-light-outline-variant font-mono uppercase focus:border-light-primary focus:ring-light-primary"></label><button type="submit" class="self-end min-h-[44px] px-5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-lg">Cek</button></form>' +
               '<p class="font-body text-label-md text-light-on-surface-variant">Minta pemesan membuka <b>Booking Saya → Tiket QR</b> lalu arahkan QR ke kamera. Hanya booking dari akun Courty yang bisa di-scan (booking tamu tersimpan di HP pemesan saja).</p>' +
             '</section>' +
@@ -693,7 +695,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           '</div>';
         if (!document.getElementById('scanline-kf')) { var st = document.createElement('style'); st.id = 'scanline-kf'; st.textContent = '@keyframes scanline{0%{top:4%}50%{top:94%}100%{top:4%}}'; document.head.appendChild(st); }
         drawChecked();
-        document.getElementById('cam-start').onclick = startScanner;
+        document.getElementById('cam-start').onclick = function () { startScanner(); };
+        document.getElementById('qr-file').onchange = function (e) { var f = e.target.files[0]; if (f) decodeFile(f); e.target.value = ''; };
         document.getElementById('cam-stop').onclick = function () { stopScanner(); camUi(false); };
         document.getElementById('manual').onsubmit = function (e) { e.preventDefault(); var c = parseCode(e.target.code.value); if (c) lookup(c); };
         startScanner();
@@ -708,19 +711,98 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         document.getElementById('cam-state').textContent = on ? '● Kamera aktif' : '';
         if (msg) { m.innerHTML = msg; m.classList.remove('hidden'); m.classList.add('flex'); } else { m.classList.add('hidden'); m.classList.remove('flex'); }
       }
-      function startScanner() {
-        stopScanner();
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { camUi(false, '<span class="material-symbols-outlined text-[36px]" aria-hidden="true">no_photography</span><p class="font-body text-body-md">Browser ini tidak mendukung kamera. Gunakan isian kode booking di bawah.</p>'); return; }
-        camUi(false, C.loaderHTML('Menyalakan kamera', 44));
-        var detectorP = ('BarcodeDetector' in window) ? window.BarcodeDetector.getSupportedFormats().then(function (f) { if (f.indexOf('qr_code') >= 0) scanner.detector = new window.BarcodeDetector({ formats: ['qr_code'] }); else return loadJsQR(); }).catch(loadJsQR) : loadJsQR();
-        Promise.all([detectorP, navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 } }, audio: false })]).then(function (r) {
-          if (state.section !== 'scan') { r[1].getTracks().forEach(function (t) { t.stop(); }); return; }
-          scanner.stream = r[1];
-          var v = document.getElementById('cam'); v.srcObject = scanner.stream; return v.play().then(function () { camUi(true); tick(); });
-        }).catch(function (e) {
-          var denied = e && (e.name === 'NotAllowedError' || e.name === 'SecurityError');
-          camUi(false, '<span class="material-symbols-outlined text-[36px] text-light-error" aria-hidden="true">' + (denied ? 'videocam_off' : 'error') + '</span><p class="font-body text-body-md">' + (denied ? 'Izin kamera ditolak. Izinkan kamera untuk situs ini di pengaturan browser, lalu tekan "Nyalakan kamera".' : e && e.name === 'NotFoundError' ? 'Kamera tidak ditemukan di perangkat ini.' : esc((e && e.message) || 'Kamera tidak bisa dibuka.')) + '</p><p class="font-body text-label-md text-light-on-surface-variant">Kode booking tetap bisa diketik manual.</p>');
+      function ensureDecoder() {
+        if (scanner.detector || window.jsQR) return Promise.resolve();
+        if ('BarcodeDetector' in window) {
+          return window.BarcodeDetector.getSupportedFormats().then(function (f) {
+            if (f.indexOf('qr_code') >= 0) scanner.detector = new window.BarcodeDetector({ formats: ['qr_code'] }); else return loadJsQR();
+          }).catch(loadJsQR);
+        }
+        return loadJsQR();
+      }
+      function camState() {
+        try { return navigator.permissions.query({ name: 'camera' }).then(function (p) { return p; }).catch(function () { return null; }); } catch (e) { return Promise.resolve(null); }
+      }
+      // Coba beberapa pengaturan: kamera belakang → kamera apa saja → tiap kamera yang terdeteksi.
+      function openCamera(deviceId) {
+        var tries = deviceId ? [{ video: { deviceId: { exact: deviceId } } }] : [
+          { video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } } },
+          { video: true }
+        ];
+        var lastErr = null;
+        return tries.reduce(function (p, c) {
+          return p.then(function (st) { if (st) return st; return navigator.mediaDevices.getUserMedia(Object.assign({ audio: false }, c)).catch(function (e) { lastErr = e; if (e.name === 'NotAllowedError' || e.name === 'SecurityError') throw e; return null; }); });
+        }, Promise.resolve(null)).then(function (st) {
+          if (st) return st;
+          // Terakhir: coba satu per satu kamera yang ada (mis. laptop dengan kamera virtual).
+          return navigator.mediaDevices.enumerateDevices().then(function (ds) {
+            var cams = ds.filter(function (d) { return d.kind === 'videoinput' && d.deviceId; });
+            return cams.reduce(function (p, d) { return p.then(function (s2) { return s2 || navigator.mediaDevices.getUserMedia({ audio: false, video: { deviceId: { exact: d.deviceId } } }).catch(function (e) { lastErr = e; return null; }); }); }, Promise.resolve(null));
+          }).then(function (s2) { if (s2) return s2; throw lastErr || new Error('Kamera tidak bisa dibuka.'); });
         });
+      }
+      function fillCameraList(activeTrack) {
+        navigator.mediaDevices.enumerateDevices().then(function (ds) {
+          var cams = ds.filter(function (d) { return d.kind === 'videoinput'; }), sel = document.getElementById('cam-select'); if (!sel) return;
+          var cur = activeTrack && activeTrack.getSettings ? activeTrack.getSettings().deviceId : '';
+          sel.innerHTML = cams.map(function (d, i) { return '<option value="' + esc(d.deviceId) + '"' + (d.deviceId === cur ? ' selected' : '') + '>' + esc(d.label || 'Kamera ' + (i + 1)) + '</option>'; }).join('');
+          sel.classList.toggle('hidden', cams.length < 2);
+          sel.onchange = function () { startScanner(sel.value); };
+        }).catch(function () {});
+      }
+      function camErrorHtml(e, perm) {
+        var n = e && e.name, msg = String((e && e.message) || ''), ua = navigator.userAgent, win = /Windows/.test(ua), mac = /Macintosh/.test(ua), android = /Android/.test(ua);
+        var icon = 'videocam_off', title, steps = [];
+        if (n === 'NotAllowedError' && perm === 'granted' || /system/i.test(msg)) {
+          title = 'Kamera diblokir oleh sistem perangkat';
+          if (win) steps = ['Buka <b>Settings Windows → Privacy &amp; security → Camera</b>.', 'Nyalakan <b>Camera access</b> dan <b>Let apps access your camera</b>.', 'Nyalakan juga <b>Let desktop apps access your camera</b> (Chrome/Edge termasuk desktop app).', 'Tutup lalu buka lagi browser, kemudian tekan <b>Nyalakan kamera</b>.'];
+          else if (mac) steps = ['Buka <b>System Settings → Privacy &amp; Security → Camera</b>.', 'Aktifkan untuk browser yang kamu pakai, lalu buka ulang browser.'];
+          else steps = ['Pastikan izin kamera untuk aplikasi browser aktif di pengaturan perangkat.'];
+        } else if (n === 'NotAllowedError' || n === 'SecurityError') {
+          title = 'Izin kamera belum diberikan';
+          steps = ['Klik ikon gembok/pengaturan di kiri alamat situs.', 'Ubah <b>Camera</b> menjadi <b>Allow / Izinkan</b>.', 'Tekan <b>Nyalakan kamera</b> (kamera juga menyala otomatis setelah izin diubah).'];
+        } else if (n === 'NotReadableError' || n === 'TrackStartError' || n === 'AbortError') {
+          title = 'Kamera sedang dipakai aplikasi lain';
+          steps = ['Tutup aplikasi/tab lain yang memakai kamera (Zoom, Meet, WhatsApp Desktop, OBS, aplikasi Kamera).', 'Tekan <b>Nyalakan kamera</b> lagi.'];
+        } else if (n === 'NotFoundError' || n === 'OverconstrainedError' || n === 'DevicesNotFoundError') {
+          icon = 'no_photography'; title = 'Kamera tidak ditemukan';
+          steps = ['Pastikan webcam terpasang/terdeteksi, atau gunakan HP untuk membuka panel admin.', 'Bisa juga pakai <b>Scan dari foto</b> atau ketik kode booking.'];
+        } else {
+          icon = 'error'; title = 'Kamera tidak bisa dibuka'; steps = ['Coba muat ulang halaman, lalu tekan <b>Nyalakan kamera</b>.'];
+        }
+        if (android && !steps.length) steps.push('Di HP, pastikan Chrome punya izin kamera di Setelan → Aplikasi → Chrome → Izin.');
+        return '<span class="material-symbols-outlined text-[36px] text-light-error" aria-hidden="true">' + icon + '</span><p class="font-title text-title-md">' + title + '</p>' +
+          '<ol class="list-decimal text-left pl-5 font-body text-body-md flex flex-col gap-1 max-w-md">' + steps.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol>' +
+          '<p class="font-mono text-[11px] text-light-on-surface-variant">' + esc((n || 'Error') + (msg ? ': ' + msg : '')) + '</p>' +
+          '<p class="font-body text-label-md text-light-on-surface-variant">Sementara itu, gunakan <b>Scan dari foto</b> atau ketik kode booking.</p>';
+      }
+      function startScanner(deviceId) {
+        stopScanner();
+        if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { camUi(false, '<span class="material-symbols-outlined text-[36px]" aria-hidden="true">no_photography</span><p class="font-body text-body-md">Browser ini tidak mendukung kamera. Gunakan <b>Scan dari foto</b> atau isian kode booking.</p>'); return; }
+        camUi(false, C.loaderHTML('Menyalakan kamera', 44));
+        var perm = null;
+        camState().then(function (p) {
+          perm = p ? p.state : null;
+          if (p && !p._courty) { p._courty = 1; p.onchange = function () { if (p.state === 'granted' && state.section === 'scan' && !scanner.stream) startScanner(); }; }
+          return Promise.all([ensureDecoder(), openCamera(deviceId)]);
+        }).then(function (r) {
+          var st = r[1];
+          if (state.section !== 'scan') { st.getTracks().forEach(function (t) { t.stop(); }); return; }
+          scanner.stream = st;
+          var v = document.getElementById('cam'); v.srcObject = st;
+          return v.play().then(function () { camUi(true); fillCameraList(st.getVideoTracks()[0]); tick(); });
+        }).catch(function (e) { camUi(false, camErrorHtml(e, perm)); });
+      }
+      function decodeFile(file) {
+        var box = document.getElementById('scan-result'); box.innerHTML = '<div class="p-gutter-xl rounded-xl border border-light-outline-variant bg-light-surface-container-lowest flex justify-center">' + C.loaderHTML('Membaca QR dari foto') + '</div>';
+        ensureDecoder().then(function () { return createImageBitmap(file); }).then(function (bmp) {
+          if (scanner.detector) return scanner.detector.detect(bmp).then(function (c) { return c[0] && c[0].rawValue; });
+          var w = Math.min(1600, bmp.width), h = Math.round(bmp.height * w / bmp.width), c2 = document.createElement('canvas'); c2.width = w; c2.height = h;
+          var g = c2.getContext('2d'); g.drawImage(bmp, 0, 0, w, h); var q = window.jsQR(g.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'attemptBoth' }); return q && q.data;
+        }).then(function (txt) {
+          if (txt) lookup(parseCode(txt));
+          else box.innerHTML = '<div class="rounded-xl border-2 border-warning bg-warning-container/50 p-gutter-lg font-body text-body-md">QR tidak terbaca di foto itu. Pastikan QR terlihat jelas, tidak buram, dan memenuhi sebagian besar foto.</div>';
+        }).catch(function (e) { box.innerHTML = '<div class="rounded-xl border-2 border-light-error bg-light-error-container/50 p-gutter-lg font-body text-body-md">Gagal membaca foto: ' + esc(e.message) + '</div>'; });
       }
       var cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true });
       function tick() {
