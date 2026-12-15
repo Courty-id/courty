@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="id"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Masuk &amp; Daftar — Project GOR</title>
+  <title>Masuk atau Daftar — Courty</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
@@ -155,199 +155,383 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Mulish:wght@600;700;800&amp;family=Source+Code+Pro:wght@500;600;700&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+  <style>
+    .auth-track { transition: transform 420ms cubic-bezier(0.2, 0, 0, 1); }
+    .auth-viewport { transition: height 420ms cubic-bezier(0.2, 0, 0, 1); }
+    .tab-indicator { transition: transform 420ms cubic-bezier(0.2, 0, 0, 1); }
+    .slide-track { transition: transform 600ms cubic-bezier(0.2, 0, 0, 1); }
+    .slide-track.dragging { transition: none; }
+    .fade-in { animation: fadeIn 320ms ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { .auth-track, .auth-viewport, .tab-indicator, .slide-track { transition: none; } .fade-in { animation: none; } }
+  </style>
 </head>
 <body class="bg-light-surface text-light-on-surface font-body antialiased">
-  <div class="min-h-[884px] max-w-md mx-auto bg-light-surface flex flex-col p-gutter-xl gap-gutter-xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+  <div class="min-h-screen lg:grid lg:grid-cols-[1.1fr_1fr]">
 
-    <!-- Header -->
-    <header class="flex items-center justify-between">
-      <a href="../customer-auth/Onboarding.html" aria-label="Kembali ke onboarding" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface">
-        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
-      </a>
-      <div class="flex items-center gap-2">
-        <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-primary text-light-on-primary">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M18 6.5C16.5 5 14.4 4 12 4C7.58 4 4 7.58 4 12C4 16.42 7.58 20 12 20C14.4 20 16.5 19 18 17.5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></path>
-            <path d="M9 12H16" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
-            <circle cx="18.5" cy="12" r="2.2" fill="#84CC16"></circle>
-          </svg>
-        </span>
-        <span class="font-headline text-title-lg text-light-primary" data-design-text-token="title-lg">Courty</span>
-      </div>
-      <span class="w-11"></span>
-    </header>
-
-    <!-- VIEW 1: LOGIN & REGISTER -->
-    <main id="auth-main" class="flex-1 flex flex-col gap-gutter-lg">
-      <div>
-        <h1 id="auth-heading" class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Masuk ke Akunmu</h1>
-        <p id="auth-sub" class="font-body text-body-md text-light-on-surface-variant mt-1" data-design-text-token="body-md">Pesan lapangan dan kelola jadwal mainmu di Surabaya.</p>
-      </div>
-
-      <!-- Segmented Switch Login / Register -->
-      <div role="tablist" aria-label="Pilih masuk atau daftar" class="grid grid-cols-2 p-1 rounded-full bg-light-surface-container-low border border-light-outline-variant">
-        <button role="tab" id="tab-login" aria-selected="true" class="min-h-10 rounded-full bg-light-primary text-light-on-primary font-label text-label-md">Masuk</button>
-        <button role="tab" id="tab-register" aria-selected="false" class="min-h-10 rounded-full text-light-on-surface-variant font-label text-label-md">Daftar</button>
-      </div>
-
-      <form id="auth-form" class="flex flex-col gap-gutter-md">
-        <label id="name-field" class="hidden flex-col gap-1">
-          <span class="font-label text-label-md text-light-on-surface">Nama Lengkap</span>
-          <input id="input-name" type="text" placeholder="Contoh: Rizky Pratama" class="min-h-[44px] px-4 rounded bg-light-surface-container-lowest border border-light-outline-variant font-body text-body-md">
-        </label>
-
-        <label class="flex flex-col gap-1">
-          <span class="font-label text-label-md text-light-on-surface">Email</span>
-          <input id="input-email" required type="email" value="rizky.pratama@surabaya.id" class="min-h-[44px] px-4 rounded bg-light-surface-container-lowest border border-light-outline-variant font-body text-body-md">
-        </label>
-
-        <label class="flex flex-col gap-1">
-          <span class="font-label text-label-md text-light-on-surface">Kata Sandi</span>
-          <div class="relative flex items-center">
-            <input id="input-pass" required type="password" value="gor12345" class="w-full min-h-[44px] pl-4 pr-11 rounded bg-light-surface-container-lowest border border-light-outline-variant font-body text-body-md">
-            <button id="toggle-pass" type="button" aria-label="Tampilkan kata sandi" class="absolute right-2 w-9 h-9 rounded-full flex items-center justify-center text-light-on-surface-variant">
-              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">visibility</span>
-            </button>
+    <!-- ===== Kiri (PC): carousel pengenalan yang bisa digeser ===== -->
+    <aside class="hidden lg:block p-4 h-screen sticky top-0">
+      <div id="carousel" class="relative h-full rounded-xl overflow-hidden bg-light-primary select-none touch-pan-y" aria-roledescription="carousel" aria-label="Kenalan dengan Courty">
+        <div id="slide-track" class="slide-track flex h-full">
+          <!-- slides dirender JS -->
+        </div>
+        <div class="absolute inset-x-0 top-0 p-gutter-xl flex items-center justify-between pointer-events-none">
+          <a href="/index.html" class="pointer-events-auto flex items-center gap-2" aria-label="Courty — landing page">
+            <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-lowest text-light-primary">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 6.5C16.5 5 14.4 4 12 4C7.58 4 4 7.58 4 12C4 16.42 7.58 20 12 20C14.4 20 16.5 19 18 17.5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></path><path d="M9 12H16" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path><circle cx="18.5" cy="12" r="2.2" fill="#84CC16"></circle></svg>
+            </span>
+            <span class="font-headline text-title-lg text-light-on-primary">Courty</span>
+          </a>
+          <div class="pointer-events-auto flex gap-2">
+            <button id="slide-prev" type="button" aria-label="Slide sebelumnya" class="w-10 h-10 rounded-full bg-light-surface-container-lowest/20 hover:bg-light-surface-container-lowest/35 text-light-on-primary backdrop-blur flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true">chevron_left</span></button>
+            <button id="slide-next" type="button" aria-label="Slide berikutnya" class="w-10 h-10 rounded-full bg-light-surface-container-lowest/20 hover:bg-light-surface-container-lowest/35 text-light-on-primary backdrop-blur flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></button>
           </div>
-        </label>
-
-        <div id="forgot-row" class="flex justify-end">
-          <button id="open-forgot" type="button" class="font-label text-label-md text-light-primary hover:underline">Lupa kata sandi?</button>
         </div>
+        <div id="slide-dots" class="absolute bottom-gutter-xl left-gutter-xl flex gap-2" role="tablist" aria-label="Pilih slide"></div>
+      </div>
+    </aside>
 
-        <button id="submit-auth" type="submit" class="w-full min-h-[48px] rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container">
-          Masuk Sekarang
-        </button>
-      </form>
+    <!-- ===== Kanan: form ===== -->
+    <div class="min-h-screen flex flex-col">
+      <header class="px-gutter-xl pt-gutter-xl flex items-center justify-between gap-gutter-md max-w-md lg:max-w-lg w-full mx-auto">
+        <a href="/index.html" class="inline-flex items-center gap-2 min-h-[44px] pl-2 pr-4 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-lg hover:bg-light-surface-container-low">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+          Kembali ke landing page
+        </a>
+        <a href="/index.html" class="lg:hidden flex items-center gap-2" aria-label="Courty">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-primary text-light-on-primary">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 6.5C16.5 5 14.4 4 12 4C7.58 4 4 7.58 4 12C4 16.42 7.58 20 12 20C14.4 20 16.5 19 18 17.5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></path><path d="M9 12H16" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path><circle cx="18.5" cy="12" r="2.2" fill="#84CC16"></circle></svg>
+          </span>
+          <span class="font-headline text-title-lg text-light-primary">Courty</span>
+        </a>
+      </header>
 
-      <!-- Social Login -->
-      <div class="flex flex-col gap-gutter-sm pt-2">
-        <div class="flex items-center gap-gutter-sm text-light-on-surface-variant">
-          <span class="flex-1 h-px bg-light-outline-variant"></span>
-          <span class="font-label text-label-sm">atau lanjutkan dengan</span>
-          <span class="flex-1 h-px bg-light-outline-variant"></span>
-        </div>
-        <div class="grid grid-cols-2 gap-gutter-sm">
-          <a href="../customer-home/Beranda.html" class="inline-flex items-center justify-center gap-2 min-h-[44px] rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low">
-            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">account_circle</span> Google
-          </a>
-          <a href="../customer-home/Beranda.html" class="inline-flex items-center justify-center gap-2 min-h-[44px] rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low">
-            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">smartphone</span> Apple
-          </a>
+      <div class="flex-1 flex items-center">
+        <div class="w-full max-w-md lg:max-w-lg mx-auto px-gutter-xl py-section">
+
+          <!-- VIEW: Masuk / Daftar -->
+          <main id="view-auth" class="flex flex-col gap-gutter-lg fade-in">
+            <div>
+              <h1 id="auth-heading" class="font-headline text-headline-lg text-light-on-surface">Masuk ke Akunmu</h1>
+              <p id="auth-sub" class="font-body text-body-md text-light-on-surface-variant mt-1">Pesan lapangan dan kelola jadwal mainmu di Surabaya.</p>
+            </div>
+
+            <div role="tablist" aria-label="Pilih masuk atau daftar" class="relative grid grid-cols-2 p-1 rounded-full bg-light-surface-container-low border border-light-outline-variant">
+              <span id="tab-indicator" aria-hidden="true" class="tab-indicator absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full bg-light-primary shadow-sm"></span>
+              <button role="tab" id="tab-login" aria-selected="true" aria-controls="panel-login" type="button" class="relative z-10 min-h-10 rounded-full font-label text-label-lg text-light-on-primary transition-colors duration-surface-enter">Masuk</button>
+              <button role="tab" id="tab-register" aria-selected="false" aria-controls="panel-register" type="button" class="relative z-10 min-h-10 rounded-full font-label text-label-lg text-light-on-surface-variant transition-colors duration-surface-enter">Daftar</button>
+            </div>
+
+            <div id="auth-msg" role="alert" aria-live="polite" class="hidden px-4 py-3 rounded-md font-body text-body-md"></div>
+
+            <div id="auth-viewport" class="auth-viewport overflow-hidden">
+              <div id="auth-track" class="auth-track flex items-start w-[200%]">
+                <!-- Panel Masuk -->
+                <form id="panel-login" role="tabpanel" aria-labelledby="tab-login" class="w-1/2 shrink-0 flex flex-col gap-gutter-md px-0.5 pb-1" novalidate>
+                  <label class="flex flex-col gap-1">
+                    <span class="font-label text-label-md text-light-on-surface">Email</span>
+                    <input name="email" required type="email" autocomplete="email" placeholder="nama@email.com" class="min-h-[48px] px-4 rounded bg-light-surface-container-lowest border border-light-outline-variant font-body text-body-md focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+                  </label>
+                  <label class="flex flex-col gap-1">
+                    <span class="font-label text-label-md text-light-on-surface">Kata Sandi</span>
+                    <span class="relative flex items-center">
+                      <input name="password" required type="password" autocomplete="current-password" placeholder="Kata sandimu" class="pw w-full min-h-[48px] pl-4 pr-12 rounded bg-light-surface-container-lowest border border-light-outline-variant font-body text-body-md focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+                      <button type="button" data-toggle-pw aria-label="Tampilkan kata sandi" class="absolute right-2 w-9 h-9 rounded-full flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">visibility</span></button>
+                    </span>
+                  </label>
+                  <div class="flex justify-end">
+                    <button id="open-forgot" type="button" class="font-label text-label-md text-light-primary hover:underline">Lupa kata sandi?</button>
+                  </div>
+                  <button type="submit" class="w-full min-h-[48px] rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container disabled:opacity-60 inline-flex items-center justify-center gap-2">Masuk Sekarang</button>
+                </form>
+
+                <!-- Panel Daftar -->
+                <form id="panel-register" role="tabpanel" aria-labelledby="tab-register" class="w-1/2 shrink-0 flex flex-col gap-gutter-md px-0.5 pb-1" novalidate>
+                  <label class="flex flex-col gap-1">
+                    <span class="font-label text-label-md text-light-on-surface">Nama Lengkap</span>
+                    <input name="name" required type="text" autocomplete="name" placeholder="Contoh: Rizky Pratama" class="min-h-[48px] px-4 rounded bg-light-surface-container-lowest border border-light-outline-variant font-body text-body-md focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+                  </label>
+                  <label class="flex flex-col gap-1">
+                    <span class="font-label text-label-md text-light-on-surface">Email</span>
+                    <input name="email" required type="email" autocomplete="email" placeholder="nama@email.com" class="min-h-[48px] px-4 rounded bg-light-surface-container-lowest border border-light-outline-variant font-body text-body-md focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+                  </label>
+                  <label class="flex flex-col gap-1">
+                    <span class="font-label text-label-md text-light-on-surface">Kata Sandi</span>
+                    <span class="relative flex items-center">
+                      <input name="password" required minlength="8" type="password" autocomplete="new-password" placeholder="Minimal 8 karakter" class="pw w-full min-h-[48px] pl-4 pr-12 rounded bg-light-surface-container-lowest border border-light-outline-variant font-body text-body-md focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+                      <button type="button" data-toggle-pw aria-label="Tampilkan kata sandi" class="absolute right-2 w-9 h-9 rounded-full flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">visibility</span></button>
+                    </span>
+                  </label>
+                  <label class="flex items-start gap-2 font-body text-body-md text-light-on-surface-variant">
+                    <input name="terms" required type="checkbox" class="mt-1 rounded border-light-outline text-light-primary focus:ring-light-primary">
+                    <span>Saya setuju dengan Syarat &amp; Ketentuan serta Kebijakan Privasi Courty.</span>
+                  </label>
+                  <button type="submit" class="w-full min-h-[48px] rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container disabled:opacity-60 inline-flex items-center justify-center gap-2">Daftar Sekarang</button>
+                </form>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-gutter-md">
+              <div class="flex items-center gap-gutter-sm text-light-on-surface-variant">
+                <span class="flex-1 h-px bg-light-outline-variant"></span>
+                <span class="font-label text-label-sm">atau lanjutkan dengan</span>
+                <span class="flex-1 h-px bg-light-outline-variant"></span>
+              </div>
+              <button id="google-btn" type="button" class="w-full inline-flex items-center justify-center gap-3 min-h-[48px] rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-lg text-light-on-surface hover:bg-light-surface-container-low disabled:opacity-60">
+                <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+                <span id="google-label">Masuk dengan Google</span>
+              </button>
+              <p class="text-center font-body text-body-md text-light-on-surface-variant">
+                Mau lihat-lihat dulu? <a href="/customer-home/Beranda.html" class="font-label text-label-lg text-light-primary hover:underline">Jelajahi tanpa akun</a>
+                <span class="lg:hidden"> · <a href="/customer-auth/Onboarding.html" class="font-label text-label-lg text-light-primary hover:underline">Kenalan dulu</a></span>
+              </p>
+            </div>
+          </main>
+
+          <!-- VIEW: Verifikasi email -->
+          <section id="view-verify" class="hidden flex-col items-center text-center gap-gutter-lg">
+            <span class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-light-secondary-container text-light-on-secondary-container"><span class="material-symbols-outlined text-[32px]" aria-hidden="true">mark_email_read</span></span>
+            <div>
+              <h2 class="font-headline text-headline-md text-light-on-surface">Cek Email Kamu</h2>
+              <p class="font-body text-body-md text-light-on-surface-variant mt-1">Kami mengirim tautan verifikasi ke <span id="verify-email" class="font-semibold text-light-on-surface"></span>. Buka tautannya untuk mengaktifkan akun, lalu masuk.</p>
+            </div>
+            <button data-back type="button" class="w-full min-h-[48px] rounded-full bg-light-primary text-light-on-primary font-label text-label-lg">Kembali ke halaman masuk</button>
+          </section>
+
+          <!-- VIEW: Lupa kata sandi -->
+          <section id="view-forgot" class="hidden flex-col gap-gutter-lg">
+            <div>
+              <h2 class="font-headline text-headline-md text-light-on-surface">Atur Ulang Kata Sandi</h2>
+              <p class="font-body text-body-md text-light-on-surface-variant mt-1">Masukkan email terdaftar. Kami kirim tautan untuk membuat kata sandi baru.</p>
+            </div>
+            <div id="forgot-msg" role="alert" aria-live="polite" class="hidden px-4 py-3 rounded-md font-body text-body-md"></div>
+            <form id="forgot-form" class="flex flex-col gap-gutter-md" novalidate>
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-label-md text-light-on-surface">Email Terdaftar</span>
+                <input name="email" required type="email" autocomplete="email" placeholder="nama@email.com" class="min-h-[48px] px-4 rounded bg-light-surface-container-lowest border border-light-outline-variant font-body text-body-md focus:border-light-primary focus:outline-none">
+              </label>
+              <button type="submit" class="w-full min-h-[48px] rounded-full bg-light-primary text-light-on-primary font-label text-label-lg disabled:opacity-60">Kirim Tautan Reset</button>
+              <button data-back type="button" class="w-full min-h-[44px] rounded-full bg-light-surface-container-low text-light-on-surface font-label text-label-md">Batal</button>
+            </form>
+          </section>
+
+          <!-- VIEW: Kata sandi baru (dari tautan email) -->
+          <section id="view-newpass" class="hidden flex-col gap-gutter-lg">
+            <div>
+              <h2 class="font-headline text-headline-md text-light-on-surface">Buat Kata Sandi Baru</h2>
+              <p class="font-body text-body-md text-light-on-surface-variant mt-1">Masukkan kata sandi baru untuk akunmu.</p>
+            </div>
+            <div id="newpass-msg" role="alert" aria-live="polite" class="hidden px-4 py-3 rounded-md font-body text-body-md"></div>
+            <form id="newpass-form" class="flex flex-col gap-gutter-md" novalidate>
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-label-md text-light-on-surface">Kata Sandi Baru</span>
+                <input name="password" required minlength="8" type="password" autocomplete="new-password" placeholder="Minimal 8 karakter" class="min-h-[48px] px-4 rounded bg-light-surface-container-lowest border border-light-outline-variant font-body text-body-md focus:border-light-primary focus:outline-none">
+              </label>
+              <button type="submit" class="w-full min-h-[48px] rounded-full bg-light-primary text-light-on-primary font-label text-label-lg disabled:opacity-60">Simpan &amp; Masuk</button>
+            </form>
+          </section>
+
         </div>
       </div>
-    </main>
-
-    <!-- VIEW 2: EMAIL VERIFICATION -->
-    <section id="view-verify" class="hidden flex-1 flex-col items-center justify-center text-center gap-gutter-lg">
-      <span class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-light-secondary-container text-light-on-secondary-container">
-        <span class="material-symbols-outlined text-[32px]" aria-hidden="true">mark_email_read</span>
-      </span>
-      <div>
-        <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Verifikasi Email Anda</h2>
-        <p class="font-body text-body-md text-light-on-surface-variant mt-1" data-design-text-token="body-md">Kami telah mengirim tautan verifikasi ke <span id="verify-email-label" class="font-semibold text-light-on-surface">rizky.pratama@surabaya.id</span>.</p>
-      </div>
-      <a href="../customer-home/Beranda.html" class="w-full inline-flex items-center justify-center min-h-[48px] rounded-full bg-light-primary text-light-on-primary font-label text-label-lg">Lanjut ke Beranda (Simulasi)</a>
-      <button id="back-to-login" type="button" class="font-label text-label-md text-light-primary hover:underline">Kembali ke halaman masuk</button>
-    </section>
-
-    <!-- VIEW 3: FORGOT & RESET PASSWORD -->
-    <section id="view-forgot" class="hidden flex-1 flex-col gap-gutter-lg">
-      <div>
-        <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Atur Ulang Kata Sandi</h2>
-        <p class="font-body text-body-md text-light-on-surface-variant mt-1" data-design-text-token="body-md">Masukkan email terdaftar dan kata sandi baru (simulasi).</p>
-      </div>
-      <form id="reset-form" class="flex flex-col gap-gutter-md">
-        <label class="flex flex-col gap-1">
-          <span class="font-label text-label-md text-light-on-surface">Email Terdaftar</span>
-          <input required type="email" value="rizky.pratama@surabaya.id" class="min-h-[44px] px-4 rounded bg-light-surface-container-lowest border border-light-outline-variant font-body text-body-md">
-        </label>
-        <label class="flex flex-col gap-1">
-          <span class="font-label text-label-md text-light-on-surface">Kata Sandi Baru</span>
-          <input required type="password" placeholder="Minimal 8 karakter" class="min-h-[44px] px-4 rounded bg-light-surface-container-lowest border border-light-outline-variant font-body text-body-md">
-        </label>
-        <button type="submit" class="w-full min-h-[48px] rounded-full bg-light-primary text-light-on-primary font-label text-label-lg">Simpan Kata Sandi Baru</button>
-        <button id="cancel-forgot" type="button" class="w-full min-h-[44px] rounded-full bg-light-surface-container-low text-light-on-surface font-label text-label-md">Batal</button>
-      </form>
-    </section>
-
+    </div>
   </div>
 
+  <script src="/assets/courty.js"></script>
   <script>
     (function () {
-      let mode = 'login';
-      const tabLogin = document.getElementById('tab-login');
-      const tabRegister = document.getElementById('tab-register');
-      const nameField = document.getElementById('name-field');
-      const forgotRow = document.getElementById('forgot-row');
-      const submitBtn = document.getElementById('submit-auth');
+      var C = window.Courty;
+      var HOME = location.origin + '/customer-home/Beranda.html';
 
-      function setMode(m) {
-        mode = m;
-        if (m === 'login') {
-          tabLogin.className = 'min-h-10 rounded-full bg-light-primary text-light-on-primary font-label text-label-md';
-          tabRegister.className = 'min-h-10 rounded-full text-light-on-surface-variant font-label text-label-md';
-          nameField.classList.add('hidden');
-          nameField.classList.remove('flex');
-          forgotRow.classList.remove('hidden');
-          document.getElementById('auth-heading').textContent = 'Masuk ke Akunmu';
-          submitBtn.textContent = 'Masuk Sekarang';
-        } else {
-          tabRegister.className = 'min-h-10 rounded-full bg-light-primary text-light-on-primary font-label text-label-md';
-          tabLogin.className = 'min-h-10 rounded-full text-light-on-surface-variant font-label text-label-md';
-          nameField.classList.remove('hidden');
-          nameField.classList.add('flex');
-          forgotRow.classList.add('hidden');
-          document.getElementById('auth-heading').textContent = 'Buat Akun Baru';
-          submitBtn.textContent = 'Daftar Sekarang';
+      // ---------- Carousel (PC) ----------
+      var slides = [
+        { badge: 'Surabaya Launch', title: 'Satu Platform. Semua Olahraga.', desc: 'Temukan GOR badminton, futsal, basket, hingga padel di Surabaya dan cek jadwal kosong secara instan.', img: '/assets/img/badminton-hall.jpg' },
+        { badge: 'Booking Cepat & Aman', title: 'Pilih Lapangan & Bayar Seketika', desc: 'Bandingkan harga transparan, kunci slot waktu pilihanmu, dan dapatkan tiket QR digital tanpa antre.', img: '/assets/img/padel-court.jpg' },
+        { badge: 'Komunitas & Blind Game', title: 'Tidak Ada Teman Main? Gabung Saja', desc: 'Ikuti sesi Blind Game terbuka sesuai level kemampuanmu dan bertemu pemain baru di Surabaya.', img: '/assets/img/futsal-indoor.jpg' }
+      ];
+      var track = document.getElementById('slide-track'), dots = document.getElementById('slide-dots'), car = document.getElementById('carousel');
+      track.innerHTML = slides.map(function (s, i) {
+        return '<div class="relative w-full h-full shrink-0" role="group" aria-roledescription="slide" aria-label="' + (i + 1) + ' dari ' + slides.length + '">' +
+          '<img src="' + s.img + '" alt="" draggable="false" class="absolute inset-0 w-full h-full object-cover">' +
+          '<div class="absolute inset-0 bg-gradient-to-t from-light-primary via-light-primary/60 to-light-primary/10"></div>' +
+          '<div class="absolute inset-x-0 bottom-0 p-gutter-xl pb-16 flex flex-col gap-gutter-md text-light-on-primary max-w-xl">' +
+            '<span class="self-start px-3 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md">' + C.esc(s.badge) + '</span>' +
+            '<h2 class="font-display text-display-lg text-balance">' + C.esc(s.title) + '</h2>' +
+            '<p class="font-body text-body-lg text-light-on-primary-container">' + C.esc(s.desc) + '</p>' +
+          '</div></div>';
+      }).join('');
+      dots.innerHTML = slides.map(function (_, i) { return '<button type="button" role="tab" data-dot="' + i + '" aria-label="Slide ' + (i + 1) + '" class="h-2 rounded-full transition-all duration-surface-enter"></button>'; }).join('');
+      var cur = 0, timer = null;
+      function go(i) {
+        cur = (i + slides.length) % slides.length;
+        track.style.transform = 'translateX(' + (-cur * 100) + '%)';
+        dots.querySelectorAll('[data-dot]').forEach(function (d, k) {
+          d.className = 'h-2 rounded-full transition-all duration-surface-enter ' + (k === cur ? 'w-8 bg-light-secondary-container' : 'w-2 bg-light-on-primary/50 hover:bg-light-on-primary/80');
+          d.setAttribute('aria-selected', String(k === cur));
+        });
+      }
+      function auto() { clearInterval(timer); timer = setInterval(function () { go(cur + 1); }, 5500); }
+      document.getElementById('slide-prev').addEventListener('click', function () { go(cur - 1); auto(); });
+      document.getElementById('slide-next').addEventListener('click', function () { go(cur + 1); auto(); });
+      dots.addEventListener('click', function (e) { var d = e.target.closest('[data-dot]'); if (d) { go(+d.getAttribute('data-dot')); auto(); } });
+      // Geser dengan mouse / sentuh
+      var startX = null, dx = 0;
+      car.addEventListener('pointerdown', function (e) { if (e.target.closest('button,a')) return; startX = e.clientX; dx = 0; track.classList.add('dragging'); car.setPointerCapture(e.pointerId); clearInterval(timer); });
+      car.addEventListener('pointermove', function (e) { if (startX === null) return; dx = e.clientX - startX; track.style.transform = 'translateX(calc(' + (-cur * 100) + '% + ' + dx + 'px))'; });
+      function end() { if (startX === null) return; track.classList.remove('dragging'); var w = car.offsetWidth; go(Math.abs(dx) > w * 0.15 ? cur + (dx < 0 ? 1 : -1) : cur); startX = null; auto(); }
+      car.addEventListener('pointerup', end); car.addEventListener('pointercancel', end);
+      car.addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft') go(cur - 1); if (e.key === 'ArrowRight') go(cur + 1); });
+      go(0); auto();
+
+      // ---------- Tab Masuk / Daftar dengan animasi geser ----------
+      var mode = 'login';
+      var tLogin = document.getElementById('tab-login'), tReg = document.getElementById('tab-register');
+      var ind = document.getElementById('tab-indicator'), atrack = document.getElementById('auth-track'), vp = document.getElementById('auth-viewport');
+      var pLogin = document.getElementById('panel-login'), pReg = document.getElementById('panel-register');
+      function fitHeight() { vp.style.height = (mode === 'login' ? pLogin : pReg).offsetHeight + 'px'; }
+      function setMode(m, focus) {
+        mode = m; var reg = m === 'register';
+        ind.style.transform = reg ? 'translateX(100%)' : 'translateX(0)';
+        atrack.style.transform = reg ? 'translateX(-50%)' : 'translateX(0)';
+        tLogin.setAttribute('aria-selected', String(!reg)); tReg.setAttribute('aria-selected', String(reg));
+        tLogin.classList.toggle('text-light-on-primary', !reg); tLogin.classList.toggle('text-light-on-surface-variant', reg);
+        tReg.classList.toggle('text-light-on-primary', reg); tReg.classList.toggle('text-light-on-surface-variant', !reg);
+        pLogin.inert = reg; pReg.inert = !reg;
+        document.getElementById('auth-heading').textContent = reg ? 'Buat Akun Baru' : 'Masuk ke Akunmu';
+        document.getElementById('auth-sub').textContent = reg ? 'Gratis. Booking lapangan dan gabung Blind Game di Surabaya.' : 'Pesan lapangan dan kelola jadwal mainmu di Surabaya.';
+        document.getElementById('google-label').textContent = reg ? 'Daftar dengan Google' : 'Masuk dengan Google';
+        hideMsg('auth-msg'); fitHeight();
+        if (focus) setTimeout(function () { (reg ? pReg : pLogin).querySelector('input').focus({ preventScroll: true }); }, 420);
+        try { history.replaceState(null, '', reg ? '?mode=register' : location.pathname); } catch (e) {}
+      }
+      tLogin.addEventListener('click', function () { setMode('login', true); });
+      tReg.addEventListener('click', function () { setMode('register', true); });
+      document.querySelector('[role=tablist][aria-label="Pilih masuk atau daftar"]').addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { var r = mode === 'login'; setMode(r ? 'register' : 'login'); (r ? tReg : tLogin).focus(); }
+      });
+      window.addEventListener('resize', fitHeight);
+      document.querySelectorAll('[data-toggle-pw]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var inp = b.parentNode.querySelector('input'); var show = inp.type === 'password';
+          inp.type = show ? 'text' : 'password';
+          b.querySelector('span').textContent = show ? 'visibility_off' : 'visibility';
+          b.setAttribute('aria-label', show ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+        });
+      });
+
+      // ---------- Pesan ----------
+      function showMsg(id, text, kind) {
+        var el = document.getElementById(id);
+        el.className = 'px-4 py-3 rounded-md font-body text-body-md fade-in ' + (kind === 'ok' ? 'bg-success-container text-on-success-container' : kind === 'info' ? 'bg-info-container text-on-info-container' : 'bg-light-error-container text-light-on-error-container');
+        el.textContent = text; fitHeight();
+      }
+      function hideMsg(id) { var el = document.getElementById(id); el.className = 'hidden'; el.textContent = ''; }
+      function translate(err) {
+        var m = String((err && (err.message || err.error_description)) || err || '');
+        if (/provider is not enabled|Unsupported provider/i.test(m)) return 'Login Google belum diaktifkan di Supabase. Pemilik proyek perlu mengaktifkannya di Authentication → Sign In / Providers → Google.';
+        if (/Invalid login credentials/i.test(m)) return 'Email atau kata sandi salah.';
+        if (/Email not confirmed/i.test(m)) return 'Email belum diverifikasi. Buka tautan di email verifikasi kamu dulu.';
+        if (/already registered|already been registered/i.test(m)) return 'Email ini sudah terdaftar. Silakan masuk.';
+        if (/rate limit|too many/i.test(m)) return 'Terlalu banyak percobaan. Coba lagi beberapa menit lagi.';
+        if (/Password should be at least/i.test(m)) return 'Kata sandi minimal 8 karakter.';
+        if (/Failed to fetch|NetworkError|Gagal memuat/i.test(m)) return 'Tidak bisa terhubung ke server. Periksa koneksi internetmu.';
+        return m || 'Terjadi kesalahan. Coba lagi.';
+      }
+      function busy(form, on) { var b = form.querySelector('[type=submit]'); b.disabled = on; if (on) { b.dataset.label = b.textContent; b.textContent = 'Memproses…'; } else if (b.dataset.label) b.textContent = b.dataset.label; }
+      function validate(form) {
+        for (var i = 0; i < form.elements.length; i++) {
+          var el = form.elements[i];
+          if (el.willValidate && !el.checkValidity()) {
+            el.focus();
+            if (el.type === 'checkbox') return 'Centang persetujuan Syarat & Ketentuan dulu.';
+            if (el.type === 'email') return 'Masukkan alamat email yang valid.';
+            if (el.name === 'password') return 'Kata sandi minimal 8 karakter.';
+            return 'Lengkapi semua kolom.';
+          }
         }
+        return null;
       }
 
-      tabLogin.addEventListener('click', function () { setMode('login'); });
-      tabRegister.addEventListener('click', function () { setMode('register'); });
-
-      document.getElementById('toggle-pass').addEventListener('click', function () {
-        const inp = document.getElementById('input-pass');
-        inp.type = inp.type === 'password' ? 'text' : 'password';
-      });
-
-      document.getElementById('auth-form').addEventListener('submit', function (e) {
-        e.preventDefault();
-        if (mode === 'login') {
-          window.location.href = '../customer-home/Beranda.html';
-        } else {
-          document.getElementById('verify-email-label').textContent = document.getElementById('input-email').value;
-          document.getElementById('auth-main').classList.add('hidden');
-          document.getElementById('view-verify').classList.remove('hidden');
-          document.getElementById('view-verify').classList.add('flex');
-        }
-      });
-
+      // ---------- View ----------
+      function show(id) {
+        ['view-auth', 'view-verify', 'view-forgot', 'view-newpass'].forEach(function (v) {
+          var el = document.getElementById(v); var on = v === id;
+          el.classList.toggle('hidden', !on); if (v !== 'view-auth') el.classList.toggle('flex', on);
+          if (on) { el.classList.remove('fade-in'); void el.offsetWidth; el.classList.add('fade-in'); }
+        });
+        if (id === 'view-auth') fitHeight();
+      }
+      document.querySelectorAll('[data-back]').forEach(function (b) { b.addEventListener('click', function () { show('view-auth'); setMode('login'); }); });
       document.getElementById('open-forgot').addEventListener('click', function () {
-        document.getElementById('auth-main').classList.add('hidden');
-        document.getElementById('view-forgot').classList.remove('hidden');
-        document.getElementById('view-forgot').classList.add('flex');
+        var em = pLogin.elements.email.value; if (em) document.getElementById('forgot-form').elements.email.value = em;
+        hideMsg('forgot-msg'); show('view-forgot');
       });
 
-      document.getElementById('cancel-forgot').addEventListener('click', function () {
-        document.getElementById('view-forgot').classList.add('hidden');
-        document.getElementById('auth-main').classList.remove('hidden');
+      // ---------- Supabase Auth ----------
+      pLogin.addEventListener('submit', function (e) {
+        e.preventDefault(); var v = validate(pLogin); if (v) return showMsg('auth-msg', v);
+        busy(pLogin, true); hideMsg('auth-msg');
+        C.client().then(function (c) { return c.auth.signInWithPassword({ email: pLogin.elements.email.value.trim(), password: pLogin.elements.password.value }); })
+          .then(function (r) { if (r.error) throw r.error; location.href = HOME; })
+          .catch(function (err) { showMsg('auth-msg', translate(err)); busy(pLogin, false); });
+      });
+      pReg.addEventListener('submit', function (e) {
+        e.preventDefault(); var v = validate(pReg); if (v) return showMsg('auth-msg', v);
+        busy(pReg, true); hideMsg('auth-msg');
+        var email = pReg.elements.email.value.trim();
+        C.client().then(function (c) {
+          return c.auth.signUp({ email: email, password: pReg.elements.password.value, options: { data: { full_name: pReg.elements.name.value.trim() }, emailRedirectTo: HOME } });
+        }).then(function (r) {
+          if (r.error) throw r.error;
+          if (r.data && r.data.session) { location.href = HOME; return; }       // konfirmasi email dimatikan
+          if (r.data && r.data.user && r.data.user.identities && r.data.user.identities.length === 0) throw new Error('already registered');
+          document.getElementById('verify-email').textContent = email; show('view-verify'); busy(pReg, false);
+        }).catch(function (err) { showMsg('auth-msg', translate(err)); busy(pReg, false); });
+      });
+      document.getElementById('google-btn').addEventListener('click', function () {
+        var b = this; b.disabled = true; hideMsg('auth-msg');
+        C.client().then(function (c) { return c.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: HOME, skipBrowserRedirect: true, queryParams: { prompt: 'select_account' } } }); })
+          .then(function (r) {
+            if (r.error) throw r.error;
+            var url = r.data.url;
+            // Cek dulu: bila provider aktif Supabase membalas redirect ke Google; bila belum, JSON error 400.
+            return fetch(url, { redirect: 'manual' }).then(function (res) {
+              if (res.type === 'opaqueredirect' || (res.status >= 300 && res.status < 400) || res.status === 0) { location.href = url; return; }
+              return res.json().catch(function () { return {}; }).then(function (j) { throw new Error(j.msg || j.error_description || ('HTTP ' + res.status)); });
+            }, function () { location.href = url; });
+          })
+          .catch(function (err) { showMsg('auth-msg', translate(err)); b.disabled = false; });
+      });
+      var fForm = document.getElementById('forgot-form');
+      fForm.addEventListener('submit', function (e) {
+        e.preventDefault(); var v = validate(fForm); if (v) return showMsg('forgot-msg', v);
+        busy(fForm, true);
+        C.client().then(function (c) { return c.auth.resetPasswordForEmail(fForm.elements.email.value.trim(), { redirectTo: location.origin + '/customer-auth/Auth.html?mode=reset' }); })
+          .then(function (r) { if (r.error) throw r.error; showMsg('forgot-msg', 'Tautan reset sudah dikirim. Cek kotak masuk (dan folder spam) email kamu.', 'ok'); })
+          .catch(function (err) { showMsg('forgot-msg', translate(err)); })
+          .then(function () { busy(fForm, false); });
+      });
+      var nForm = document.getElementById('newpass-form');
+      nForm.addEventListener('submit', function (e) {
+        e.preventDefault(); var v = validate(nForm); if (v) return showMsg('newpass-msg', v);
+        busy(nForm, true);
+        C.client().then(function (c) { return c.auth.updateUser({ password: nForm.elements.password.value }); })
+          .then(function (r) { if (r.error) throw r.error; showMsg('newpass-msg', 'Kata sandi diperbarui. Mengalihkan…', 'ok'); setTimeout(function () { location.href = HOME; }, 900); })
+          .catch(function (err) { showMsg('newpass-msg', translate(err)); busy(nForm, false); });
       });
 
-      document.getElementById('back-to-login').addEventListener('click', function () {
-        document.getElementById('view-verify').classList.add('hidden');
-        document.getElementById('auth-main').classList.remove('hidden');
-        setMode('login');
-      });
-
-      document.getElementById('reset-form').addEventListener('submit', function (e) {
-        e.preventDefault();
-        document.getElementById('view-forgot').classList.add('hidden');
-        document.getElementById('auth-main').classList.remove('hidden');
-        setMode('login');
-      });
+      // ---------- Status awal ----------
+      var params = new URLSearchParams(location.search);
+      setMode(params.get('mode') === 'register' ? 'register' : 'login');
+      if (params.get('mode') === 'reset') show('view-newpass');
+      var errDesc = params.get('error_description') || new URLSearchParams(location.hash.slice(1)).get('error_description');
+      if (errDesc) showMsg('auth-msg', translate(errDesc));
+      C.client().then(function (c) {
+        c.auth.onAuthStateChange(function (ev) { if (ev === 'PASSWORD_RECOVERY') show('view-newpass'); });
+        return c.auth.getSession();
+      }).then(function (r) {
+        var s = r && r.data && r.data.session;
+        if (s && params.get('mode') !== 'reset') showMsg('auth-msg', 'Kamu sudah masuk sebagai ' + (s.user.email || 'pengguna') + '. Buka Beranda atau masuk dengan akun lain.', 'info');
+      }).catch(function () {});
     })();
   </script>
-
-
 </body></html>
