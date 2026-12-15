@@ -448,6 +448,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         return '<img src="' + esc(src) + '" alt="' + esc(alt) + '" loading="lazy" class="' + cls + '" onerror="this.style.display=\'none\'">';
       }
 
+      function renderAll() {
       document.getElementById('sport-grid').innerHTML = sports.map(function (s) {
         return '<a href="customer-explore/CariLapangan.html?sport=' + encodeURIComponent(s.name) + '" class="group relative rounded-lg overflow-hidden border border-light-outline-variant aspect-[4/3] img-fallback">' +
           img(s.img, 'Lapangan ' + s.label, 'absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-surface-enter') +
@@ -504,6 +505,38 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       document.getElementById('photo-credits').innerHTML = 'Foto tambahan: ' + CREDITS.map(function (c) {
         return '<a class="underline hover:text-light-primary" href="' + COMMONS + 'File:' + encodeURIComponent(c.file) + '" target="_blank" rel="noopener">' + esc(c.label) + '</a>';
       }).join(', ') + ' — via Wikimedia Commons (lisensi & atribusi pembuat di halaman tiap file).';
+
+      }
+      renderAll();
+
+      // Data utama diambil dari Supabase; data di atas hanya cadangan jika Supabase tidak terjangkau.
+      var SUPABASE_URL = 'https://hochqqhgpwqkyyypldzt.supabase.co';
+      var SUPABASE_KEY = 'sb_publishable_uB4s3otfW5NFp9MYuRKcaQ_JoW_Qaau';
+      function sb(path) {
+        return fetch(SUPABASE_URL + '/rest/v1/' + path, { headers: { apikey: SUPABASE_KEY } })
+          .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+      }
+      Promise.all([
+        sb('sports?select=*&order=sort_order'),
+        sb('venues?select=*&order=sort_order'),
+        sb('blind_game_sessions?select=*&order=sort_order'),
+        sb('photo_credits?select=*')
+      ]).then(function (res) {
+        var sp = res[0], ve = res[1], se = res[2], cr = res[3];
+        if (!sp.length || !ve.length) return;
+        var bySlug = {}; sp.forEach(function (x) { bySlug[x.slug] = x; });
+        sports = sp.map(function (x) { return { name: x.name, label: x.label, icon: x.icon, img: x.image_url, note: x.note || '' }; });
+        venues = ve.map(function (x) {
+          return { id: x.id, name: x.name, area: x.area, distance: Number(x.distance_km), price: x.price_per_hour, rating: Number(x.rating),
+            sport: (bySlug[x.sport_slug] || {}).name || x.sport_slug, env: x.environment, img: x.image_url, courts: x.courts_note || '', facilities: x.facilities || [] };
+        });
+        sessions = se.map(function (x) {
+          return { title: x.title, sport: (bySlug[x.sport_slug] || {}).label || x.sport_slug, level: x.level, venue: x.venue_name, time: x.schedule_label,
+            joined: x.joined, max: x.max_players, price: x.price_per_person, status: x.status, host: x.host, img: x.image_url };
+        });
+        if (cr.length) CREDITS = cr.map(function (x) { return { label: x.label, file: x.commons_file }; });
+        renderAll();
+      }).catch(function (e) { console.warn('Supabase tidak terjangkau, memakai data bawaan.', e); });
 
       var code = document.getElementById('promo-code'), copied = document.getElementById('promo-copied');
       code.addEventListener('click', function () {
