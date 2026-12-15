@@ -1,5 +1,6 @@
 <!DOCTYPE html><html lang="id"><head>
   <meta charset="UTF-8">
+  <style id="courty-base-guard">html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}html,body{overflow-x:clip;max-width:100%}</style>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -318,9 +319,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           var ag = body.querySelector('[data-agree]'); if (ag) ag.onchange = function () { state.agree = ag.checked; body.querySelector('[data-confirm]').disabled = !ag.checked; };
           var cf = body.querySelector('[data-confirm]');
           if (cf) cf.onclick = function () {
-            cf.disabled = true; cf.textContent = 'Memproses…';
+            C.btnBusy(cf, true, 'Memproses…');
             C.cancelBooking(b, reasonText).then(function (res) { state.result = res; state.step = 4; draw(); loadAll(); })
-              .catch(function (e) { var er = body.querySelector('[data-err]'); er.textContent = e.message; er.classList.remove('hidden'); cf.disabled = false; cf.textContent = 'Batalkan booking'; });
+              .catch(function (e) { var er = body.querySelector('[data-err]'); er.textContent = e.message; er.classList.remove('hidden'); C.btnBusy(cf, false); });
           };
         }
         draw();
@@ -345,10 +346,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         }
         function own(t) { return st.date === b.play_date && String(t.court_id) === String(b.court_id) && t.start_hour === b.start_hour && t.hours === b.hours; }
         function free(court, h) {
-          for (var k = 0; k < b.hours; k++) {
-            if (st.taken.some(function (t) { return !own(t) && String(t.court_id) === String(court.id) && h + k >= t.start_hour && h + k < t.start_hour + t.hours; })) return false;
-          }
-          return new Date(st.date + 'T' + String(h).padStart(2, '0') + ':00:00+07:00') > new Date(Date.now() + 3600000);
+          if (st.taken.some(function (t) { return !own(t) && String(t.court_id) === String(court.id) && h < t.start_hour + t.hours && t.start_hour < h + b.hours; })) return false;
+          return C.startDate({ play_date: st.date, start_hour: h }) > new Date(Date.now() + 3600000);
         }
         function load() { return C.bookedSlots(b.venue_id, st.date).then(function (t) { st.taken = t; draw(); }); }
         function quote() { var diff = st.court && st.start != null ? Math.max(0, C.courtSubtotal(st.court, st.venue, st.start, b.hours) - b.subtotal) : 0; return { fee: pol.fee, diff: diff, extra: pol.fee + diff }; }
@@ -374,7 +373,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             function dim(y, m) { return new Date(y, m, 0).getDate(); }
             var dayOpts = ''; for (var d = 1; d <= dim(p[0], p[1]); d++) { var iso = p[0] + '-' + String(p[1]).padStart(2, '0') + '-' + String(d).padStart(2, '0'); dayOpts += '<option value="' + d + '"' + (d === p[2] ? ' selected' : '') + (iso < minD || iso > maxD ? ' disabled' : '') + '>' + d + '</option>'; }
             var monOpts = MONTHS.map(function (n, i) { var first = p[0] + '-' + String(i + 1).padStart(2, '0') + '-01', last = p[0] + '-' + String(i + 1).padStart(2, '0') + '-' + dim(p[0], i + 1); return '<option value="' + (i + 1) + '"' + (i + 1 === p[1] ? ' selected' : '') + (last < minD || first > maxD ? ' disabled' : '') + '>' + n + '</option>'; }).join('');
-            var hrs = []; for (var h = 6; h + b.hours <= 24; h++) hrs.push(h);
+            var hrs = []; for (var h = 6; h + b.hours <= 24; h += 0.5) hrs.push(h);
             body.innerHTML = stepper() +
               '<div class="grid lg:grid-cols-2 gap-gutter-lg"><div class="flex flex-col gap-gutter-md">' +
                 '<div><p class="font-label text-label-lg mb-1">Tanggal baru</p><div class="grid grid-cols-[1fr_1.4fr_1.1fr] gap-2">' +
@@ -399,7 +398,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             }
             ['[data-dd]', '[data-dm]', '[data-dy]'].forEach(function (k) { body.querySelector(k).onchange = setDate; });
             body.querySelectorAll('[data-c]').forEach(function (x) { x.onclick = function () { st.court = st.courts.filter(function (c) { return String(c.id) === x.getAttribute('data-c'); })[0]; st.start = null; draw(); }; });
-            body.querySelectorAll('[data-h]:not([disabled])').forEach(function (x) { x.onclick = function () { st.start = +x.getAttribute('data-h'); draw(); }; });
+            body.querySelectorAll('[data-h]:not([disabled])').forEach(function (x) { x.onclick = function () { st.start = parseFloat(x.getAttribute('data-h')); draw(); }; });
           } else if (st.step === 3) {
             body.innerHTML = stepper() +
               '<div class="grid sm:grid-cols-2 gap-gutter-sm font-body text-body-md">' +
@@ -416,9 +415,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             var ag = body.querySelector('[data-agree]'); ag.onchange = function () { st.agree = ag.checked; body.querySelector('[data-confirm]').disabled = !ag.checked; };
             var cf = body.querySelector('[data-confirm]');
             cf.onclick = function () {
-              cf.disabled = true; cf.textContent = 'Memproses…';
+              C.btnBusy(cf, true, 'Memproses…');
               C.rescheduleBooking(b, st.court, st.date, st.start).then(function (res) { st.result = res; st.step = 4; draw(); loadAll(); })
-                .catch(function (e) { var er = body.querySelector('[data-err]'); er.textContent = e.message; er.classList.remove('hidden'); cf.disabled = false; cf.textContent = 'Coba lagi'; });
+                .catch(function (e) { var er = body.querySelector('[data-err]'); er.textContent = e.message; er.classList.remove('hidden'); C.btnBusy(cf, false); });
             };
           } else {
             body.innerHTML = '<div class="flex flex-col items-center text-center gap-gutter-md"><span class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-success-container text-success"><span class="material-symbols-outlined text-[32px]" aria-hidden="true">event_available</span></span>' +
@@ -455,7 +454,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           render();
         }).catch(function (e) { document.getElementById('list').innerHTML = '<p class="text-light-error">Gagal memuat booking: ' + esc(e.message) + '</p>'; });
       }
-      document.getElementById('list').innerHTML = '<p class="lg:col-span-2 text-center py-12 font-body text-body-md text-light-on-surface-variant">Memuat booking…</p>';
+      document.getElementById('list').innerHTML = '<div class="lg:col-span-2">' + C.loaderBlock('Memuat booking') + '</div>';
       loadAll().then(function () { var id = P.get('cancel'), rs = P.get('reschedule'); if (id) { tab = 'upcoming'; render(); openCancel(byId(id)); } else if (rs) { tab = 'upcoming'; render(); openReschedule(byId(rs)); } });
     })();
   </script>

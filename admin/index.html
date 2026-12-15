@@ -1,5 +1,6 @@
 <!DOCTYPE html><html lang="id"><head>
   <meta charset="UTF-8">
+  <style id="courty-base-guard">html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}html,body{overflow-x:clip;max-width:100%}</style>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -223,10 +224,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         return Promise.all([
           sb.from('venues').select('*').eq('id', state.venueId).single(),
           sb.from('courts').select('*').eq('venue_id', state.venueId).order('sort_order'),
-          sb.from('bookings').select('*,courts(name)').eq('venue_id', state.venueId).gte('play_date', C.todayISO(-30)).order('play_date').order('start_hour')
+          sb.from('bookings').select('*,courts(name)').eq('venue_id', state.venueId).gte('play_date', C.todayISO(-30)).order('play_date').order('start_hour').order('start_minute')
         ]).then(function (r) {
           r.forEach(function (x) { if (x.error) throw x.error; });
-          V = r[0].data; courts = r[1].data; bookings = r[2].data;
+          V = r[0].data; courts = r[1].data; bookings = r[2].data.map(C.normBooking);
           document.getElementById('venue-name').textContent = V.name;
           document.getElementById('public-link').href = '/customer-venue/DetailVenue.html?venue=' + encodeURIComponent(V.id);
         });
@@ -276,24 +277,34 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         var h = hoursOf(V), span = h[1] - h[0], dayB = bookings.filter(function (b) { return b.play_date === state.date && live(b); });
         var cols = courts.filter(function (c) { return c.is_active; }), isToday = state.date === C.todayISO(0);
         var nowH = (function () { var d = new Date(Date.now() + 7 * 3600e3); return d.getUTCHours() + d.getUTCMinutes() / 60; })();
-        function pct(x) { return ((x - h[0]) / span * 100).toFixed(3) + '%'; }
+        var PX = 76, W = span * PX;   // 76 px per jam: setiap jam & setengah jam terbaca jelas
+        function px(x) { return Math.round((x - h[0]) * PX); }
         function tone(b) { return b.status === 'checked_in' ? 'bg-success text-white' : b.status === 'completed' ? 'bg-light-surface-container-highest text-light-on-surface' : 'bg-light-primary text-light-on-primary'; }
         var bookedHours = dayB.reduce(function (a, b) { return a + b.hours; }, 0), cap = Math.max(1, cols.length * span);
-        var ruler = ''; for (var x = h[0]; x <= h[1]; x += 2) ruler += '<span class="absolute -translate-x-1/2 font-mono text-[11px] text-light-on-surface-variant" style="left:' + pct(x) + '">' + C.hourLabel(x % 24) + '</span>';
-        var nightBand = V.night_start != null && V.night_start < h[1] ? '<span class="absolute inset-y-0 bg-info-container/40" style="left:' + pct(Math.max(h[0], V.night_start)) + ';right:0" aria-hidden="true"></span>' : '';
-        var nowLine = isToday && nowH > h[0] && nowH < h[1] ? '<span class="absolute -top-1 -bottom-1 w-0.5 bg-light-error rounded-full z-10" style="left:' + pct(nowH) + '"><span class="absolute -top-1 -left-[3px] w-2 h-2 rounded-full bg-light-error"></span></span>' : '';
+        var ns = V.night_start == null ? 18 : V.night_start;
+        var grid = '';
+        for (var x = h[0]; x <= h[1]; x += 0.5) grid += '<span class="absolute top-0 bottom-0 ' + (x % 1 ? 'border-l border-dashed border-light-outline-variant/60' : 'border-l border-light-outline-variant') + '" style="left:' + px(x) + 'px" aria-hidden="true"></span>';
+        var ruler = '';
+        for (var y = h[0]; y < h[1]; y++) ruler += '<span class="absolute top-0 h-full flex items-end pb-1 border-l ' + (y >= ns ? 'border-info/40' : 'border-light-outline-variant') + '" style="left:' + px(y) + 'px;width:' + PX + 'px">' +
+          '<span class="pl-1.5 font-mono text-[12px] font-semibold ' + (y >= ns ? 'text-info' : 'text-light-on-surface') + '">' + C.hourLabel(y) + '</span>' +
+          '<span class="absolute bottom-1 font-mono text-[10px] text-light-on-surface-variant" style="left:' + (PX / 2 + 3) + 'px">:30</span></span>';
+        var nowX = isToday && nowH > h[0] && nowH < h[1] ? px(nowH) : null;
         var lanes = cols.map(function (c) {
-          var mine = dayB.filter(function (b) { return b.court_id === c.id; }), used = mine.reduce(function (a, b) { return a + b.hours; }, 0);
-          return '<div class="grid grid-cols-[150px_1fr] gap-gutter-md items-center py-3">' +
-            '<div class="flex items-center gap-2 min-w-0">' + (c.image_url ? '<img src="' + esc(c.image_url) + '" alt="" class="w-10 h-10 rounded-md object-cover shrink-0">' : '<span class="w-10 h-10 rounded-md bg-light-surface-container shrink-0"></span>') +
+          var mine = dayB.filter(function (b) { return b.court_id === c.id; }).sort(function (a, b) { return a.start_hour - b.start_hour; }), used = mine.reduce(function (a, b) { return a + b.hours; }, 0);
+          return '<div class="flex border-t border-light-outline-variant">' +
+            '<div class="sticky left-0 z-20 w-[170px] shrink-0 bg-light-surface-container-lowest flex items-center gap-2 px-3 py-2 border-r border-light-outline-variant">' + (c.image_url ? '<img src="' + esc(c.image_url) + '" alt="" class="w-10 h-10 rounded-md object-cover shrink-0">' : '<span class="w-10 h-10 rounded-md bg-light-surface-container shrink-0"></span>') +
               '<span class="min-w-0"><span class="block font-label text-label-lg truncate">' + esc(c.name) + '</span><span class="block font-label text-label-sm text-light-on-surface-variant">' + used + ' / ' + span + ' jam terisi</span></span></div>' +
-            '<div class="relative h-12 rounded-full bg-light-surface-container-low overflow-hidden">' + nightBand +
-              (isToday ? '<span class="absolute inset-y-0 left-0 bg-light-on-surface/[0.06]" style="width:' + pct(Math.min(h[1], Math.max(h[0], nowH))) + '" aria-hidden="true"></span>' : '') +
+            '<div data-lane="' + c.id + '" class="relative h-[68px] shrink-0" style="width:' + W + 'px">' + grid +
+              (ns < h[1] ? '<span class="absolute inset-y-0 bg-info-container/30" style="left:' + px(Math.max(h[0], ns)) + 'px;right:0" aria-hidden="true"></span>' : '') +
+              (nowX != null ? '<span class="absolute inset-y-0 left-0 bg-light-on-surface/[0.05]" style="width:' + nowX + 'px" aria-hidden="true"></span>' : '') +
               mine.map(function (b) {
-                return '<button type="button" data-b="' + b.id + '" title="' + esc((b.customer_name || 'Pelanggan') + ' • ' + C.hourLabel(b.start_hour) + '–' + C.hourLabel(b.start_hour + b.hours)) + '" class="absolute top-1 bottom-1 rounded-full px-3 flex items-center gap-2 overflow-hidden shadow-sm hover:brightness-110 focus-visible:ring-2 ring-offset-1 ring-light-primary ' + tone(b) + '" style="left:calc(' + pct(b.start_hour) + ' + 2px);width:calc(' + (b.hours / span * 100).toFixed(3) + '% - 4px)">' +
-                  '<span class="w-6 h-6 rounded-full bg-white/25 flex items-center justify-center font-label text-[10px] shrink-0">' + esc((b.customer_name || 'P').split(' ').map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase()) + '</span>' +
-                  '<span class="min-w-0 text-left leading-tight' + (b.hours < 2 ? ' hidden 2xl:block' : '') + '"><span class="block font-label text-label-sm truncate">' + esc(b.customer_name || 'Pelanggan') + '</span><span class="block font-mono text-[10px] opacity-80 truncate">' + C.hourLabel(b.start_hour) + '–' + C.hourLabel(b.start_hour + b.hours) + '</span></span></button>';
-              }).join('') + nowLine + '</div></div>';
+                var t = C.hourLabel(b.start_hour) + '–' + C.hourLabel(b.start_hour + b.hours);
+                return '<button type="button" data-b="' + b.id + '" title="' + esc((b.customer_name || 'Pelanggan') + ' • ' + t + ' • ' + b.code) + '" class="absolute top-2 bottom-2 z-10 rounded-lg px-2.5 flex flex-col justify-center text-left overflow-hidden shadow-sm hover:brightness-110 hover:shadow-md focus-visible:ring-2 ring-offset-1 ring-light-primary ' + tone(b) + '" style="left:' + (px(b.start_hour) + 2) + 'px;width:' + (b.hours * PX - 4) + 'px">' +
+                  (b.hours < 2 ? '<span class="font-mono text-[12px] font-semibold leading-tight">' + C.hourLabel(b.start_hour) + '</span><span class="font-mono text-[10px] leading-tight opacity-90">s/d ' + C.hourLabel(b.start_hour + b.hours) + '</span>'
+                    : '<span class="font-mono text-[12px] font-semibold leading-tight whitespace-nowrap">' + t + '</span><span class="font-label text-[11px] leading-tight truncate opacity-90">' + esc(b.customer_name || 'Pelanggan') + '</span>') + '</button>';
+              }).join('') +
+              (nowX != null ? '<span class="absolute -top-px -bottom-px w-0.5 bg-light-error z-10" style="left:' + nowX + 'px" aria-hidden="true"></span>' : '') +
+              '<span data-guide class="hidden absolute top-0 bottom-0 w-px bg-light-primary pointer-events-none"></span></div></div>';
         }).join('');
         var sorted = dayB.slice().sort(function (a, b) { return a.start_hour - b.start_hour; });
         function grp(title, list, icon) {
@@ -314,16 +325,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           '<div class="flex flex-wrap items-center gap-gutter-sm mb-gutter-md">' +
             '<div class="flex gap-2 overflow-x-auto pb-1 flex-1 min-w-0 [scrollbar-width:none]">' + dayStrip + '</div>' +
             '<label class="inline-flex items-center gap-2 min-h-[40px] px-3 rounded-full border border-light-outline-variant bg-light-surface-container-lowest font-label text-label-md"><span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">calendar_month</span><input type="date" id="sch-date" value="' + state.date + '" class="p-0 border-0 bg-transparent font-label text-label-md focus:ring-0"></label></div>' +
-          '<div class="grid 2xl:grid-cols-[minmax(0,1fr)_340px] gap-gutter-lg items-start">' +
-            '<section class="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-gutter-lg">' +
+          '<div class="grid grid-cols-[minmax(0,1fr)] 2xl:grid-cols-[minmax(0,1fr)_340px] gap-gutter-lg items-start">' +
+            '<section class="min-w-0 bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-gutter-lg">' +
               '<div class="flex flex-wrap items-end justify-between gap-2 mb-gutter-md"><div><h2 class="font-title text-title-lg">' + new Date(state.date + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + '</h2>' +
                 '<p class="font-body text-body-md text-light-on-surface-variant">' + dayB.length + ' booking • okupansi ' + Math.round(bookedHours / cap * 100) + '%</p></div>' +
                 '<div class="flex flex-wrap gap-3 font-label text-label-sm text-light-on-surface-variant"><span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-light-primary"></span>Terkonfirmasi</span><span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-success"></span>Check-in</span><span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-light-surface-container-highest"></span>Selesai</span><span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-info-container"></span>Jam tarif malam</span>' + (isToday ? '<span class="inline-flex items-center gap-1"><span class="w-0.5 h-3 bg-light-error"></span>Sekarang</span>' : '') + '</div></div>' +
-              '<div class="overflow-x-auto"><div class="min-w-[620px]">' +
-                '<div class="grid grid-cols-[150px_1fr] gap-gutter-md"><span></span><div class="relative h-5">' + ruler + '</div></div>' +
-                '<div class="divide-y divide-light-outline-variant">' + (lanes || '<p class="py-gutter-lg text-center font-body text-body-md text-light-on-surface-variant">Belum ada lapangan aktif. Tambahkan foto lapangan agar bisa diaktifkan.</p>') + '</div>' +
-              '</div></div>' +
-              '<p class="mt-gutter-sm font-body text-label-md text-light-on-surface-variant">Klik pil booking untuk check-in, menandai selesai, atau membatalkan.</p></section>' +
+              '<div class="relative overflow-x-auto rounded-lg border border-light-outline-variant" id="tl-scroll"><div style="width:' + (W + 170) + 'px">' +
+                '<div class="flex bg-light-surface-container-lowest"><div class="sticky left-0 z-30 w-[170px] shrink-0 bg-light-surface-container-lowest border-r border-light-outline-variant px-3 flex items-end pb-1 font-label text-label-sm text-light-on-surface-variant">Lapangan / Jam</div><div class="relative h-9 shrink-0" style="width:' + W + 'px">' + ruler + '</div></div>' +
+                (lanes || '<p class="py-gutter-lg text-center font-body text-body-md text-light-on-surface-variant">Belum ada lapangan aktif. Tambahkan foto lapangan agar bisa diaktifkan.</p>') +
+              '</div><span id="tl-tip" class="hidden absolute z-40 px-2 py-0.5 rounded-md bg-light-inverse-surface text-light-inverse-on-surface font-mono text-[11px] whitespace-nowrap pointer-events-none"></span></div>' +
+              '<p class="mt-gutter-sm font-body text-label-md text-light-on-surface-variant">Arahkan kursor ke baris lapangan untuk melihat jam tepatnya (per 30 menit). Klik pil booking untuk check-in, menandai selesai, atau membatalkan.</p></section>' +
             '<aside class="grid sm:grid-cols-2 2xl:grid-cols-1 gap-gutter-md content-start"><h2 class="sm:col-span-2 2xl:col-span-1 font-title text-title-md">Agenda</h2>' +
               (sorted.length ? grp('Sedang main', live_, 'sports_tennis') + grp('Berikutnya', next_, 'schedule') + grp('Selesai / lewat', done_, 'task_alt')
                 : '<div class="p-gutter-lg rounded-xl border border-dashed border-light-outline text-center"><span class="material-symbols-outlined text-[36px] text-light-on-surface-variant" aria-hidden="true">event_available</span><p class="font-body text-body-md text-light-on-surface-variant">Belum ada booking di tanggal ini.</p></div>') +
@@ -331,11 +342,28 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         main.querySelectorAll('[data-day]').forEach(function (b) { b.onclick = function () { state.date = b.getAttribute('data-day'); ensureRange().then(route); }; });
         var act = main.querySelector('[data-day].bg-light-primary'); if (act) act.scrollIntoView({ block: 'nearest', inline: 'center' });
         document.getElementById('sch-date').onchange = function (e) { state.date = e.target.value || C.todayISO(0); ensureRange().then(route); };
+        var tip = document.getElementById('tl-tip'), sc = document.getElementById('tl-scroll');
+        main.querySelectorAll('[data-lane]').forEach(function (lane) {
+          var g = lane.querySelector('[data-guide]');
+          lane.addEventListener('mousemove', function (e) {
+            var r = lane.getBoundingClientRect(), t = h[0] + Math.floor((e.clientX - r.left) / PX * 2) / 2;
+            if (t < h[0] || t >= h[1]) return;
+            g.style.left = px(t) + 'px'; g.classList.remove('hidden');
+            var c = courts.filter(function (cc) { return String(cc.id) === lane.getAttribute('data-lane'); })[0];
+            var bk = dayB.filter(function (bb) { return bb.court_id === c.id && t >= bb.start_hour && t < bb.start_hour + bb.hours; })[0];
+            tip.textContent = c.name + ' • ' + C.hourLabel(t) + '–' + C.hourLabel(t + 0.5) + (bk ? ' • ' + (bk.customer_name || 'Terisi') : ' • kosong');
+            var sr = sc.getBoundingClientRect(); tip.style.left = Math.max(4, Math.min(sr.width - 230, e.clientX - sr.left + 12)) + 'px'; tip.style.top = Math.max(0, e.clientY - sr.top - 30) + 'px'; tip.classList.remove('hidden');
+          });
+          lane.addEventListener('mouseleave', function () { g.classList.add('hidden'); tip.classList.add('hidden'); });
+        });
+        // Gulir otomatis ke jam sekarang (hari ini) atau ke booking pertama.
+        var firstB = dayB.slice().sort(function (a, b) { return a.start_hour - b.start_hour; })[0], focusT = isToday ? nowH : firstB ? firstB.start_hour : null;
+        if (sc && focusT != null) sc.scrollLeft = Math.max(0, px(focusT) - (sc.clientWidth - 170) / 2);
         wireBookingButtons();
       }
       function ensureRange() {
         if (bookings.some(function (b) { return b.play_date === state.date; }) || state.date >= C.todayISO(-30)) return Promise.resolve();
-        return sb.from('bookings').select('*,courts(name)').eq('venue_id', state.venueId).eq('play_date', state.date).then(function (r) { if (!r.error) bookings = bookings.concat(r.data); });
+        return sb.from('bookings').select('*,courts(name)').eq('venue_id', state.venueId).eq('play_date', state.date).then(function (r) { if (!r.error) bookings = bookings.concat(r.data.map(C.normBooking)); });
       }
 
       // ---------- Detail booking + aksi ----------
@@ -361,7 +389,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           '</div>');
         function err(m) { var e = w.querySelector('[data-err]'); e.textContent = m; e.classList.remove('hidden'); }
         w.querySelectorAll('[data-act]').forEach(function (btn) {
-          btn.onclick = function () { btn.disabled = true; sb.rpc('admin_set_status', { p_id: b.id, p_status: btn.getAttribute('data-act') }).then(function (r) { if (r.error) throw r.error; Object.assign(b, r.data); C.closeLayer(); C.toast('Status diperbarui'); route(); }).catch(function (e) { err(e.message); btn.disabled = false; }); };
+          btn.onclick = function () { btn.disabled = true; sb.rpc('admin_set_status', { p_id: b.id, p_status: btn.getAttribute('data-act') }).then(function (r) { if (r.error) throw r.error; Object.assign(b, C.normBooking(r.data)); C.closeLayer(); C.toast('Status diperbarui'); route(); }).catch(function (e) { err(e.message); btn.disabled = false; }); };
         });
         var cb = w.querySelector('[data-cancel]');
         if (cb) cb.onclick = function () {
@@ -371,7 +399,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           var cf = w.querySelector('[data-cf]');
           cf.onsubmit = function (e) {
             e.preventDefault(); var btn = cf.querySelector('[type=submit]'); btn.disabled = true;
-            sb.rpc('cancel_booking', { p_id: b.id, p_reason: cf.r.value }).then(function (r) { if (r.error) throw r.error; Object.assign(b, r.data); C.closeLayer(); C.toast('Booking dibatalkan, refund ' + C.rp(r.data.refund_amount) + ' diproses'); route(); })
+            sb.rpc('cancel_booking', { p_id: b.id, p_reason: cf.r.value }).then(function (r) { if (r.error) throw r.error; Object.assign(b, C.normBooking(r.data)); C.closeLayer(); C.toast('Booking dibatalkan, refund ' + C.rp(r.data.refund_amount) + ' diproses'); route(); })
               .catch(function (er) { err(er.message); btn.disabled = false; });
           };
         };
@@ -437,7 +465,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       // ---------- Ulasan ----------
       var revF = 'all', reviewsCache = null;
       function reviewsView() {
-        main.innerHTML = '<p class="text-light-on-surface-variant">Memuat ulasan…</p>';
+        main.innerHTML = C.loaderBlock('Memuat ulasan');
         sb.from('reviews').select('*').eq('venue_id', state.venueId).order('created_at', { ascending: false }).then(function (r) {
           if (r.error) throw r.error; reviewsCache = r.data; drawReviewsAdmin();
         }).catch(function (e) { main.innerHTML = '<p class="text-light-error">' + esc(e.message) + '</p>'; });
@@ -525,7 +553,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           btn.onclick = function () {
             var cid = btn.getAttribute('data-cphoto'), c = courts.filter(function (x) { return String(x.id) === cid; })[0];
             pickFiles(false, function (files) {
-              btn.innerHTML = '<span class="font-label text-label-md">Mengunggah…</span>'; btn.disabled = true;
+              btn.innerHTML = C.loaderHTML('Mengunggah', 40); btn.disabled = true;
               var old = storagePath(c.image_url), first = !c.image_url;
               uploadPhoto(files[0], 'courts').then(function (up) { var u = { image_url: up.url }; if (first) u.is_active = true; return sb.from('courts').update(u).eq('id', cid).select().single(); })
                 .then(function (r) { if (r.error) throw r.error; Object.assign(c, r.data); if (old) sb.storage.from('courty-photos').remove([old]); C.toast(first ? c.name + ' sekarang tayang' : 'Foto ' + c.name + ' diganti'); courtsView(); })
@@ -636,7 +664,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       // ---------- Mulai ----------
       document.getElementById('nav').innerHTML = navHtml();
-      main.innerHTML = '<p class="text-center py-section text-light-on-surface-variant">Memuat…</p>';
+      main.innerHTML = C.loaderBlock('Memuat data venue');
       C.client().then(function (c) { sb = c; return c.auth.getSession(); }).then(function (r) {
         var s = r.data.session;
         if (!s) return gate('lock', 'Masuk sebagai pengelola venue', 'Panel ini khusus pemilik atau pengelola lapangan yang menyewakan venue di Courty.',

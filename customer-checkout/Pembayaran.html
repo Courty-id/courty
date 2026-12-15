@@ -1,5 +1,6 @@
 <!DOCTYPE html><html lang="id"><head>
   <meta charset="UTF-8">
+  <style id="courty-base-guard">html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}html,body{overflow-x:clip;max-width:100%}</style>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -274,18 +275,18 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         }, 1000);
         document.getElementById('change-btn').onclick = function () { clearInterval(timer); renderSummary(); };
         document.getElementById('paid-btn').onclick = function () {
-          var b = this; b.disabled = true; b.textContent = 'Memverifikasi pembayaran…';
+          var b = this; C.btnBusy(b, true, 'Memverifikasi pembayaran…');
           C.createBooking({ venue: V, court: court, date: order.date, start: order.start, hours: order.hours, method: S.method, promo: quote().error ? '' : S.promo })
             .then(function (bk) { return bk.local ? bk : C.findBooking(bk.id).then(function (x) { return x || bk; }); })
             .then(function (bk) { clearInterval(timer); try { history.replaceState(null, '', location.pathname + '?ticket=' + encodeURIComponent(bk.id)); } catch (e) {} renderTicket(bk, true); })
-            .catch(function (e) { var er = document.getElementById('pay-err'); er.textContent = e.message; er.classList.remove('hidden'); b.disabled = false; b.textContent = 'Coba lagi'; });
+            .catch(function (e) { var er = document.getElementById('pay-err'); er.textContent = e.message; er.classList.remove('hidden'); C.btnBusy(b, false); });
         };
       }
 
       // ================= 3. Tiket =================
       function ics(b, vname) {
-        var d = b.play_date.replace(/-/g, ''), s = String(b.start_hour).padStart(2, '0'), e = String(b.start_hour + b.hours).padStart(2, '0');
-        var body = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Courty//ID', 'BEGIN:VEVENT', 'UID:' + b.code + '@courty', 'DTSTART;TZID=Asia/Jakarta:' + d + 'T' + s + '0000', 'DTEND;TZID=Asia/Jakarta:' + d + 'T' + e + '0000',
+        var d = b.play_date.replace(/-/g, ''), s = C.hourLabel(b.start_hour).replace(':', ''), e = C.hourLabel(b.start_hour + b.hours).replace(':', '');
+        var body = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Courty//ID', 'BEGIN:VEVENT', 'UID:' + b.code + '@courty', 'DTSTART;TZID=Asia/Jakarta:' + d + 'T' + s + '00', 'DTEND;TZID=Asia/Jakarta:' + d + 'T' + e + '00',
           'SUMMARY:Main di ' + vname, 'DESCRIPTION:Kode booking ' + b.code, 'BEGIN:VALARM', 'TRIGGER:-PT2H', 'ACTION:DISPLAY', 'DESCRIPTION:Pengingat main', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
         var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([body], { type: 'text/calendar' })); a.download = 'courty-' + b.code + '.ics'; a.click();
       }
@@ -323,14 +324,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       }
 
       // ================= Start =================
-      view.innerHTML = '<p class="text-center py-12 font-body text-body-md text-light-on-surface-variant">Memuat…</p>';
+      view.innerHTML = C.loaderBlock('Menyiapkan pesanan');
       if (P.get('ticket') || P.get('mode') === 'ticket') {
         var id = P.get('ticket');
         (id ? C.findBooking(id) : C.myBookings().then(function (l) { return l.filter(function (b) { return C.bookingState(b) === 'upcoming'; }).sort(function (a, b) { return C.startDate(a) - C.startDate(b); })[0]; }))
           .then(function (b) { if (!b) return errorView(id ? 'Tiket tidak ditemukan.' : 'Belum ada booking mendatang.', '/customer-bookings/BookingSaya.html'); renderTicket(b, false); });
         return;
       }
-      order = { venue: P.get('venue'), court: P.get('court'), date: P.get('date'), start: parseInt(P.get('start'), 10), hours: parseInt(P.get('hours') || '1', 10) };
+      order = { venue: P.get('venue'), court: P.get('court'), date: P.get('date'), start: Math.round(parseFloat(P.get('start')) * 2) / 2, hours: parseInt(P.get('hours') || '1', 10) };
       if (!order.venue || !order.court || !order.date || isNaN(order.start)) return errorView('Pilih venue, lapangan, dan jam dulu.');
       Promise.all([C.getVenue(order.venue), C.getCourts(order.venue), C.session(), C.myBookings().catch(function () { return []; })]).then(function (r) {
         V = r[0]; court = (r[1] || []).filter(function (c) { return String(c.id) === String(order.court); })[0]; sess = r[2];

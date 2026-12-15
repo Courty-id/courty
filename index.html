@@ -1,5 +1,6 @@
 <!DOCTYPE html><html lang="id"><head>
   <meta charset="UTF-8">
+  <style id="courty-base-guard">html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}html,body{overflow-x:clip;max-width:100%}</style>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -167,7 +168,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     // Tautan verifikasi/login Supabase yang jatuh ke halaman utama: teruskan ke Beranda agar sesi selesai dibuat.
     (function () {
       var q = location.search, h = location.hash;
-      if (/[?&](code|error_description)=/.test(q) || /access_token=|error_description=/.test(h)) location.replace('/customer-home/Beranda.html' + q + h);
+      if (/[?&](code|error_description)=/.test(q) || /access_token=|error_description=/.test(h)) { location.replace('/customer-home/Beranda.html' + q + h); return; }
+      // Sudah pernah masuk dan memilih "Ingat saya": buka link utama langsung masuk ke aplikasi.
+      try {
+        if (/[?&]stay=1/.test(q)) { sessionStorage.setItem('courty.stayLanding', '1'); return; }
+        if (sessionStorage.getItem('courty.stayLanding')) return;
+        var raw = localStorage.getItem('sb-hochqqhgpwqkyyypldzt-auth-token') || sessionStorage.getItem('sb-hochqqhgpwqkyyypldzt-auth-token');
+        var tok = raw && JSON.parse(raw);
+        if (tok && (tok.refresh_token || (tok.currentSession && tok.currentSession.refresh_token))) location.replace('/customer-home/Beranda.html');
+      } catch (e) {}
     })();
   </script>
 </head>

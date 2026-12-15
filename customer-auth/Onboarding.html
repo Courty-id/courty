@@ -1,5 +1,6 @@
 <!DOCTYPE html><html lang="id"><head>
   <meta charset="UTF-8">
+  <style id="courty-base-guard">html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}html,body{overflow-x:clip;max-width:100%}</style>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -206,9 +207,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </article>
       </div>
       <div class="flex items-center gap-2" role="tablist" aria-label="Langkah onboarding">
-        <button type="button" data-step="0" class="step-dot h-2 rounded-full transition-all duration-300" aria-label="Langkah 1"></button>
-        <button type="button" data-step="1" class="step-dot h-2 rounded-full transition-all duration-300" aria-label="Langkah 2"></button>
-        <button type="button" data-step="2" class="step-dot h-2 rounded-full transition-all duration-300" aria-label="Langkah 3"></button>
+        <button type="button" data-step="0" class="step-dot h-2 rounded-full transition-all duration-200" aria-label="Langkah 1"></button>
+        <button type="button" data-step="1" class="step-dot h-2 rounded-full transition-all duration-200" aria-label="Langkah 2"></button>
+        <button type="button" data-step="2" class="step-dot h-2 rounded-full transition-all duration-200" aria-label="Langkah 3"></button>
         <span class="ml-auto font-label text-label-sm text-light-on-surface-variant">Geser untuk lanjut</span>
       </div>
     </main>
@@ -277,18 +278,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         });
       }
       function renderSlide(idx) {
-        current = Math.max(0, Math.min(N - 1, idx));
+        current = Math.max(0, Math.min(N - 1, idx)); paintDots(current);
         track.scrollTo({ left: current * (track.clientWidth + 24), behavior: 'smooth' });
         paintDots(current);
       }
       // sinkronkan titik ketika pengguna menggeser dengan jari
-      let st;
+      // titik langsung mengikuti posisi geser (tanpa menunggu animasi selesai)
       track.addEventListener('scroll', function () {
-        clearTimeout(st);
-        st = setTimeout(function () {
-          const idx = Math.round(track.scrollLeft / (track.clientWidth + 24));
-          if (idx !== current) { current = idx; paintDots(idx); }
-        }, 60);
+        const idx = Math.max(0, Math.min(N - 1, Math.round(track.scrollLeft / (track.clientWidth + 24))));
+        if (idx !== current) { current = idx; paintDots(idx); }
       }, { passive: true });
       function auto() { clearInterval(timer); timer = setInterval(function () { renderSlide((current + 1) % N); }, 5000); }
       ['pointerdown', 'touchstart'].forEach(function (ev) { track.addEventListener(ev, auto, { passive: true }); });

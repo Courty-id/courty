@@ -1,5 +1,6 @@
 <!DOCTYPE html><html lang="id"><head>
   <meta charset="UTF-8">
+  <style id="courty-base-guard">html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}html,body{overflow-x:clip;max-width:100%}</style>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -241,7 +242,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                       <button type="button" data-toggle-pw aria-label="Tampilkan kata sandi" class="absolute right-2 w-9 h-9 rounded-full flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">visibility</span></button>
                     </span>
                   </label>
-                  <div class="flex justify-end">
+                  <div class="flex items-center justify-between gap-2">
+                    <label class="inline-flex items-center gap-2 min-h-[40px] cursor-pointer select-none font-label text-label-md text-light-on-surface">
+                      <input id="remember" type="checkbox" checked class="w-5 h-5 rounded border-light-outline text-light-primary focus:ring-light-primary">Ingat saya
+                    </label>
                     <button id="open-forgot" type="button" class="font-label text-label-md text-light-primary hover:underline">Lupa kata sandi?</button>
                   </div>
                   <button type="submit" class="w-full min-h-[48px] rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container disabled:opacity-60 inline-flex items-center justify-center gap-2">Masuk Sekarang</button>
@@ -439,7 +443,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         if (/Failed to fetch|NetworkError|Gagal memuat/i.test(m)) return 'Tidak bisa terhubung ke server. Periksa koneksi internetmu.';
         return m || 'Terjadi kesalahan. Coba lagi.';
       }
-      function busy(form, on) { var b = form.querySelector('[type=submit]'); b.disabled = on; if (on) { b.dataset.label = b.textContent; b.textContent = 'Memproses…'; } else if (b.dataset.label) b.textContent = b.dataset.label; }
+      function busy(form, on) { C.btnBusy(form.querySelector('[type=submit]'), on, 'Memproses…'); }
       function validate(form) {
         for (var i = 0; i < form.elements.length; i++) {
           var el = form.elements[i];
@@ -473,6 +477,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       pLogin.addEventListener('submit', function (e) {
         e.preventDefault(); var v = validate(pLogin); if (v) return showMsg('auth-msg', v);
         busy(pLogin, true); hideMsg('auth-msg');
+        C.setRemember(document.getElementById('remember').checked);
         C.client().then(function (c) { return c.auth.signInWithPassword({ email: pLogin.elements.email.value.trim(), password: pLogin.elements.password.value }); })
           .then(function (r) { if (r.error) throw r.error; location.href = HOME; })
           .catch(function (err) { showMsg('auth-msg', translate(err)); busy(pLogin, false); });
@@ -492,6 +497,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       });
       document.getElementById('google-btn').addEventListener('click', function () {
         var b = this; b.disabled = true; hideMsg('auth-msg');
+        C.setRemember(document.getElementById('remember').checked);
         C.client().then(function (c) { return c.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: HOME, skipBrowserRedirect: true, queryParams: { prompt: 'select_account' } } }); })
           .then(function (r) {
             if (r.error) throw r.error;
@@ -526,6 +532,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       var params = new URLSearchParams(location.search);
       setMode(params.get('mode') === 'register' ? 'register' : 'login');
       if (params.get('mode') === 'reset') show('view-newpass');
+      try { document.getElementById('remember').checked = C.remembered(); } catch (e) {}
       var errDesc = params.get('error_description') || new URLSearchParams(location.hash.slice(1)).get('error_description');
       if (errDesc) showMsg('auth-msg', translate(errDesc));
       C.client().then(function (c) {
@@ -533,7 +540,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         return c.auth.getSession();
       }).then(function (r) {
         var s = r && r.data && r.data.session;
-        if (s && params.get('mode') !== 'reset') showMsg('auth-msg', 'Kamu sudah masuk sebagai ' + (s.user.email || 'pengguna') + '. Buka Beranda atau masuk dengan akun lain.', 'info');
+        // Sudah masuk (sesi diingat): langsung lanjut tanpa mengetik email & kata sandi lagi.
+        if (s && params.get('mode') !== 'reset' && !params.get('switch')) { showMsg('auth-msg', 'Kamu sudah masuk sebagai ' + (s.user.email || 'pengguna') + '. Mengalihkan…', 'ok'); location.replace(HOME); }
       }).catch(function () {});
     })();
   </script>

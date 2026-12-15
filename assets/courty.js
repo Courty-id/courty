@@ -76,10 +76,21 @@
       document.head.appendChild(s);
     });
   }
+  // "Ingat saya": sesi disimpan di localStorage (tetap masuk walau browser ditutup) atau sessionStorage (keluar otomatis saat tab ditutup).
+  var AUTH_KEY = 'sb-hochqqhgpwqkyyypldzt-auth-token';
+  function remembered() { try { return localStorage.getItem('courty.remember') !== '0'; } catch (e) { return true; } }
+  function authStorage() { try { return remembered() ? window.localStorage : window.sessionStorage; } catch (e) { return undefined; } }
+  function setRemember(on) {
+    try {
+      localStorage.setItem('courty.remember', on ? '1' : '0');
+      (on ? sessionStorage : localStorage).removeItem(AUTH_KEY);
+    } catch (e) {}
+    clientPromise = null;
+  }
   function client() {
     if (!clientPromise) {
       clientPromise = (window.supabase ? Promise.resolve() : loadScript(SUPABASE_JS)).then(function () {
-        return window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, detectSessionInUrl: true, flowType: 'pkce' } });
+        return window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce', storage: authStorage() } });
       });
     }
     return clientPromise;
@@ -122,7 +133,7 @@
   function bookedSlots(venueId, dateISO) {
     var local = localBookings().filter(function (b) { return b.venue_id === venueId && b.play_date === dateISO && b.status !== 'cancelled'; })
       .map(function (b) { return { court_id: b.court_id, start_hour: b.start_hour, hours: b.hours }; });
-    return rpc('booked_slots', { p_venue: venueId, p_date: dateISO }, true).catch(function () { return []; }).then(function (r) { return r.concat(local); });
+    return rpc('booked_slots', { p_venue: venueId, p_date: dateISO }, true).catch(function () { return []; }).then(function (r) { return r.map(normBooking).concat(local); });
   }
   function session() { return client().then(function (c) { return c.auth.getSession(); }).then(function (r) { return r.data.session; }).catch(function () { return null; }); }
   var SERVICE_FEE = 3000;
@@ -142,7 +153,16 @@
     else if (p) err = 'Kode promo tidak valid.';
     return { subtotal: sub, fee: SERVICE_FEE, discount: disc, total: sub + SERVICE_FEE - disc, error: err };
   }
-  function startDate(b) { return new Date(b.play_date + 'T' + String(b.start_hour).padStart(2, '0') + ':00:00+07:00'); }
+  // Jam mulai bisa :00 atau :30. Di klien disimpan sebagai jam desimal (8.5 = 08:30); di database start_hour + start_minute.
+  function normBooking(b) {
+    if (!b || b._norm) return b;
+    if (b.start_minute) b.start_hour = Number(b.start_hour) + b.start_minute / 60;
+    if (b.rescheduled_from && b.rescheduled_from.start_minute) b.rescheduled_from.start_hour = Number(b.rescheduled_from.start_hour) + b.rescheduled_from.start_minute / 60;
+    b._norm = true; return b;
+  }
+  function splitStart(t) { var h = Math.floor(t + 1e-9); return { hour: h, minute: Math.round((t - h) * 60) }; }
+  function hm(t) { var x = splitStart(t); return String(x.hour).padStart(2, '0') + ':' + String(x.minute).padStart(2, '0'); }
+  function startDate(b) { return new Date(b.play_date + 'T' + hm(b.start_hour) + ':00+07:00'); }
   function endDate(b) { return new Date(startDate(b).getTime() + b.hours * 3600000); }
   // Kebijakan pembatalan (sama dengan fungsi cancel_booking di server).
   function refundPolicy(b) {
@@ -155,8 +175,9 @@
   function createBooking(o) {
     // o: { venue, court, date, start, hours, method, promo }
     return session().then(function (s) {
-      if (s) return rpc('create_booking', { p_court: Number(o.court.id), p_date: o.date, p_start: o.start, p_hours: o.hours, p_method: o.method, p_promo: o.promo || null })
-        .then(function (b) { return Object.assign(b, { local: false }); });
+      var st = splitStart(o.start);
+      if (s) return rpc('create_booking', { p_court: Number(o.court.id), p_date: o.date, p_start: st.hour, p_minute: st.minute, p_hours: o.hours, p_method: o.method, p_promo: o.promo || null })
+        .then(function (b) { return normBooking(Object.assign(b, { local: false })); });
       var mine = localBookings(), isFirst = !mine.some(function (b) { return b.status !== 'cancelled'; });
       var sub0 = courtSubtotal(o.court, o.venue, o.start, o.hours);
       var q = quote(sub0, o.promo, isFirst); if (q.error) throw new Error(q.error);
@@ -176,7 +197,7 @@
     return session().then(function (s) {
       var remote = s ? client().then(function (c) {
         return c.from('bookings').select('*,venues(name,area,image_url,address,lat,lng),courts(name,position_note)').eq('user_id', s.user.id).order('play_date', { ascending: false });
-      }).then(function (r) { if (r.error) throw r.error; return r.data.map(function (b) { b.local = false; return b; }); }) : Promise.resolve([]);
+      }).then(function (r) { if (r.error) throw r.error; return r.data.map(function (b) { b.local = false; return normBooking(b); }); }) : Promise.resolve([]);
       return remote.then(function (rem) { return rem.concat(localBookings()); });
     });
   }
@@ -198,7 +219,7 @@
     return { allowed: true, fee: hrs >= 24 ? 0 : RESCHEDULE_FEE, hrs: hrs, maxDate: (function () { var d = new Date(b.play_date + 'T00:00:00'); d.setDate(d.getDate() + 30); return d.toISOString().slice(0, 10); })() };
   }
   function rescheduleBooking(b, court, dateISO, start) {
-    if (!b.local) return rpc('reschedule_booking', { p_id: b.id, p_court: Number(court.id), p_date: dateISO, p_start: start });
+    if (!b.local) { var ss = splitStart(start); return rpc('reschedule_booking', { p_id: b.id, p_court: Number(court.id), p_date: dateISO, p_start: ss.hour, p_minute: ss.minute }).then(normBooking); }
     var pol = reschedulePolicy(b); if (!pol.allowed) return Promise.reject(new Error(pol.reason));
     return Promise.all([bookedSlots(b.venue_id, dateISO), getVenue(b.venue_id)]).then(function (rr) {
       var taken = rr[0], venue = rr[1];
@@ -288,7 +309,7 @@
     if (b.status === 'completed' || endDate(b) < new Date()) return 'completed';
     return 'upcoming';
   }
-  function hourLabel(h) { return String(h).padStart(2, '0') + ':00'; }
+  function hourLabel(h) { return hm(Number(h)); }
   function timeRange(b) { return hourLabel(b.start_hour) + '–' + hourLabel(b.start_hour + b.hours) + ' WIB'; }
   var METHOD_LABEL = { qris: 'QRIS', va_bca: 'Virtual Account BCA', va_mandiri: 'Virtual Account Mandiri' };
 
@@ -511,7 +532,7 @@
               '<div class="px-3 py-2 border-b border-light-outline-variant mb-1"><p data-user-name class="font-title text-title-md text-light-on-surface truncate"></p><p data-user-email class="font-body text-label-md text-light-on-surface-variant truncate"></p></div>' +
               '<a role="menuitem" href="/customer-profile/Profil.html" class="flex items-center gap-2 px-3 py-2 rounded-md hover:bg-light-surface-container-low font-label text-label-lg"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">person</span>Profil Saya</a>' +
               '<a role="menuitem" href="/customer-bookings/BookingSaya.html" class="flex items-center gap-2 px-3 py-2 rounded-md hover:bg-light-surface-container-low font-label text-label-lg"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">confirmation_number</span>Booking Saya</a>' +
-              '<a role="menuitem" href="/index.html" class="flex items-center gap-2 px-3 py-2 rounded-md hover:bg-light-surface-container-low font-label text-label-lg"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">public</span>Landing Page</a>' +
+              '<a role="menuitem" href="/index.html?stay=1" class="flex items-center gap-2 px-3 py-2 rounded-md hover:bg-light-surface-container-low font-label text-label-lg"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">public</span>Landing Page</a>' +
               '<a role="menuitem" href="/admin/" class="flex items-center gap-2 px-3 py-2 rounded-md hover:bg-light-surface-container-low font-label text-label-lg"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">storefront</span>Panel Mitra Venue</a>' +
               '<button role="menuitem" type="button" data-signout class="w-full flex items-center gap-2 px-3 py-2 rounded-md hover:bg-light-error-container text-light-error font-label text-label-lg"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span>Keluar</button>' +
             '</div></div>' +
@@ -545,11 +566,83 @@
     '.courty-pin{display:inline-block;transform:translate(-50%,-100%);white-space:nowrap;padding:4px 10px;border-radius:9999px;background:#fff;color:#181D1A;border:1px solid #BEC9C1;font:600 12px/1.4 "Source Code Pro",monospace;box-shadow:0 2px 6px rgba(0,0,0,.18);cursor:pointer}' +
     '.courty-pin.is-active{background:#005137;color:#fff;border-color:#fff;z-index:2}' +
     '.leaflet-container{font-family:"Instrument Sans",sans-serif;z-index:0}' +
+    '.courty-loader{display:inline-flex;flex-direction:column;align-items:center;gap:10px;color:#40493F}' +
+    '.courty-loader svg{overflow:visible}' +
+    '.courty-loader .cl-bg{transform-origin:12px 12px;animation:clPulse 1.6s ease-in-out infinite}' +
+    '.courty-loader .cl-arc{stroke-dasharray:100;animation:clArc 1.6s cubic-bezier(.65,0,.35,1) infinite}' +
+    '.courty-loader .cl-bar{stroke-dasharray:100;animation:clBar 1.6s cubic-bezier(.65,0,.35,1) infinite}' +
+    '.courty-loader .cl-ball{transform-box:fill-box;transform-origin:center;animation:clBall 1.6s cubic-bezier(.65,0,.35,1) infinite}' +
+    '.courty-loader .cl-dots::after{content:"";animation:clDots 1.2s steps(4) infinite}' +
+    '@keyframes clArc{0%{stroke-dashoffset:100}45%,60%{stroke-dashoffset:0}100%{stroke-dashoffset:-100}}' +
+    '@keyframes clBar{0%,20%{stroke-dashoffset:100}55%,65%{stroke-dashoffset:0}100%{stroke-dashoffset:100}}' +
+    '@keyframes clBall{0%,25%{transform:scale(0)}50%{transform:scale(1.35)}60%,80%{transform:scale(1)}100%{transform:scale(0)}}' +
+    '@keyframes clPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}' +
+    '@keyframes clDots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}' +
+    '#courty-loading{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:rgba(247,250,245,.82);backdrop-filter:blur(3px);opacity:0;transition:opacity 220ms;pointer-events:none}' +
+    '#courty-loading.is-on{opacity:1;pointer-events:auto}' +
+    '.courty-btn-busy{pointer-events:none;opacity:.85}' +
+    '@media (prefers-reduced-motion:reduce){.courty-loader .cl-arc,.courty-loader .cl-bar,.courty-loader .cl-ball,.courty-loader .cl-bg{animation-duration:3s}}' +
     '.courty-dock-ind{position:absolute;z-index:0;border-radius:9999px;background:rgba(0,81,55,.12);transition:transform 320ms cubic-bezier(.3,1.4,.5,1),width 320ms;pointer-events:none}' +
     '.courty-dock>a,.courty-dock>button{position:relative;z-index:1;transition:color 200ms}' +
     '.courty-dock .material-symbols-outlined{transition:transform 260ms cubic-bezier(.3,1.6,.5,1)}' +
     '.courty-dock .is-on .material-symbols-outlined{transform:translateY(-2px) scale(1.12)}' +
     '@media (prefers-reduced-motion:reduce){.courty-drop,.courty-drop-out,.courty-ring{animation:none}.courty-dock-ind,.courty-dock .material-symbols-outlined{transition:none}}';
+
+
+  // ---------- Animasi loading dari logo Courty ----------
+  function logoSvg(size, onDark) {
+    return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+      '<circle class="cl-bg" cx="12" cy="12" r="12" fill="' + (onDark ? 'rgba(255,255,255,.18)' : '#005137') + '"/>' +
+      '<g transform="translate(2.4 2.4) scale(.8)"><path class="cl-arc" pathLength="100" d="M18 6.5C16.5 5 14.4 4 12 4C7.58 4 4 7.58 4 12C4 16.42 7.58 20 12 20C14.4 20 16.5 19 18 17.5" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>' +
+      '<path class="cl-bar" pathLength="100" d="M9 12H16" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle class="cl-ball" cx="18.5" cy="12" r="2.2" fill="#84CC16"/></g></svg>';
+  }
+  function loaderHTML(label, size) {
+    size = size || 48;
+    return '<div class="courty-loader" role="status" aria-live="polite">' + logoSvg(size) + (label === false ? '<span class="sr-only">Memuat</span>' : '<span class="font-label text-label-md cl-dots">' + esc(label || 'Memuat') + '</span>') + '</div>';
+  }
+  function loaderBlock(label) { return '<div class="w-full flex justify-center py-10">' + loaderHTML(label) + '</div>'; }
+  // Tombol yang sedang memproses: ganti isi dengan logo kecil beranimasi.
+  function btnBusy(btn, on, label) {
+    if (!btn) return;
+    if (on) {
+      if (btn.dataset.busy) return; btn.dataset.busy = '1'; btn.dataset.html = btn.innerHTML; btn.disabled = true; btn.classList.add('courty-btn-busy');
+      btn.innerHTML = '<span class="courty-loader" style="flex-direction:row;gap:8px;color:inherit">' + logoSvg(20, true) + '<span>' + esc(label || 'Memproses…') + '</span></span>';
+    } else if (btn.dataset.busy) {
+      btn.innerHTML = btn.dataset.html; delete btn.dataset.busy; btn.disabled = false; btn.classList.remove('courty-btn-busy');
+    }
+  }
+  // Overlay saat halaman masih memuat data: muncul bila memuat > 250 ms, hilang saat semua request Supabase selesai.
+  var pending = 0, overlay = null, overlayTimer = null, settleTimer = null, firstLoad = true;
+  function ensureOverlay() {
+    if (overlay) return overlay;
+    overlay = document.createElement('div'); overlay.id = 'courty-loading'; overlay.innerHTML = loaderHTML('Memuat', 64);
+    document.body.appendChild(overlay); return overlay;
+  }
+  function showLoading(label) { ensureOverlay(); overlay.querySelector('.cl-dots').textContent = label || 'Memuat'; requestAnimationFrame(function () { overlay.classList.add('is-on'); }); }
+  function hideLoading() { clearTimeout(overlayTimer); if (overlay) overlay.classList.remove('is-on'); firstLoad = false; }
+  function settle() {
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(function () { if (pending <= 0 && document.readyState === 'complete' && firstLoad) hideLoading(); }, 180);
+  }
+  (function trackFetch() {
+    if (!window.fetch || window.fetch.__courty) return;
+    var orig = window.fetch.bind(window);
+    var f = function (input) {
+      var url = typeof input === 'string' ? input : (input && input.url) || '';
+      var track = firstLoad && url.indexOf(SUPABASE_URL) === 0;
+      if (!track) return orig.apply(null, arguments);
+      pending++;
+      return orig.apply(null, arguments).finally(function () { pending--; settle(); });
+    };
+    f.__courty = true; window.fetch = f;
+  })();
+  function startPageLoading() {
+    ensureOverlay();
+    overlayTimer = setTimeout(function () { if (firstLoad) overlay.classList.add('is-on'); }, 250);
+    setTimeout(hideLoading, 8000);
+    addEventListener('load', settle);
+    settle();
+  }
 
   // ---------- Dock (navigasi bawah HP) dengan indikator yang bergeser ----------
   function mountDock() {
@@ -570,14 +663,20 @@
       var from = -1; try { from = parseInt(sessionStorage.getItem('courty.dockFrom'), 10); sessionStorage.removeItem('courty.dockFrom'); } catch (e) {}
       if (from >= 0 && from !== cur && items[from]) { place(from, true); requestAnimationFrame(function () { requestAnimationFrame(function () { place(cur); }); }); }
       else place(cur, true);
+      // Tailwind CDN & font ikon dimuat belakangan: hitung ulang posisi setiap ukuran dock/ikon berubah.
+      var settled = false; setTimeout(function () { settled = true; }, 700);
+      function replace() { if (settled) place(cur, true); else place(cur); }
       addEventListener('resize', function () { place(cur, true); });
+      addEventListener('load', replace);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(replace);
+      if (window.ResizeObserver) { var ro = new ResizeObserver(replace); ro.observe(nav); items.forEach(function (it) { ro.observe(it); }); }
       items.forEach(function (el, i) {
         el.addEventListener('click', function (e) {
           if (i === cur || e.metaKey || e.ctrlKey || e.shiftKey || !el.href) return;
           e.preventDefault();
           try { sessionStorage.setItem('courty.dockFrom', String(cur)); } catch (er) {}
           items[cur] && items[cur].classList.remove('text-light-primary');
-          el.classList.add('text-light-primary'); place(i);
+          el.classList.add('text-light-primary'); cur = i; place(i);
           var href = el.href; setTimeout(function () { location.href = href; }, 230);
         });
       });
@@ -589,6 +688,7 @@
   function boot() {
     var page = document.body.getAttribute('data-app-page');
     var bst = document.createElement('style'); bst.textContent = BASE_CSS; document.head.appendChild(bst);
+    if (document.body.hasAttribute('data-app-page') || document.body.hasAttribute('data-loading')) startPageLoading();
     if (page) {
       var st = document.createElement('style'); st.textContent = DESKTOP_CSS; document.head.appendChild(st);
       mountDesktopNav(page);
@@ -613,7 +713,7 @@
     client: client, rest: rest, getVenues: getVenues, getUser: getUser, signOut: signOut, bindUser: bindUser, avatarHtml: avatarHtml,
     sportByName: sportByName, sportLabel: sportLabel, rp: rp, esc: esc, todayISO: todayISO, fmtDate: fmtDate, slotsLeft: slotsLeft,
     toast: toast, sheet: sheet, getVenue: getVenue, getCourts: getCourts, bookedSlots: bookedSlots, session: session, priceQuote: priceQuote,
-    createBooking: createBooking, mountGallery: mountGallery, hourPrice: hourPrice, courtSubtotal: courtSubtotal, courtPriceLabel: courtPriceLabel, isNight: isNight, nightStartOf: nightStartOf, quote: quote, reschedulePolicy: reschedulePolicy, rescheduleBooking: rescheduleBooking, venuePhotos: venuePhotos, venueReviews: venueReviews, submitReview: submitReview, refundDestination: refundDestination, myBookings: myBookings, findBooking: findBooking, cancelBooking: cancelBooking, refundPolicy: refundPolicy, bookingState: bookingState,
+    setRemember: setRemember, loaderHTML: loaderHTML, loaderBlock: loaderBlock, btnBusy: btnBusy, showLoading: showLoading, hideLoading: hideLoading, remembered: remembered, createBooking: createBooking, normBooking: normBooking, splitStart: splitStart, mountGallery: mountGallery, hourPrice: hourPrice, courtSubtotal: courtSubtotal, courtPriceLabel: courtPriceLabel, isNight: isNight, nightStartOf: nightStartOf, quote: quote, reschedulePolicy: reschedulePolicy, rescheduleBooking: rescheduleBooking, venuePhotos: venuePhotos, venueReviews: venueReviews, submitReview: submitReview, refundDestination: refundDestination, myBookings: myBookings, findBooking: findBooking, cancelBooking: cancelBooking, refundPolicy: refundPolicy, bookingState: bookingState,
     startDate: startDate, endDate: endDate, hourLabel: hourLabel, timeRange: timeRange, METHOD_LABEL: METHOD_LABEL, rpc: rpc,
     loadLeaflet: loadLeaflet, makeMap: makeMap, priceMarker: priceMarker, gmapsUrl: gmapsUrl, goBack: goBack, closeNotifications: closeNotifications, closeLayer: closeLayer, openSportsSheet: openSportsSheet, openNotifications: openNotifications, syncBadges: syncBadges
   };
