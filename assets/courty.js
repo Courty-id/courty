@@ -764,6 +764,8 @@
     '#courty-loading{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:rgb(var(--c-light-surface,247 250 245) / .82);backdrop-filter:blur(3px);opacity:0;transition:opacity 220ms;pointer-events:none}' +
     '#courty-loading.is-on{opacity:1;pointer-events:auto}' +
     '#courty-loading.is-boot{background:rgb(var(--c-light-surface,247 250 245));backdrop-filter:none}' +
+    '#courty-loading .courty-loader{transition:opacity 160ms}#courty-loading.cl-wait .courty-loader{opacity:0}' +
+    '.material-symbols-outlined{flex-shrink:0}' +
     '.courty-btn-busy{pointer-events:none;opacity:.85}' +
     '@media (prefers-reduced-motion:reduce){.courty-loader .cl-arc,.courty-loader .cl-bar,.courty-loader .cl-ball,.courty-loader .cl-bg{animation-duration:3s}}' +
     '.courty-dock-ind{position:absolute;z-index:0;border-radius:9999px;background:rgb(var(--c-light-primary,0 81 55) / .14);transition:transform 320ms cubic-bezier(.3,1.4,.5,1),width 320ms;pointer-events:none}' +
@@ -807,7 +809,7 @@
     clearTimeout(overlayTimer); firstLoad = false; document.documentElement.classList.remove('courty-boot');
     if (!overlay) return;
     overlay.classList.remove('is-on');
-    setTimeout(function () { overlay.classList.remove('is-boot'); }, 240);   // muatan berikutnya (showLoading) kembali semi-transparan
+    setTimeout(function () { overlay.classList.remove('is-boot', 'cl-wait'); }, 240);   // muatan berikutnya (showLoading) kembali semi-transparan
   }
   function settle() {
     clearTimeout(settleTimer);
@@ -828,9 +830,11 @@
   function startPageLoading() {
     // Layar loading langsung tampil penuh (tanpa jeda & tanpa fade-in) menggantikan penutup dari theme.js,
     // jadi isi halaman tidak sempat terlihat sebelum loading muncul.
-    ensureOverlay(); overlay.classList.add('is-boot');
+    // Logo loading baru tampil bila halaman belum siap setelah 300 ms; halaman yang cepat siap langsung tampil tanpa loading.
+    ensureOverlay(); overlay.classList.add('is-boot', 'cl-wait');
     overlay.style.transition = 'none'; overlay.classList.add('is-on'); void overlay.offsetWidth; overlay.style.transition = '';
     document.documentElement.classList.remove('courty-boot');
+    overlayTimer = setTimeout(function () { if (firstLoad) overlay.classList.remove('cl-wait'); }, 300);
     setTimeout(hideLoading, 8000);
     addEventListener('load', settle);
     settle();
@@ -874,6 +878,68 @@
     });
   }
 
+  // ---------- Animasi (Motion — motion.dev, disimpan di /assets/vendor) ----------
+  // Kartu muncul halus (naik + memudar, berurutan) saat masuk layar, dan tombol mengecil sedikit saat ditekan.
+  // Elemen yang sudah terlihat di layar tidak pernah disembunyikan ulang, jadi tidak ada konten yang "berkedip".
+  var MOTION_JS = '/assets/vendor/motion-15.0.3.js';
+  var CARD_SEL = 'main article, main .rounded-lg.border, main .rounded-xl.border, main [data-reveal]';
+  var PRESS_SEL = 'button, a.rounded-full, a.rounded-lg, [role=button]';
+  function reducedMotion() { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  function motionLib() { return window.Motion ? Promise.resolve(window.Motion) : loadScript(MOTION_JS).then(function () { return window.Motion; }); }
+  function mountMotion() {
+    if (reducedMotion() || !document.querySelector('main')) return;
+    motionLib().then(function (M) {
+      if (!M || !M.animate) return;
+      var seen = new WeakSet();
+      function cards(root) {
+        var list = [];
+        (root.matches && root.matches(CARD_SEL) ? [root] : []).concat(Array.prototype.slice.call(root.querySelectorAll ? root.querySelectorAll(CARD_SEL) : [])).forEach(function (el) {
+          if (seen.has(el) || el.closest('[id$="-modal"],.fixed,.sticky,[aria-hidden="true"]')) return;
+          var p = el.parentElement && el.parentElement.closest(CARD_SEL);
+          if (p && p.closest('main')) return;                       // hanya kartu terluar, bukan kartu di dalam kartu
+          seen.add(el); list.push(el);
+        });
+        return list;
+      }
+      function onScreen(el) { var r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; }
+      function reveal(els, immediate) {
+        var later = [], now = [];
+        els.forEach(function (el) {
+          var r = el.getBoundingClientRect(); if (!r.width && !r.height) return;   // tersembunyi (tab lain, dll.)
+          if (onScreen(el)) { if (immediate) now.push(el); } else later.push(el);
+        });
+        if (now.length) {
+          now.forEach(function (el) { el.style.opacity = '0'; });
+          M.animate(now, { opacity: [0, 1], y: [14, 0] }, { duration: 0.45, delay: M.stagger(0.05, { startDelay: 0.02 }), ease: [0.22, 1, 0.36, 1] });
+        }
+        later.forEach(function (el) {
+          el.style.opacity = '0';
+          M.inView(el, function () { M.animate(el, { opacity: [0, 1], y: [18, 0] }, { duration: 0.5, ease: [0.22, 1, 0.36, 1] }); }, { margin: '0px 0px -8% 0px' });
+        });
+      }
+      // Muatan pertama: kartu yang terlihat ikut muncul berurutan tepat saat layar loading menghilang.
+      var first = cards(document.querySelector('main'));
+      if (firstLoad && overlay && overlay.classList.contains('is-on')) {
+        first.forEach(function (el) { if (onScreen(el)) el.style.opacity = '0'; });
+        var wait = setInterval(function () { if (!firstLoad) { clearInterval(wait); reveal(first, true); } }, 40);
+        setTimeout(function () { clearInterval(wait); first.forEach(function (el) { if (el.style.opacity === '0' && onScreen(el)) el.style.opacity = ''; }); }, 9000);
+      } else reveal(first, false);
+      // Kartu yang dirender belakangan (data dari server, ganti filter/tab) muncul berurutan.
+      var queue = [], qT = null;
+      new MutationObserver(function (muts) {
+        muts.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) queue = queue.concat(cards(n)); }); });
+        if (!queue.length) return;
+        clearTimeout(qT); qT = setTimeout(function () { var q = queue; queue = []; reveal(q, !firstLoad); }, 16);
+      }).observe(document.querySelector('main'), { childList: true, subtree: true });
+      // Umpan balik tekan: tombol mengecil sedikit lalu memantul kembali.
+      if (M.press) M.press(PRESS_SEL, function (el) {
+        if (el.disabled || el.closest('.courty-dock')) return;
+        M.animate(el, { scale: 0.96 }, { type: 'spring', stiffness: 600, damping: 30 });
+        return function () { M.animate(el, { scale: 1 }, { type: 'spring', stiffness: 500, damping: 18 }); };
+      });
+    }).catch(function () {});
+  }
+
   // ---------- Page boot ----------
   // <body data-app-page="home|explore|blind|bookings|profile|venue|checkout">
   function boot() {
@@ -888,6 +954,7 @@
       document.querySelectorAll('div[aria-hidden="true"].fixed.bottom-0').forEach(function (d) { d.classList.add('lg:hidden'); });
       mountDock();
     }
+    mountMotion();
     document.addEventListener('click', function (e) {
       var t = e.target.closest('[data-open-notif]'); if (t) { e.preventDefault(); openNotifications(t); return; }
       t = e.target.closest('[data-logo]'); if (t && location.pathname === '/customer-home/Beranda.html') { e.preventDefault(); location.reload(); return; }

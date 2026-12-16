@@ -163,7 +163,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Mulish:wght@600;700;800&amp;family=Source+Code+Pro:wght@500;600;700&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
-  <script>if (window.matchMedia && matchMedia("(min-width: 900px)").matches) location.replace("/customer-auth/Auth.html");</script>
+  <script>
+    // Carousel perkenalan hanya ditampilkan sekali untuk setiap pengunjung; kunjungan berikutnya langsung ke halaman masuk.
+    (function () {
+      var seen = false; try { seen = localStorage.getItem('courty.onboarded') === '1'; localStorage.setItem('courty.onboarded', '1'); } catch (e) {}
+      if (seen || (window.matchMedia && matchMedia("(min-width: 900px)").matches)) location.replace("/customer-auth/Auth.html");
+    })();
+  </script>
 </head>
 <body class="bg-light-surface text-light-on-surface font-body antialiased">
   <div class="min-h-[884px] max-w-md mx-auto bg-light-surface flex flex-col justify-between p-gutter-xl" data-stitch-vh="min-h-[884px]===min-h-screen">
@@ -215,7 +221,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <button type="button" data-step="0" class="step-dot h-2 rounded-full transition-all duration-200" aria-label="Langkah 1"></button>
         <button type="button" data-step="1" class="step-dot h-2 rounded-full transition-all duration-200" aria-label="Langkah 2"></button>
         <button type="button" data-step="2" class="step-dot h-2 rounded-full transition-all duration-200" aria-label="Langkah 3"></button>
-        <span class="ml-auto font-label text-label-sm text-light-on-surface-variant">Geser untuk lanjut</span>
+        <span id="ob-hint" class="ml-auto font-label text-label-sm text-light-on-surface-variant">Geser untuk lanjut</span>
+        <a id="ob-start" href="/customer-explore/CariLapangan.html" class="hidden ml-auto items-center gap-1 min-h-[40px] px-4 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md">Mulai Booking Sekarang<span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span></a>
       </div>
     </main>
 
@@ -264,6 +271,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
   </div>
 
+  <script src="/assets/vendor/motion-15.0.3.js" defer></script>
   <script data-stitch-original-script="9dbd3d62d5edabce===../../images/venue_badminton_surabaya.jpg|||c309dc145a2b0562===../../images/venue_padel_surabaya.jpg|||7c4595e821a87b24===../../images/venue_futsal_surabaya.jpg">
     (function () {
       const N = 3;
@@ -275,7 +283,26 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       const track = document.getElementById('ob-track');
       let timer = null;
 
+      const hint = document.getElementById('ob-hint'), start = document.getElementById('ob-start');
+      const M = function () { return window.Motion && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) ? window.Motion : null; };
+      let lastIdx = 0;
+      // Slide terakhir: teks "Geser untuk lanjut" berganti menjadi tombol "Mulai Booking Sekarang".
+      function paintHint(idx) {
+        const last = idx === N - 1;
+        if (last === !hint.classList.contains('hidden')) {
+          hint.classList.toggle('hidden', last);
+          start.classList.toggle('hidden', !last); start.classList.toggle('inline-flex', last);
+          const m = M(); if (m) m.animate(last ? start : hint, { opacity: [0, 1], scale: [0.85, 1] }, { type: 'spring', stiffness: 420, damping: 22 });
+        }
+      }
+      // Teks slide yang baru tampil masuk berurutan.
+      function animateSlide(idx) {
+        const m = M(); if (!m || idx === lastIdx) return; lastIdx = idx;
+        const els = track.children[idx].querySelectorAll('span, h1, p');
+        m.animate(els, { opacity: [0, 1], x: [24, 0] }, { duration: 0.45, delay: m.stagger(0.07), ease: [0.22, 1, 0.36, 1] });
+      }
       function paintDots(idx) {
+        paintHint(idx); animateSlide(idx);
         document.querySelectorAll('.step-dot').forEach(function (d, i) {
           d.classList.toggle('w-8', i === idx); d.classList.toggle('bg-light-primary', i === idx);
           d.classList.toggle('w-2', i !== idx); d.classList.toggle('bg-light-outline-variant', i !== idx);
@@ -306,6 +333,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           renderSlide(current + 1); auto();
         } else {
           clearInterval(timer);
+          start.classList.add('hidden');
           slidesEl.classList.add('hidden');
           pickerEl.classList.remove('hidden');
           pickerEl.classList.add('flex');
