@@ -366,7 +366,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           x.fillText(t, W - pad, y); x.textAlign = 'left'; y += 44;
         });
         x.fillStyle = '#6F7A70'; x.font = '500 16px "Instrument Sans", sans-serif'; x.textAlign = 'center';
-        x.fillText('courty-two.vercel.app • datang 10 menit sebelum jam main', W / 2, H - 52);
+        x.fillText(location.host + ' • datang 10 menit sebelum jam main', W / 2, H - 52);
         cv.toBlob(function (blob) {
           var file = new File([blob], 'courty-tiket-' + b.code + '.png', { type: 'image/png' });
           // HP: tawarkan simpan/bagikan lewat menu share bila didukung; selain itu unduh langsung.
