@@ -480,6 +480,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             '<dt class="text-light-on-surface-variant">Lapangan</dt><dd class="text-right">' + esc((b.courts || {}).name || '') + '</dd>' +
             '<dt class="text-light-on-surface-variant">Jadwal</dt><dd class="text-right">' + new Date(b.play_date + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) + ' • ' + C.timeRange(b) + '</dd>' +
             '<dt class="text-light-on-surface-variant">Pembayaran</dt><dd class="text-right">' + (C.METHOD_LABEL[b.payment_method] || b.payment_method) + ' • ' + C.rp(b.total) + '</dd>' +
+            ((b.addons || []).length ? '<dt class="text-light-on-surface-variant">Add-on</dt><dd class="text-right font-label text-label-lg text-light-primary">' + addonsText(b) + '</dd>' : '') +
             '<dt class="text-light-on-surface-variant">Untuk venue</dt><dd class="text-right font-mono">' + C.rp(b.subtotal - b.discount) + '</dd>' +
             (b.status === 'cancelled' ? '<dt class="text-light-on-surface-variant">Pembatalan</dt><dd class="text-right">' + esc(b.cancel_reason || '') + ' (' + (b.cancelled_by === 'venue' ? 'oleh venue' : 'oleh pelanggan') + ') • refund ' + C.rp(b.refund_amount || 0) + '</dd>' : '') +
           '</dl>' +
@@ -509,6 +510,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       // ---------- Daftar booking ----------
       var listF = { status: '', q: '' };
+      function addonsText(b) { return (b.addons || []).map(function (a) { return esc(a.name) + ' ×' + a.qty; }).join(', '); }
       function bookingsList() {
         var today = C.todayISO(0);
         var rows = bookings.filter(function (b) {
@@ -531,7 +533,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               var canIn = b.status === 'confirmed' && b.play_date === today;
               var aksi = canIn ? '<button type="button" data-ci="' + b.id + '" class="min-h-[32px] px-4 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm">Check-in</button>'
                 : '<span class="font-label text-label-sm text-light-on-surface-variant">' + (b.status === 'checked_in' ? 'Sudah check-in' : b.status === 'completed' ? 'Selesai' : b.status === 'cancelled' ? 'Dibatalkan' : b.play_date > today ? 'Check-in saat hari H' : 'Lewat jadwal') + '</span>';
-              return '<tr data-b="' + b.id + '" class="cursor-pointer hover:bg-light-surface-container-low"><td class="px-gutter-lg py-3 font-mono text-mono-sm">' + esc(b.code) + '</td><td class="px-gutter-lg py-3">' + esc(b.customer_name || '-') + '</td>' +
+              return '<tr data-b="' + b.id + '" class="cursor-pointer hover:bg-light-surface-container-low"><td class="px-gutter-lg py-3 font-mono text-mono-sm">' + esc(b.code) + '</td><td class="px-gutter-lg py-3">' + esc(b.customer_name || '-') + ((b.addons || []).length ? '<span class="block font-label text-label-sm text-light-primary">+ ' + addonsText(b) + '</span>' : '') + '</td>' +
                 '<td class="px-gutter-lg py-3">' + esc((b.courts || {}).name || '') + ' • ' + new Date(b.play_date + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) + ', ' + C.hourLabel(b.start_hour) + '–' + C.hourLabel(b.start_hour + b.hours) + '</td>' +
                 '<td class="px-gutter-lg py-3 font-mono">' + C.rp(b.total) + '</td><td class="px-gutter-lg py-3">' + statusChip(b) + '</td><td class="px-gutter-lg py-3">' + aksi + '</td></tr>';
             }).join('') : '<tr><td colspan="6" class="px-gutter-lg py-section text-center text-light-on-surface-variant">Tidak ada booking untuk filter ini.</td></tr>') + '</tbody></table></div>' +
@@ -1012,7 +1014,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           '<dt class="text-light-on-surface-variant">Kode</dt><dd class="font-mono">' + esc(b.code) + '</dd>' +
           '<dt class="text-light-on-surface-variant">Lapangan</dt><dd>' + esc((b.courts || {}).name || '') + '</dd>' +
           '<dt class="text-light-on-surface-variant">Jadwal</dt><dd>' + new Date(b.play_date + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' }) + ', ' + C.hourLabel(b.start_hour) + '–' + C.hourLabel(b.start_hour + b.hours) + ' WIB</dd>' +
-          '<dt class="text-light-on-surface-variant">Pembayaran</dt><dd>' + C.rp(b.total) + ' • ' + esc(C.METHOD_LABEL ? (C.METHOD_LABEL[b.payment_method] || b.payment_method) : b.payment_method) + '</dd></dl>';
+          '<dt class="text-light-on-surface-variant">Pembayaran</dt><dd>' + C.rp(b.total) + ' • ' + esc(C.METHOD_LABEL ? (C.METHOD_LABEL[b.payment_method] || b.payment_method) : b.payment_method) + '</dd>' +
+          ((b.addons || []).length ? '<dt class="text-light-on-surface-variant">Siapkan</dt><dd class="font-label text-label-lg text-light-primary">' + addonsText(b) + '</dd>' : '') + '</dl>';
         var btn = '<button type="button" id="do-checkin" class="w-full min-h-[52px] inline-flex items-center justify-center gap-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container"><span class="material-symbols-outlined" aria-hidden="true">how_to_reg</span>Konfirmasi check-in</button>';
         if (b.status === 'cancelled') box.innerHTML = card('bad', 'block', 'Booking sudah dibatalkan', 'Tiket ini tidak berlaku lagi.', info);
         else if (b.status === 'checked_in') box.innerHTML = card('warn', 'how_to_reg', 'Sudah check-in', 'Pemesan ini sudah ditandai datang sebelumnya.', info);

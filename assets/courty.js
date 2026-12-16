@@ -124,6 +124,25 @@
   // ---------- Booking ----------
   // Booking akun tersimpan di Supabase (tabel bookings). Tanpa login, booking disimpan di perangkat ini (localStorage).
   var LOCAL_KEY = 'courty.localBookings';
+  // Tambah add-on ke booking yang sudah ada. Server menghitung harga dari katalog venue booking itu.
+  function addBookingAddons(b, items) {
+    items = (items || []).filter(function (x) { return x.qty > 0; });
+    if (!items.length) return Promise.reject(new Error('Pilih minimal satu add-on.'));
+    if (!b.local) return rpc('add_booking_addons', { p_id: b.id, p_addons: items.map(function (x) { return { id: x.id, qty: x.qty }; }) }).then(normBooking);
+    return getAddons(b.venue_id).then(function (cat) {
+      var list = localBookings(), x = list.filter(function (y) { return y.id === b.id; })[0];
+      if (!x) throw new Error('Booking tidak ditemukan.');
+      var cur = x.addons || [], added = 0;
+      items.forEach(function (it) {
+        var a = cat.filter(function (c) { return String(c.id) === String(it.id); })[0]; if (!a) return;
+        var q = Math.min(20, Math.max(0, it.qty | 0)), same = cur.filter(function (c) { return String(c.id) === String(a.id) && c.price === a.price; })[0];
+        if (same) { q = Math.min(q, 20 - same.qty); same.qty += q; } else cur.push({ id: a.id, name: a.name, price: a.price, qty: q });
+        added += a.price * q;
+      });
+      if (!added) throw new Error('Add-on tidak tersedia.');
+      x.addons = cur; x.addons_total = (x.addons_total || 0) + added; x.total += added; saveLocal(list); return x;
+    });
+  }
   function localBookings() { try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || '[]'); } catch (e) { return []; } }
   function saveLocal(list) { try { localStorage.setItem(LOCAL_KEY, JSON.stringify(list)); } catch (e) {} }
   function rpc(name, args, anon) {
@@ -766,7 +785,7 @@
     sportByName: sportByName, sportLabel: sportLabel, rp: rp, esc: esc, todayISO: todayISO, fmtDate: fmtDate, slotsLeft: slotsLeft,
     toast: toast, sheet: sheet, getVenue: getVenue, getCourts: getCourts, bookedSlots: bookedSlots, session: session, priceQuote: priceQuote,
     setRemember: setRemember, isMaster: isMaster, getConfig: getConfig, CFG: CFG, venuePromos: venuePromos, getAddons: getAddons, qrPayload: qrPayload, isWeekend: isWeekend, loaderHTML: loaderHTML, loaderBlock: loaderBlock, btnBusy: btnBusy, showLoading: showLoading, hideLoading: hideLoading, remembered: remembered, createBooking: createBooking, normBooking: normBooking, splitStart: splitStart, mountGallery: mountGallery, hourPrice: hourPrice, courtSubtotal: courtSubtotal, courtPriceLabel: courtPriceLabel, isNight: isNight, nightStartOf: nightStartOf, quote: quote, reschedulePolicy: reschedulePolicy, rescheduleBooking: rescheduleBooking, venuePhotos: venuePhotos, venueReviews: venueReviews, submitReview: submitReview, refundDestination: refundDestination, myBookings: myBookings, findBooking: findBooking, cancelBooking: cancelBooking, refundPolicy: refundPolicy, bookingState: bookingState,
-    startDate: startDate, endDate: endDate, hourLabel: hourLabel, timeRange: timeRange, METHOD_LABEL: METHOD_LABEL, rpc: rpc,
+    startDate: startDate, endDate: endDate, hourLabel: hourLabel, timeRange: timeRange, METHOD_LABEL: METHOD_LABEL, rpc: rpc, addBookingAddons: addBookingAddons,
     loadLeaflet: loadLeaflet, makeMap: makeMap, priceMarker: priceMarker, gmapsUrl: gmapsUrl, goBack: goBack, closeNotifications: closeNotifications, closeLayer: closeLayer, openSportsSheet: openSportsSheet, openNotifications: openNotifications, syncBadges: syncBadges
   };
 })();
