@@ -292,7 +292,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         try { history.replaceState(null, '', location.pathname + '?session=' + encodeURIComponent(s.id)); } catch (e) {}
         if (s.lat) C.makeMap(w.querySelector('#bg-map'), [s.lat, s.lng], 15).then(function (m) { L.marker([s.lat, s.lng], { icon: C.priceMarker(L, esc(s.venueName), true) }).addTo(m); setTimeout(function () { m.invalidateSize(); }, 250); });
         else w.querySelector('#bg-map').classList.add('hidden');
-        var j = w.querySelector('[data-join]'); if (j) j.onclick = function () { var a = joinedSet(); a.push(s.id); save('courty.joined', a); C.toast('Kamu bergabung! Sampai jumpa ' + dateLabel(s.date) + '.'); render(); openDetail(s.id); };
+        var j = w.querySelector('[data-join]'); if (j) j.onclick = function () { var a = joinedSet(); a.push(s.id); save('courty.joined', a); C.celebrate(); C.toast('Kamu bergabung! Sampai jumpa ' + dateLabel(s.date) + '.'); render(); openDetail(s.id); };
         var l = w.querySelector('[data-leave]'); if (l) l.onclick = function () { save('courty.joined', joinedSet().filter(function (x) { return x !== s.id; })); C.toast('Kamu keluar dari sesi'); render(); openDetail(s.id); };
         var d = w.querySelector('[data-del]'); if (d) d.onclick = function () { save('courty.mySessions', store('courty.mySessions', []).filter(function (x) { return x.id !== s.id; })); sessions = sessions.filter(function (x) { return x.id !== s.id; }); C.closeLayer(); C.toast('Sesi dihapus'); render(); };
       }
@@ -325,7 +325,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             img: v.img, court: 'Ditentukan saat booking', position: '', date: f.date.value, start: f.start.value, end: String(h + 2).padStart(2, '0') + ':00', joined: 1,
             max: Math.max(2, +f.max.value || 8), price: +f.price.value || 0, host: ((me && me.name) || 'Kamu') + ' (kamu)', details: f.details.value.trim(), mine: true };
           var mine = store('courty.mySessions', []); mine.unshift(s); save('courty.mySessions', mine);
-          sessions.unshift(s); C.closeLayer(); render(); C.toast('Sesi dipublikasikan'); openDetail(s.id);
+          sessions.unshift(s); C.closeLayer(); render(); C.celebrate(); C.toast('Sesi dipublikasikan'); openDetail(s.id);
         };
       };
 

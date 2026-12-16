@@ -395,7 +395,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           : state === 'completed' ? '<span class="px-3 py-1 rounded-full bg-light-surface-container-high font-label text-label-md">Selesai</span>'
           : '<span class="px-3 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-md">Terkonfirmasi</span>';
         view.innerHTML = '<div class="max-w-md mx-auto flex flex-col gap-gutter-lg">' +
-          (fresh ? '<div class="text-center"><span class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-success-container text-success mb-2"><span class="material-symbols-outlined text-[32px]" aria-hidden="true">check_circle</span></span><h2 class="font-headline text-headline-md">Booking Berhasil!</h2><p class="font-body text-body-md text-light-on-surface-variant">Tiket sudah masuk ke Booking Saya' + (b.local ? ' (tersimpan di perangkat ini)' : '') + '.</p></div>' : '') +
+          (fresh ? '<div class="text-center"><div data-success-anim class="w-28 h-28 mx-auto -mb-2 flex items-center justify-center" aria-hidden="true"><span class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-success-container text-success"><span class="material-symbols-outlined text-[32px]">check_circle</span></span></div><h2 class="font-headline text-headline-md">Booking Berhasil!</h2><p class="font-body text-body-md text-light-on-surface-variant">Tiket sudah masuk ke Booking Saya' + (b.local ? ' (tersimpan di perangkat ini)' : '') + '.</p></div>' : '') +
           '<section class="rounded-xl overflow-hidden border border-light-outline-variant bg-light-surface-container-lowest">' +
             '<div class="bg-light-primary text-light-on-primary p-gutter-lg flex items-start justify-between gap-2"><div><p class="font-label text-label-sm opacity-80">Kode booking</p><p class="font-mono text-mono-lg tracking-wider">' + esc(b.code) + '</p></div>' + statusChip + '</div>' +
             '<div class="p-gutter-lg flex flex-col items-center gap-gutter-md">' +
@@ -420,6 +420,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           '</div></div>';
         var ib = document.getElementById('ics-btn'); if (ib) ib.onclick = function () { ics(b, v.name || 'Courty'); C.toast('File kalender diunduh'); };
         var qd = document.getElementById('qr-dl'); if (qd) qd.onclick = function () { if (window.qrcode) downloadQr(b, v, c); };
+        if (fresh) C.playSuccess(view.querySelector('[data-success-anim]'));   // centang + konfeti
       }
 
       // ================= Start =================

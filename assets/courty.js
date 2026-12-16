@@ -1006,6 +1006,35 @@
     }).catch(function () {});
   }
 
+  // ---------- Animasi perayaan (Lottie — airbnb/lottie-web, build ringan tanpa expressions) ----------
+  // Lingkaran hijau + centang + konfeti untuk momen sukses (booking berhasil, gabung/buat sesi Blind Game).
+  var LOTTIE_JS = '/assets/vendor/lottie_light-5.13.0.min.js', SUCCESS_JSON = '/assets/anim/success.json';
+  function lottieLib() { return window.lottie ? Promise.resolve(window.lottie) : loadScript(LOTTIE_JS).then(function () { return window.lottie; }); }
+  // Putar di elemen `el`; isi lama elemen (ikon cadangan) baru diganti bila animasi berhasil dimuat.
+  function playSuccess(el) {
+    if (!el) return Promise.resolve(null);
+    return lottieLib().then(function (L) {
+      var fallback = el.innerHTML; el.innerHTML = '';
+      var a = L.loadAnimation({ container: el, renderer: 'svg', loop: false, autoplay: !reducedMotion(), path: SUCCESS_JSON, rendererSettings: { progressiveLoad: false } });
+      a.addEventListener('data_failed', function () { el.innerHTML = fallback; });
+      if (reducedMotion()) a.addEventListener('DOMLoaded', function () { a.goToAndStop(a.totalFrames - 1, true); });
+      return a;
+    }).catch(function () { return null; });
+  }
+  // Perayaan singkat di tengah layar, hilang sendiri.
+  function celebrate() {
+    var box = document.createElement('div');
+    box.setAttribute('aria-hidden', 'true');
+    box.style.cssText = 'position:fixed;left:50%;top:42%;width:160px;height:160px;margin:-80px 0 0 -80px;z-index:95;pointer-events:none;transition:opacity 250ms';
+    document.body.appendChild(box);
+    playSuccess(box).then(function (a) {
+      function done() { box.style.opacity = '0'; setTimeout(function () { box.remove(); }, 260); }
+      if (!a) return box.remove();
+      a.addEventListener('complete', function () { setTimeout(done, 250); });
+      setTimeout(done, 2500);                                                   // pengaman
+    });
+  }
+
   // ---------- Page boot ----------
   // <body data-app-page="home|explore|blind|bookings|profile|venue|checkout">
   function boot() {
@@ -1044,7 +1073,7 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 
   window.Courty = {
-    SUPABASE_URL: SUPABASE_URL, SPORTS: SPORTS, sportFavs: sportFavs, setSportFavs: setSportFavs, openSportFavs: openSportFavs, favFirst: favFirst, isFavSport: isFavSport, REGIONS: REGIONS, TIMES: TIMES, IMG: IMG, FALLBACK_VENUES: FALLBACK_VENUES,
+    SUPABASE_URL: SUPABASE_URL, SPORTS: SPORTS, sportFavs: sportFavs, setSportFavs: setSportFavs, openSportFavs: openSportFavs, playSuccess: playSuccess, celebrate: celebrate, favFirst: favFirst, isFavSport: isFavSport, REGIONS: REGIONS, TIMES: TIMES, IMG: IMG, FALLBACK_VENUES: FALLBACK_VENUES,
     client: client, rest: rest, getVenues: getVenues, getUser: getUser, signOut: signOut, bindUser: bindUser, avatarHtml: avatarHtml,
     sportByName: sportByName, sportLabel: sportLabel, rp: rp, dots: dots, moneyInputs: moneyInputs, esc: esc, todayISO: todayISO, fmtDate: fmtDate, slotsLeft: slotsLeft,
     toast: toast, sheet: sheet, getVenue: getVenue, getCourts: getCourts, bookedSlots: bookedSlots, session: session, priceQuote: priceQuote,
