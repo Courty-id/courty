@@ -843,12 +843,12 @@
         if (instant) { void ind.offsetWidth; ind.style.transition = ''; }
         items.forEach(function (it, k) { it.classList.toggle('is-on', k === i); });
       }
-      var from = -1; try { from = parseInt(sessionStorage.getItem('courty.dockFrom'), 10); sessionStorage.removeItem('courty.dockFrom'); } catch (e) {}
-      if (from >= 0 && from !== cur && items[from]) { place(from, true); requestAnimationFrame(function () { requestAnimationFrame(function () { place(cur); }); }); }
-      else place(cur, true);
-      // Tailwind CDN & font ikon dimuat belakangan: hitung ulang posisi setiap ukuran dock/ikon berubah.
-      var settled = false; setTimeout(function () { settled = true; }, 700);
-      function replace() { if (settled) place(cur, true); else place(cur); }
+      // Animasi geser hanya terjadi sekali, saat menu diketuk (di halaman lama). Di halaman baru indikator
+      // langsung berada di menu aktif; memutar ulang animasinya membuat dock terlihat bergeser dua kali.
+      try { sessionStorage.removeItem('courty.dockFrom'); } catch (e) {}
+      place(cur, true);
+      // Tailwind CDN & font ikon dimuat belakangan: hitung ulang posisi (tanpa animasi) setiap ukuran dock/ikon berubah.
+      function replace() { place(cur, true); }
       addEventListener('resize', function () { place(cur, true); });
       addEventListener('load', replace);
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(replace);
@@ -857,7 +857,6 @@
         el.addEventListener('click', function (e) {
           if (i === cur || e.metaKey || e.ctrlKey || e.shiftKey || !el.href) return;
           e.preventDefault();
-          try { sessionStorage.setItem('courty.dockFrom', String(cur)); } catch (er) {}
           items[cur] && items[cur].classList.remove('text-light-primary');
           el.classList.add('text-light-primary'); cur = i; place(i);
           var href = el.href; setTimeout(function () { location.href = href; }, 230);
