@@ -278,6 +278,38 @@
     var d = new Date(dateISO + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
     return 'Mohon maaf, ' + (courtName || 'lapangan ini') + (blocked ? ' sedang ditutup (maintenance) pada ' : ' sudah dibooking pada ') + d + ' pukul ' + hourLabel(start) + '–' + hourLabel(start + hours) + ' WIB. Silakan pilih jam atau lapangan lain.';
   }
+  // ---------- Akun Google: masuk, sambungkan, putuskan ----------
+  function authErrorText(err) {
+    var m = String((err && (err.message || err.error_description || err.msg)) || err || '');
+    if (/provider is not enabled|Unsupported provider|validation_failed.*provider/i.test(m)) return 'Login Google belum diaktifkan oleh pengelola Courty. Coba lagi nanti atau masuk dengan email.';
+    if (/manual linking is disabled|manual_linking_disabled/i.test(m)) return 'Fitur sambungkan akun belum diaktifkan oleh pengelola Courty.';
+    if (/already linked|identity_already_exists|already been linked/i.test(m)) return 'Akun Google ini sudah dipakai oleh akun Courty lain. Masuk dengan akun Google tersebut, atau pilih akun Google lain.';
+    if (/single_identity_not_deletable|at least 1 identity|at least one identity/i.test(m)) return 'Tidak bisa diputus: ini satu-satunya cara masuk ke akunmu.';
+    if (/access_denied|cancel/i.test(m)) return 'Proses masuk dengan Google dibatalkan.';
+    return m || 'Terjadi kesalahan saat menghubungkan akun.';
+  }
+  function identities() {
+    return client().then(function (c) { return c.auth.getUserIdentities(); }).then(function (r) { if (r.error) throw r.error; return (r.data && r.data.identities) || []; });
+  }
+  function linkGoogle(back) {
+    return client().then(function (c) {
+      return c.auth.linkIdentity({ provider: 'google', options: { redirectTo: location.origin + (back || '/customer-profile/Profil.html') + '?linked=google', skipBrowserRedirect: true, queryParams: { prompt: 'select_account' } } });
+    }).then(function (r) { if (r.error) throw r.error; if (!r.data || !r.data.url) throw new Error('Tidak mendapat tautan Google.'); location.href = r.data.url; });
+  }
+  function unlinkIdentity(identity) {
+    return client().then(function (c) { return c.auth.unlinkIdentity(identity); }).then(function (r) { if (r.error) throw r.error; return client().then(function (c) { return c.auth.refreshSession(); }); });
+  }
+  // Galat OAuth yang dikembalikan lewat URL (mis. ?error_description=...) ditampilkan sebagai toast lalu URL dibersihkan
+  function handleOAuthReturn() {
+    try {
+      var q = new URLSearchParams(location.search), h = new URLSearchParams(location.hash.replace(/^#/, ''));
+      var desc = q.get('error_description') || h.get('error_description') || q.get('error') || h.get('error');
+      if (!desc) return;
+      setTimeout(function () { toast(authErrorText(desc.replace(/\+/g, ' ')), 'error'); }, 300);
+      ['error', 'error_code', 'error_description'].forEach(function (k) { q.delete(k); });
+      history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : ''));
+    } catch (e) {}
+  }
   function createBooking(o) {
     // o: { venue, court, date, start, hours, method, promo }
     return session().then(function (s) {
@@ -567,7 +599,7 @@
   function isUnread(n) { return n.sid ? !n.read : readSet().indexOf(n.id) < 0; }
   function unreadCount() { return NOTIFS.filter(isUnread).length; }
   function agoLabel(t) { var m = Math.round((Date.now() - new Date(t)) / 60000); return m < 1 ? 'Baru saja' : m < 60 ? m + ' menit lalu' : m < 1440 ? Math.floor(m / 60) + ' jam lalu' : m < 2880 ? 'Kemarin' : new Date(t).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }); }
-  function mapUserNotif(n) { return { id: 'u' + n.id, sid: n.id, icon: n.kind === 'addon_paid' ? 'add_shopping_cart' : 'confirmation_number', title: n.title, body: n.body || '', time: agoLabel(n.created_at), href: '/customer-checkout/Pembayaran.html?ticket=' + encodeURIComponent(n.booking_id), read: !!n.read_at }; }
+  function mapUserNotif(n) { return { id: 'u' + n.id, sid: n.id, icon: n.kind === 'addon_paid' ? 'add_shopping_cart' : n.kind === 'booking_cancelled_venue' ? 'event_busy' : 'confirmation_number', title: n.title, body: n.body || '', time: agoLabel(n.created_at), href: '/customer-checkout/Pembayaran.html?ticket=' + encodeURIComponent(n.booking_id), read: !!n.read_at }; }
   function markServerRead(ids) {
     ids = ids.filter(Boolean); if (!ids.length) return;
     NOTIFS.forEach(function (n) { if (ids.indexOf(n.sid) >= 0) n.read = true; });
@@ -582,7 +614,7 @@
         userNotifCh = c.channel('user-notif-' + uid).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'user_notifications', filter: 'user_id=eq.' + uid }, function (p) {
           var n = p.new; if (!n || NOTIFS.some(function (x) { return x.sid === n.id; })) return;
           NOTIFS.unshift(mapUserNotif(n)); syncBadges(); if (notifPanel) renderNotifList(notifPanel);
-          toast(n.title + (n.kind === 'booking_confirmed' ? ' — tiket QR siap' : ''));
+          toast(n.title + (n.kind === 'booking_confirmed' ? ' — tiket QR siap' : n.kind === 'booking_cancelled_venue' ? ' — refund penuh diproses' : ''), n.kind === 'booking_cancelled_venue' ? 'error' : undefined);
           document.querySelectorAll('[data-open-notif] .material-symbols-outlined').forEach(function (ic) { ic.classList.remove('courty-ring'); void ic.offsetWidth; ic.classList.add('courty-ring'); });
           try { if (window.Notification && Notification.permission === 'granted' && (document.hidden || !document.hasFocus())) new Notification('Courty • ' + n.title, { body: n.body || '', icon: '/favicon.svg', tag: 'courty-user-' + n.id }); } catch (e) {}
           try { window.dispatchEvent(new CustomEvent('courty-notif', { detail: n })); } catch (e) {}
@@ -854,7 +886,7 @@
       t = e.target.closest('[data-open-sports]'); if (t) { e.preventDefault(); openSportsSheet(window.CourtyOnSportPick || null); return; }
       t = e.target.closest('[data-signout]'); if (t) { e.preventDefault(); signOut(); return; }
     });
-    syncBadges();
+    syncBadges(); handleOAuthReturn();
     if (page) {
       getUser().then(function (u) { bindUser(u); if (!u.demo) loadUserNotifs(u.id); if (!u.demo) isMaster().then(function (m) { if (m) document.querySelectorAll('[data-master-only]').forEach(function (el) { el.classList.remove('hidden'); }); }); });
       // Ikuti status login dari tab lain (masuk/keluar/perpanjang sesi) tanpa perlu muat ulang.
@@ -875,7 +907,7 @@
     sportByName: sportByName, sportLabel: sportLabel, rp: rp, dots: dots, moneyInputs: moneyInputs, esc: esc, todayISO: todayISO, fmtDate: fmtDate, slotsLeft: slotsLeft,
     toast: toast, sheet: sheet, getVenue: getVenue, getCourts: getCourts, bookedSlots: bookedSlots, session: session, priceQuote: priceQuote,
     setRemember: setRemember, isMaster: isMaster, getConfig: getConfig, CFG: CFG, venuePromos: venuePromos, getAddons: getAddons, qrPayload: qrPayload, isWeekend: isWeekend, loaderHTML: loaderHTML, loaderBlock: loaderBlock, btnBusy: btnBusy, showLoading: showLoading, hideLoading: hideLoading, remembered: remembered, createBooking: createBooking, normBooking: normBooking, splitStart: splitStart, mountGallery: mountGallery, hourPrice: hourPrice, courtSubtotal: courtSubtotal, courtPriceLabel: courtPriceLabel, isNight: isNight, nightStartOf: nightStartOf, quote: quote, reschedulePolicy: reschedulePolicy, rescheduleBooking: rescheduleBooking, venuePhotos: venuePhotos, venueReviews: venueReviews, submitReview: submitReview, refundDestination: refundDestination, myBookings: myBookings, findBooking: findBooking, cancelBooking: cancelBooking, refundPolicy: refundPolicy, bookingState: bookingState,
-    startDate: startDate, endDate: endDate, hourLabel: hourLabel, timeRange: timeRange, METHOD_LABEL: METHOD_LABEL, rpc: rpc, addBookingAddons: addBookingAddons, checkSlot: checkSlot, slotTakenMessage: slotTakenMessage, addonsFor: addonsFor, addonFits: addonFits, SPORT_NAMES: SPORT_NAMES,
+    startDate: startDate, endDate: endDate, hourLabel: hourLabel, timeRange: timeRange, METHOD_LABEL: METHOD_LABEL, rpc: rpc, addBookingAddons: addBookingAddons, identities: identities, linkGoogle: linkGoogle, unlinkIdentity: unlinkIdentity, authErrorText: authErrorText, checkSlot: checkSlot, slotTakenMessage: slotTakenMessage, addonsFor: addonsFor, addonFits: addonFits, SPORT_NAMES: SPORT_NAMES,
     loadLeaflet: loadLeaflet, makeMap: makeMap, priceMarker: priceMarker, gmapsUrl: gmapsUrl, goBack: goBack, closeNotifications: closeNotifications, closeLayer: closeLayer, openSportsSheet: openSportsSheet, openNotifications: openNotifications, syncBadges: syncBadges
   };
 })();
