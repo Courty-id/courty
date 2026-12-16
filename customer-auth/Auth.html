@@ -287,7 +287,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <span class="font-label text-label-sm">atau lanjutkan dengan</span>
                 <span class="flex-1 h-px bg-light-outline-variant"></span>
               </div>
-              <button id="google-btn" type="button" class="w-full inline-flex items-center justify-center gap-3 min-h-[48px] rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-lg text-light-on-surface hover:bg-light-surface-container-low disabled:opacity-60">
+              <!-- Tombol resmi Google (Google Identity Services): popup menampilkan domain Courty, bukan domain Supabase. -->
+              <div id="gsi-btn" class="hidden w-full justify-center min-h-[44px]" aria-live="polite"></div>
+              <!-- Cadangan bila skrip Google gagal dimuat: alur redirect lewat Supabase. -->
+              <button id="google-btn" type="button" class="hidden w-full inline-flex items-center justify-center gap-3 min-h-[48px] rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-lg text-light-on-surface hover:bg-light-surface-container-low disabled:opacity-60">
                 <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
                 <span id="google-label">Masuk dengan Google</span>
               </button>
@@ -411,6 +414,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         document.getElementById('auth-heading').textContent = reg ? 'Buat Akun Baru' : 'Masuk ke Akunmu';
         document.getElementById('auth-sub').textContent = reg ? 'Gratis. Booking lapangan dan gabung Blind Game di Surabaya.' : 'Pesan lapangan dan kelola jadwal mainmu di Surabaya.';
         document.getElementById('google-label').textContent = reg ? 'Daftar dengan Google' : 'Masuk dengan Google';
+        renderGsi();
         hideMsg('auth-msg'); fitHeight();
         if (focus) setTimeout(function () { (reg ? pReg : pLogin).querySelector('input').focus({ preventScroll: true }); }, 420);
         try { var qs = new URLSearchParams(); if (reg) qs.set('mode', 'register'); if (NEXT) qs.set('next', NEXT); history.replaceState(null, '', location.pathname + (qs.toString() ? '?' + qs : '')); } catch (e) {}
@@ -500,6 +504,74 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           document.getElementById('verify-email').textContent = email; show('view-verify'); busy(pReg, false);
         }).catch(function (err) { showMsg('auth-msg', translate(err)); busy(pReg, false); });
       });
+      // ---------- Login Google (Google Identity Services + signInWithIdToken) ----------
+      // Token Google diteruskan langsung ke Supabase, jadi pengguna tidak dibawa ke domain *.supabase.co
+      // dan layar pilih akun Google menampilkan domain Courty. Client ID ini publik (bukan rahasia).
+      var GOOGLE_CLIENT_ID = '314037509856-jb52so4agepddqhqhqq8ffd9euvsscac.apps.googleusercontent.com';
+      var gsiReady = false, gsiNonce = null, gsiWidth = 0;
+      function hex(buf) { return Array.prototype.map.call(new Uint8Array(buf), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }
+      function newNonce() { var a = new Uint8Array(16); crypto.getRandomValues(a); return hex(a.buffer); }
+      // Google menerima hash SHA-256 dari nonce; Supabase menerima nonce mentahnya lalu mencocokkan hash di token.
+      function initGsi() {
+        var raw = newNonce();
+        return crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw)).then(function (h) {
+          gsiNonce = raw;
+          google.accounts.id.initialize({
+            client_id: GOOGLE_CLIENT_ID, callback: onGoogleCredential, nonce: hex(h),
+            ux_mode: 'popup', auto_select: false, cancel_on_tap_outside: true,
+            itp_support: true, use_fedcm_for_prompt: true, context: mode === 'register' ? 'signup' : 'signin'
+          });
+        });
+      }
+      function renderGsi() {
+        if (!gsiReady) return;
+        var box = document.getElementById('gsi-btn');
+        gsiWidth = Math.max(200, Math.min(400, box.parentNode.clientWidth || 320));
+        box.innerHTML = '';
+        google.accounts.id.renderButton(box, {
+          type: 'standard', theme: 'outline', size: 'large', shape: 'pill', logo_alignment: 'center',
+          text: mode === 'register' ? 'signup_with' : 'signin_with', locale: 'id', width: gsiWidth
+        });
+      }
+      function onGoogleCredential(resp) {
+        showMsg('auth-msg', 'Memproses login Google…', 'info');
+        C.setRemember(document.getElementById('remember').checked);
+        var nonce = gsiNonce;
+        C.client().then(function (c) { return c.auth.signInWithIdToken({ provider: 'google', token: resp.credential, nonce: nonce }); })
+          .then(function (r) { if (r.error) throw r.error; location.href = HOME; })
+          .catch(function (err) { showMsg('auth-msg', translate(err)); initGsi().then(renderGsi); });   // nonce hanya sekali pakai
+      }
+      function useFallbackGoogle() {
+        if (gsiReady) return;
+        document.getElementById('gsi-btn').classList.add('hidden');
+        document.getElementById('google-btn').classList.remove('hidden');
+      }
+      (function loadGsi() {
+        if (!window.crypto || !crypto.subtle || !window.TextEncoder) return useFallbackGoogle();
+        var t = setTimeout(useFallbackGoogle, 8000);
+        var sc = document.createElement('script');
+        sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true;
+        sc.onerror = function () { clearTimeout(t); useFallbackGoogle(); };
+        sc.onload = function () {
+          clearTimeout(t);
+          if (!window.google || !google.accounts || !google.accounts.id) return useFallbackGoogle();
+          initGsi().then(function () {
+            gsiReady = true;
+            document.getElementById('google-btn').classList.add('hidden');
+            var box = document.getElementById('gsi-btn'); box.classList.remove('hidden'); box.classList.add('flex');
+            renderGsi();
+            if (!params.get('switch') && params.get('mode') !== 'reset') {
+              C.session().then(function (s) { if (!s) google.accounts.id.prompt(); });   // One Tap: "Lanjutkan sebagai …"
+            }
+          }).catch(useFallbackGoogle);
+        };
+        document.head.appendChild(sc);
+      })();
+      var rzT; window.addEventListener('resize', function () {
+        clearTimeout(rzT); rzT = setTimeout(function () { var box = document.getElementById('gsi-btn'); if (gsiReady && Math.abs(Math.min(400, box.parentNode.clientWidth) - gsiWidth) > 24) renderGsi(); }, 200);
+      });
+
+      // Cadangan: alur redirect OAuth lewat Supabase.
       document.getElementById('google-btn').addEventListener('click', function () {
         var b = this; b.disabled = true; hideMsg('auth-msg');
         C.setRemember(document.getElementById('remember').checked);
