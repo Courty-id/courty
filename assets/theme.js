@@ -1,6 +1,8 @@
 /* Courty — tema terang/gelap. Dimuat di <head> agar tidak berkedip saat halaman dibuka. */
 (function () {
   var KEY = 'courty-theme', root = document.documentElement;
+  // Safari iOS baru menerapkan :active (efek tekan tombol) bila halaman punya pendengar touchstart.
+  document.addEventListener('touchstart', function () {}, { passive: true });
   // Halaman aplikasi pelanggan: tutup layar sejak awal agar isi halaman tidak tampil sebelum layar loading.
   // courty.js menggantinya dengan overlay loading beranimasi; animasi CSS di bawah jadi pengaman bila skrip gagal.
   if (/^\/customer-(home|explore|blind-game|bookings|profile|venue|booking|checkout)\//.test(location.pathname)) {

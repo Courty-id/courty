@@ -37,3 +37,7 @@ html.dark ::-webkit-scrollbar-thumb{background:rgb(var(--c-light-outline-variant
 /* Area brand (banner hijau) tetap memakai hijau tua di mode gelap */
 html.dark [data-brand]{--c-light-primary:0 81 55;--c-light-on-primary:255 255 255;--c-light-primary-container:15 107 75;--c-light-on-primary-container:151 233 192}
 html.dark [data-brand] img{filter:brightness(.8)}
+
+/* Umpan balik tekan: tombol menggelap sesaat selama disentuh/diklik, lalu memudar kembali ke warna aslinya. */
+button,a.rounded-full,a.rounded-lg,a.rounded-md,[role=button]{transition-property:filter,color,background-color,border-color,opacity,box-shadow;transition-duration:.28s;transition-timing-function:ease-out;-webkit-tap-highlight-color:transparent}
+button:not(:disabled):active,a.rounded-full:active,a.rounded-lg:active,a.rounded-md:active,[role=button]:active{filter:brightness(.82);transition-duration:0s}
