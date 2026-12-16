@@ -210,7 +210,7 @@
     return rpc('booked_slots', { p_venue: venueId, p_date: dateISO }, true).catch(function () { return []; }).then(function (r) { return r.map(function (x) { x.hours = Number(x.hours); return normBooking(x); }).concat(local); });
   }
   function session() { return client().then(function (c) { return c.auth.getSession(); }).then(function (r) { return r.data.session; }).catch(function () { return null; }); }
-  var SERVICE_FEE = 3000;
+  var SERVICE_FEE = 0;   // biaya admin platform ditanggung venue, pelanggan tidak dikenai biaya layanan
   // Tarif siang/malam: jam >= venue.nightStart memakai court.price_night (jika diisi pemilik venue).
   function nightStartOf(venue) { return venue && venue.nightStart != null ? venue.nightStart : (venue && venue.night_start != null ? venue.night_start : 18); }
   function isNight(venue, h) { return h >= nightStartOf(venue); }
@@ -228,7 +228,7 @@
   // Konfigurasi platform (diatur Admin Master): biaya layanan, durasi hold slot, komisi.
   var CFG = { service_fee: 3000, hold_minutes: 10, commission_pct: 8, max_upcoming_bookings: 10 }, cfgPromise = null;
   function getConfig() {
-    if (!cfgPromise) cfgPromise = rest('platform_config?select=key,value').then(function (rows) { rows.forEach(function (r) { CFG[r.key] = Number(r.value); }); SERVICE_FEE = CFG.service_fee; return CFG; }).catch(function () { return CFG; });
+    if (!cfgPromise) cfgPromise = rest('platform_config?select=key,value').then(function (rows) { rows.forEach(function (r) { CFG[r.key] = Number(r.value); }); return CFG; }).catch(function () { return CFG; });
     return cfgPromise;
   }
   function venuePromos(venueId) { return rest('venue_promos?select=code,title,discount_pct,max_discount,from_hour,to_hour,valid_until,max_uses,used_count&is_active=eq.true&venue_id=eq.' + encodeURIComponent(venueId)).catch(function () { return []; }); }
@@ -264,7 +264,7 @@
   function refundPolicy(b) {
     var hrs = (startDate(b) - Date.now()) / 3600000, base = b.total - (b.service_fee || 0) - (b.reschedule_fee || 0);
     if (b.status !== 'confirmed') return { allowed: false, reason: 'Booking ini tidak bisa dibatalkan.' };
-    if (hrs >= 24) return { allowed: true, refund: base, pct: 100, hrs: hrs, note: 'Lebih dari 24 jam sebelum main: harga sewa dikembalikan penuh. Biaya layanan ' + rp(b.service_fee || 0) + (b.reschedule_fee ? ' dan biaya reschedule ' + rp(b.reschedule_fee) : '') + ' tidak dikembalikan.' };
+    if (hrs >= 24) return { allowed: true, refund: base, pct: 100, hrs: hrs, note: 'Lebih dari 24 jam sebelum main: pembayaran dikembalikan penuh' + ((b.service_fee || b.reschedule_fee) ? ', kecuali ' + [b.service_fee ? 'biaya layanan ' + rp(b.service_fee) : '', b.reschedule_fee ? 'biaya reschedule ' + rp(b.reschedule_fee) : ''].filter(Boolean).join(' dan ') : '') + '.' };
     if (hrs >= 2) return { allowed: true, refund: Math.round(base * 0.5), pct: 50, hrs: hrs, note: '2–24 jam sebelum main: 50% harga sewa dikembalikan.' };
     return { allowed: false, hrs: hrs, reason: hrs > 0 ? 'Pembatalan ditutup 2 jam sebelum jadwal main.' : 'Jadwal main sudah lewat.' };
   }

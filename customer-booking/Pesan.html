@@ -402,10 +402,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           sum.innerHTML =
             '<div class="flex justify-between"><span class="text-light-on-surface-variant">Tanggal</span><span>' + new Date(S.date + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) + '</span></div>' +
             '<div class="flex justify-between"><span class="text-light-on-surface-variant">' + esc(S.court.name) + '</span><span>' + C.hourLabel(S.start) + '–' + C.hourLabel(S.start + S.hours) + '</span></div>' + rows +
-            '<div class="flex justify-between"><span class="text-light-on-surface-variant">Biaya layanan</span><span class="font-mono">' + C.rp(3000) + '</span></div>' +
-            '<div class="flex justify-between pt-1 mt-1 border-t border-light-outline-variant font-title text-title-md"><span>Total</span><span class="font-mono text-light-primary">' + C.rp(sub + 3000) + '</span></div>';
+            '<div class="flex justify-between"><span class="text-light-on-surface-variant">Biaya layanan</span><span class="font-label text-success">Gratis</span></div>' +
+            '<div class="flex justify-between pt-1 mt-1 border-t border-light-outline-variant font-title text-title-md"><span>Total</span><span class="font-mono text-light-primary">' + C.rp(sub) + '</span></div>';
           document.getElementById('bar-info').textContent = S.court.name + ' • ' + new Date(S.date + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) + ' • ' + C.hourLabel(S.start) + '–' + C.hourLabel(S.start + S.hours);
-          document.getElementById('bar-total').textContent = C.rp(sub + 3000);
+          document.getElementById('bar-total').textContent = C.rp(sub);
         }
         document.getElementById('next-btn').disabled = !ok; document.getElementById('next-btn-m').disabled = !ok;
       }

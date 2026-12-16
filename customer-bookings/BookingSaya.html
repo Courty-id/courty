@@ -325,7 +325,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 '<tr class="text-light-on-surface-variant"><td class="py-1">&lt; 2 jam sebelum main</td><td class="text-right">Tidak bisa batal</td></tr></tbody></table>' +
               '<div class="rounded-md bg-light-surface-container-low p-gutter-md font-body text-body-md flex flex-col gap-1">' +
                 '<div class="flex justify-between"><span class="text-light-on-surface-variant">Total dibayar</span><span class="font-mono">' + C.rp(b.total) + '</span></div>' +
-                '<div class="flex justify-between"><span class="text-light-on-surface-variant">Biaya layanan (tidak dikembalikan)</span><span class="font-mono">−' + C.rp(b.service_fee || 0) + '</span></div>' +
+                (b.service_fee ? '<div class="flex justify-between"><span class="text-light-on-surface-variant">Biaya layanan (tidak dikembalikan)</span><span class="font-mono">−' + C.rp(b.service_fee) + '</span></div>' : '') +
                 (b.reschedule_fee ? '<div class="flex justify-between"><span class="text-light-on-surface-variant">Biaya reschedule (tidak dikembalikan)</span><span class="font-mono">−' + C.rp(b.reschedule_fee) + '</span></div>' : '') +
                 (pol.pct < 100 ? '<div class="flex justify-between"><span class="text-light-on-surface-variant">Potongan ' + (100 - pol.pct) + '%</span><span class="font-mono">−' + C.rp(b.total - (b.service_fee || 0) - (b.reschedule_fee || 0) - pol.refund) + '</span></div>' : '') +
                 '<div class="flex justify-between pt-1 border-t border-light-outline-variant font-title text-title-md"><span>Estimasi refund</span><span class="font-mono text-light-primary">' + C.rp(pol.refund) + '</span></div>' +

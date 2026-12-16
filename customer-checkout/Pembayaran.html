@@ -273,7 +273,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               (S.promo ? '<p class="mt-1 font-body text-body-md ' + (q.error ? 'text-light-error' : 'text-success') + '">' + (q.error ? esc(q.error) : 'Promo ' + esc(q.label || S.promo) + ': hemat ' + C.rp(q.discount)) + '</p>' : '') +
               '<dl class="mt-gutter-md flex flex-col gap-1 font-body text-body-md">' +
                 '<div class="flex justify-between"><dt class="text-light-on-surface-variant">' + rateLabel() + '</dt><dd class="font-mono">' + C.rp(q.subtotal) + '</dd></div>' +
-                '<div class="flex justify-between"><dt class="text-light-on-surface-variant">Biaya layanan</dt><dd class="font-mono">' + C.rp(q.fee) + '</dd></div>' +
+                '<div class="flex justify-between"><dt class="text-light-on-surface-variant">Biaya layanan</dt><dd class="font-label text-success">' + (q.fee ? C.rp(q.fee) : 'Gratis') + '</dd></div>' +
                 (q.discount ? '<div class="flex justify-between text-success"><dt>Diskon ' + esc(S.promo) + '</dt><dd class="font-mono">−' + C.rp(q.discount) + '</dd></div>' : '') +
                 chosenAddons().map(function (a) { return '<div class="flex justify-between"><dt class="text-light-on-surface-variant">' + esc(a.name) + ' × ' + a.qty + '</dt><dd class="font-mono">' + C.rp(a.price * a.qty) + '</dd></div>'; }).join('') +
                 '<div class="flex justify-between pt-2 mt-1 border-t border-light-outline-variant font-title text-title-lg"><dt>Total</dt><dd class="font-mono text-light-primary">' + C.rp(grand()) + '</dd></div></dl>' +
