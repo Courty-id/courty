@@ -171,8 +171,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     })();
   </script>
 </head>
-<body class="bg-light-surface text-light-on-surface font-body antialiased">
-  <div class="min-h-[884px] max-w-md mx-auto bg-light-surface flex flex-col justify-between p-gutter-xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+<body class="bg-light-surface text-light-on-surface font-body antialiased overflow-hidden overscroll-none">
+  <div class="h-[100dvh] max-w-md mx-auto bg-light-surface flex flex-col justify-between gap-gutter-md px-gutter-xl pt-gutter-lg pb-[max(1.5rem,env(safe-area-inset-bottom))] overflow-hidden">
 
     <!-- Top Bar -->
     <header class="flex items-center justify-between">
@@ -190,10 +190,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </header>
 
     <!-- STEP 1-3: VALUE PROPOSITION -->
-    <main id="onboarding-slides" class="flex-1 flex flex-col justify-center gap-gutter-xl py-8 min-w-0">
+    <main id="onboarding-slides" class="flex-1 min-h-0 flex flex-col justify-center gap-gutter-lg min-w-0">
       <div id="ob-track" class="flex overflow-x-auto snap-x snap-mandatory gap-gutter-lg [scrollbar-width:none] [&::-webkit-scrollbar]:hidden touch-pan-x" style="scroll-behavior:smooth">
         <article class="ob-slide snap-center shrink-0 w-full flex flex-col gap-gutter-lg" aria-roledescription="slide" aria-label="1 dari 3">
-          <div class="rounded-xl overflow-hidden border border-light-outline-variant bg-light-surface-container-lowest"><img src="/assets/img/badminton-hall.jpg" alt="" class="w-full h-52 object-cover" draggable="false"></div>
+          <div class="rounded-xl overflow-hidden border border-light-outline-variant bg-light-surface-container-lowest"><img src="/assets/img/badminton-hall.jpg" alt="" class="w-full h-[26dvh] max-h-52 min-h-[110px] object-cover" draggable="false"></div>
           <div class="flex flex-col gap-gutter-sm">
             <span class="inline-flex items-center w-fit px-3 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">Surabaya Launch</span>
             <h1 class="font-headline text-display-lg-mobile text-light-on-surface text-balance">Satu Platform. Semua Olahraga.</h1>
@@ -201,7 +201,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
         </article>
         <article class="ob-slide snap-center shrink-0 w-full flex flex-col gap-gutter-lg" aria-roledescription="slide" aria-label="2 dari 3">
-          <div class="rounded-xl overflow-hidden border border-light-outline-variant bg-light-surface-container-lowest"><img src="/assets/img/futsal-indoor.jpg" alt="" class="w-full h-52 object-cover" draggable="false"></div>
+          <div class="rounded-xl overflow-hidden border border-light-outline-variant bg-light-surface-container-lowest"><img src="/assets/img/futsal-indoor.jpg" alt="" class="w-full h-[26dvh] max-h-52 min-h-[110px] object-cover" draggable="false"></div>
           <div class="flex flex-col gap-gutter-sm">
             <span class="inline-flex items-center w-fit px-3 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">Booking Cepat &amp; Aman</span>
             <h1 class="font-headline text-display-lg-mobile text-light-on-surface text-balance">Pilih Lapangan &amp; Bayar Seketika</h1>
@@ -209,7 +209,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
         </article>
         <article class="ob-slide snap-center shrink-0 w-full flex flex-col gap-gutter-lg" aria-roledescription="slide" aria-label="3 dari 3">
-          <div class="rounded-xl overflow-hidden border border-light-outline-variant bg-light-surface-container-lowest"><img src="/assets/img/mini-soccer.jpg" alt="" class="w-full h-52 object-cover" draggable="false"></div>
+          <div class="rounded-xl overflow-hidden border border-light-outline-variant bg-light-surface-container-lowest"><img src="/assets/img/mini-soccer.jpg" alt="" class="w-full h-[26dvh] max-h-52 min-h-[110px] object-cover" draggable="false"></div>
           <div class="flex flex-col gap-gutter-sm">
             <span class="inline-flex items-center w-fit px-3 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">Komunitas &amp; Blind Game</span>
             <h1 class="font-headline text-display-lg-mobile text-light-on-surface text-balance">Tidak Ada Teman Main? Gabung Saja</h1>
@@ -222,51 +222,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <button type="button" data-step="1" class="step-dot h-2 rounded-full transition-all duration-200" aria-label="Langkah 2"></button>
         <button type="button" data-step="2" class="step-dot h-2 rounded-full transition-all duration-200" aria-label="Langkah 3"></button>
         <span id="ob-hint" class="ml-auto font-label text-label-sm text-light-on-surface-variant">Geser untuk lanjut</span>
-        <a id="ob-start" href="/customer-explore/CariLapangan.html" class="hidden ml-auto items-center gap-1 min-h-[40px] px-4 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md">Mulai Booking Sekarang<span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span></a>
       </div>
     </main>
-
-    <!-- STEP 4: PREFERRED SPORTS PICKER -->
-    <section id="sports-picker" class="hidden flex-1 flex-col justify-center gap-gutter-lg py-6">
-      <div>
-        <span class="inline-flex items-center px-3 py-1 rounded-full bg-light-surface-variant text-light-primary font-label text-label-sm mb-2" data-design-text-token="label-sm">Personalisasi</span>
-        <h2 class="font-headline text-headline-lg text-light-on-surface text-balance" data-design-text-token="headline-lg">Pilih Olahraga Favoritmu</h2>
-        <p class="font-body text-body-md text-light-on-surface-variant mt-1" data-design-text-token="body-md">Kami akan memprioritaskan venue dan sesi Blind Game yang sesuai.</p>
-      </div>
-
-      <div class="grid grid-cols-2 gap-gutter-sm">
-        <button type="button" data-fav="Badminton" class="fav-sport-btn min-h-[48px] px-4 py-3 rounded-lg bg-light-primary text-light-on-primary font-label text-label-md flex items-center gap-2">
-          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">sports_tennis</span> Badminton
-        </button>
-        <button type="button" data-fav="Futsal" class="fav-sport-btn min-h-[48px] px-4 py-3 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-md flex items-center gap-2">
-          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">sports_soccer</span> Futsal
-        </button>
-        <button type="button" data-fav="Basketball" class="fav-sport-btn min-h-[48px] px-4 py-3 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-md flex items-center gap-2">
-          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">sports_basketball</span> Basket
-        </button>
-        <button type="button" data-fav="Padel" class="fav-sport-btn min-h-[48px] px-4 py-3 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-md flex items-center gap-2">
-          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">sports_baseball</span> Padel
-        </button>
-        <button type="button" data-fav="Tennis" class="fav-sport-btn min-h-[48px] px-4 py-3 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-md flex items-center gap-2">
-          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">sports_tennis</span> Tenis
-        </button>
-        <button type="button" data-fav="Volleyball" class="fav-sport-btn min-h-[48px] px-4 py-3 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-md flex items-center gap-2">
-          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">sports_volleyball</span> Voli
-        </button>
-        <button type="button" data-fav="Mini Soccer" class="fav-sport-btn col-span-2 min-h-[48px] px-4 py-3 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-md flex items-center justify-center gap-2">
-          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">stadium</span> Mini Soccer
-        </button>
-      </div>
-    </section>
 
     <!-- Bottom Actions -->
     <footer class="flex flex-col gap-gutter-sm">
       <button id="next-btn" type="button" class="w-full min-h-[48px] rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container">
         Lanjut
       </button>
-      <a id="finish-link" href="../customer-auth/Auth.html" class="hidden w-full min-h-[48px] rounded-full bg-light-primary text-light-on-primary font-label text-label-lg items-center justify-center hover:bg-light-primary-container">
-        Masuk atau Daftar
-      </a>
     </footer>
 
   </div>
@@ -275,86 +238,52 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <script data-stitch-original-script="9dbd3d62d5edabce===../../images/venue_badminton_surabaya.jpg|||c309dc145a2b0562===../../images/venue_padel_surabaya.jpg|||7c4595e821a87b24===../../images/venue_futsal_surabaya.jpg">
     (function () {
       const N = 3;
-      let current = 0;
-      const slidesEl = document.getElementById('onboarding-slides');
-      const pickerEl = document.getElementById('sports-picker');
-      const nextBtn = document.getElementById('next-btn');
-      const finishLink = document.getElementById('finish-link');
+      let current = 0, lastIdx = 0, timer = null;
       const track = document.getElementById('ob-track');
-      let timer = null;
-
-      const hint = document.getElementById('ob-hint'), start = document.getElementById('ob-start');
+      const nextBtn = document.getElementById('next-btn');
+      const hint = document.getElementById('ob-hint');
       const M = function () { return window.Motion && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) ? window.Motion : null; };
-      let lastIdx = 0;
-      // Slide terakhir: teks "Geser untuk lanjut" berganti menjadi tombol "Mulai Booking Sekarang".
-      function paintHint(idx) {
-        const last = idx === N - 1;
-        if (last === !hint.classList.contains('hidden')) {
-          hint.classList.toggle('hidden', last);
-          start.classList.toggle('hidden', !last); start.classList.toggle('inline-flex', last);
-          const m = M(); if (m) m.animate(last ? start : hint, { opacity: [0, 1], scale: [0.85, 1] }, { type: 'spring', stiffness: 420, damping: 22 });
-        }
+      // Di slide terakhir tombol "Lanjut" berganti menjadi "Mulai Booking Sekarang".
+      function paintButton(idx) {
+        const last = idx === N - 1, label = last ? 'Mulai Booking Sekarang' : 'Lanjut';
+        hint.classList.toggle('invisible', last);
+        if (nextBtn.textContent.trim() === label) return;
+        nextBtn.textContent = label;
+        const m = M(); if (m) m.animate(nextBtn, { scale: [0.94, 1] }, { type: 'spring', stiffness: 500, damping: 20 });
       }
       // Teks slide yang baru tampil masuk berurutan.
       function animateSlide(idx) {
         const m = M(); if (!m || idx === lastIdx) return; lastIdx = idx;
-        const els = track.children[idx].querySelectorAll('span, h1, p');
-        m.animate(els, { opacity: [0, 1], x: [24, 0] }, { duration: 0.45, delay: m.stagger(0.07), ease: [0.22, 1, 0.36, 1] });
+        m.animate(track.children[idx].querySelectorAll('span, h1, p'), { opacity: [0, 1], x: [24, 0] }, { duration: 0.45, delay: m.stagger(0.07), ease: [0.22, 1, 0.36, 1] });
       }
-      function paintDots(idx) {
-        paintHint(idx); animateSlide(idx);
+      function paint(idx) {
         document.querySelectorAll('.step-dot').forEach(function (d, i) {
           d.classList.toggle('w-8', i === idx); d.classList.toggle('bg-light-primary', i === idx);
           d.classList.toggle('w-2', i !== idx); d.classList.toggle('bg-light-outline-variant', i !== idx);
           d.setAttribute('aria-selected', i === idx ? 'true' : 'false');
         });
+        paintButton(idx); animateSlide(idx);
       }
-      function renderSlide(idx) {
-        current = Math.max(0, Math.min(N - 1, idx)); paintDots(current);
+      function go(idx) {
+        current = Math.max(0, Math.min(N - 1, idx)); paint(current);
         track.scrollTo({ left: current * (track.clientWidth + 24), behavior: 'smooth' });
-        paintDots(current);
       }
-      // sinkronkan titik ketika pengguna menggeser dengan jari
-      // titik langsung mengikuti posisi geser (tanpa menunggu animasi selesai)
+      // titik & tombol langsung mengikuti posisi geser jari
       track.addEventListener('scroll', function () {
         const idx = Math.max(0, Math.min(N - 1, Math.round(track.scrollLeft / (track.clientWidth + 24))));
-        if (idx !== current) { current = idx; paintDots(idx); }
+        if (idx !== current) { current = idx; paint(idx); }
       }, { passive: true });
-      function auto() { clearInterval(timer); timer = setInterval(function () { renderSlide((current + 1) % N); }, 5000); }
+      // Geser otomatis berhenti di slide terakhir supaya tombol "Mulai Booking Sekarang" tetap terlihat.
+      function auto() { clearInterval(timer); timer = setInterval(function () { if (current < N - 1) go(current + 1); else clearInterval(timer); }, 5000); }
       ['pointerdown', 'touchstart'].forEach(function (ev) { track.addEventListener(ev, auto, { passive: true }); });
-      paintDots(0); auto();
-
       document.querySelectorAll('.step-dot').forEach(function (d) {
-        d.addEventListener('click', function () { renderSlide(parseInt(d.getAttribute('data-step'), 10)); auto(); });
+        d.addEventListener('click', function () { go(parseInt(d.getAttribute('data-step'), 10)); auto(); });
       });
-
       nextBtn.addEventListener('click', function () {
-        if (current < N - 1) {
-          renderSlide(current + 1); auto();
-        } else {
-          clearInterval(timer);
-          start.classList.add('hidden');
-          slidesEl.classList.add('hidden');
-          pickerEl.classList.remove('hidden');
-          pickerEl.classList.add('flex');
-          nextBtn.classList.add('hidden');
-          finishLink.classList.remove('hidden');
-          finishLink.classList.add('flex');
-        }
+        if (current < N - 1) { go(current + 1); auto(); }
+        else { clearInterval(timer); location.href = '/customer-explore/CariLapangan.html'; }
       });
-
-      document.querySelectorAll('.fav-sport-btn').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          const isSelected = btn.classList.contains('bg-light-primary');
-          if (isSelected) {
-            btn.classList.remove('bg-light-primary', 'text-light-on-primary');
-            btn.classList.add('bg-light-surface-container-lowest', 'border', 'border-light-outline-variant', 'text-light-on-surface');
-          } else {
-            btn.classList.add('bg-light-primary', 'text-light-on-primary');
-            btn.classList.remove('bg-light-surface-container-lowest', 'border', 'border-light-outline-variant', 'text-light-on-surface');
-          }
-        });
-      });
+      paint(0); auto();
     })();
   </script>
 
