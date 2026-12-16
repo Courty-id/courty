@@ -1,5 +1,8 @@
 <!DOCTYPE html><html lang="id"><head>
   <meta charset="UTF-8">
+  <link rel="stylesheet" href="/assets/theme-vars.css">
+  <link rel="stylesheet" href="/assets/theme.css">
+  <script src="/assets/theme.js"></script>
   <style id="courty-base-guard">html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}html,body{overflow-x:clip;max-width:100%}</style>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -14,52 +17,52 @@ globalThis.tailwind.config = {
   theme: {
     extend: {
       colors: {
-        'success': '#15803D',
-        'on-success': '#FFFFFF',
-        'success-container': '#DCFCE7',
-        'on-success-container': '#14532D',
-        'warning': '#B45309',
-        'on-warning': '#FFFFFF',
-        'warning-container': '#FEF3C7',
-        'on-warning-container': '#78350F',
-        'info': '#0369A1',
-        'on-info': '#FFFFFF',
-        'info-container': '#E0F2FE',
-        'on-info-container': '#0C4A6E',
-        'light-primary': '#005137',
-        'light-on-primary': '#FFFFFF',
-        'light-primary-container': '#0F6B4B',
-        'light-on-primary-container': '#97E9C0',
-        'light-secondary': '#416900',
-        'light-on-secondary': '#FFFFFF',
-        'light-secondary-container': '#ACF847',
-        'light-on-secondary-container': '#2C4900',
-        'light-tertiary': '#76302F',
-        'light-on-tertiary': '#FFFFFF',
-        'light-tertiary-container': '#934745',
-        'light-on-tertiary-container': '#FFCCC8',
-        'light-error': '#BA1A1A',
-        'light-on-error': '#FFFFFF',
-        'light-error-container': '#FFDAD6',
-        'light-on-error-container': '#93000A',
-        'light-background': '#F7FAF5',
-        'light-on-background': '#181D1A',
-        'light-surface': '#F7FAF5',
-        'light-surface-dim': '#D7DBD6',
-        'light-surface-bright': '#FFFFFF',
-        'light-surface-container-lowest': '#FFFFFF',
-        'light-surface-container-low': '#F1F5F0',
-        'light-surface-container': '#EBEFEA',
-        'light-surface-container-high': '#E5E9E4',
-        'light-surface-container-highest': '#E0E3DF',
-        'light-on-surface': '#181D1A',
-        'light-surface-variant': '#DAE5DD',
-        'light-on-surface-variant': '#3F4943',
-        'light-outline': '#6F7A72',
-        'light-outline-variant': '#BEC9C1',
-        'light-inverse-surface': '#2D312E',
-        'light-inverse-on-surface': '#EEF2ED',
-        'light-inverse-primary': '#86D7AF',
+        'success': 'rgb(var(--c-success) / <alpha-value>)',
+        'on-success': 'rgb(var(--c-on-success) / <alpha-value>)',
+        'success-container': 'rgb(var(--c-success-container) / <alpha-value>)',
+        'on-success-container': 'rgb(var(--c-on-success-container) / <alpha-value>)',
+        'warning': 'rgb(var(--c-warning) / <alpha-value>)',
+        'on-warning': 'rgb(var(--c-on-warning) / <alpha-value>)',
+        'warning-container': 'rgb(var(--c-warning-container) / <alpha-value>)',
+        'on-warning-container': 'rgb(var(--c-on-warning-container) / <alpha-value>)',
+        'info': 'rgb(var(--c-info) / <alpha-value>)',
+        'on-info': 'rgb(var(--c-on-info) / <alpha-value>)',
+        'info-container': 'rgb(var(--c-info-container) / <alpha-value>)',
+        'on-info-container': 'rgb(var(--c-on-info-container) / <alpha-value>)',
+        'light-primary': 'rgb(var(--c-light-primary) / <alpha-value>)',
+        'light-on-primary': 'rgb(var(--c-light-on-primary) / <alpha-value>)',
+        'light-primary-container': 'rgb(var(--c-light-primary-container) / <alpha-value>)',
+        'light-on-primary-container': 'rgb(var(--c-light-on-primary-container) / <alpha-value>)',
+        'light-secondary': 'rgb(var(--c-light-secondary) / <alpha-value>)',
+        'light-on-secondary': 'rgb(var(--c-light-on-secondary) / <alpha-value>)',
+        'light-secondary-container': 'rgb(var(--c-light-secondary-container) / <alpha-value>)',
+        'light-on-secondary-container': 'rgb(var(--c-light-on-secondary-container) / <alpha-value>)',
+        'light-tertiary': 'rgb(var(--c-light-tertiary) / <alpha-value>)',
+        'light-on-tertiary': 'rgb(var(--c-light-on-tertiary) / <alpha-value>)',
+        'light-tertiary-container': 'rgb(var(--c-light-tertiary-container) / <alpha-value>)',
+        'light-on-tertiary-container': 'rgb(var(--c-light-on-tertiary-container) / <alpha-value>)',
+        'light-error': 'rgb(var(--c-light-error) / <alpha-value>)',
+        'light-on-error': 'rgb(var(--c-light-on-error) / <alpha-value>)',
+        'light-error-container': 'rgb(var(--c-light-error-container) / <alpha-value>)',
+        'light-on-error-container': 'rgb(var(--c-light-on-error-container) / <alpha-value>)',
+        'light-background': 'rgb(var(--c-light-background) / <alpha-value>)',
+        'light-on-background': 'rgb(var(--c-light-on-background) / <alpha-value>)',
+        'light-surface': 'rgb(var(--c-light-surface) / <alpha-value>)',
+        'light-surface-dim': 'rgb(var(--c-light-surface-dim) / <alpha-value>)',
+        'light-surface-bright': 'rgb(var(--c-light-surface-bright) / <alpha-value>)',
+        'light-surface-container-lowest': 'rgb(var(--c-light-surface-container-lowest) / <alpha-value>)',
+        'light-surface-container-low': 'rgb(var(--c-light-surface-container-low) / <alpha-value>)',
+        'light-surface-container': 'rgb(var(--c-light-surface-container) / <alpha-value>)',
+        'light-surface-container-high': 'rgb(var(--c-light-surface-container-high) / <alpha-value>)',
+        'light-surface-container-highest': 'rgb(var(--c-light-surface-container-highest) / <alpha-value>)',
+        'light-on-surface': 'rgb(var(--c-light-on-surface) / <alpha-value>)',
+        'light-surface-variant': 'rgb(var(--c-light-surface-variant) / <alpha-value>)',
+        'light-on-surface-variant': 'rgb(var(--c-light-on-surface-variant) / <alpha-value>)',
+        'light-outline': 'rgb(var(--c-light-outline) / <alpha-value>)',
+        'light-outline-variant': 'rgb(var(--c-light-outline-variant) / <alpha-value>)',
+        'light-inverse-surface': 'rgb(var(--c-light-inverse-surface) / <alpha-value>)',
+        'light-inverse-on-surface': 'rgb(var(--c-light-inverse-on-surface) / <alpha-value>)',
+        'light-inverse-primary': 'rgb(var(--c-light-inverse-primary) / <alpha-value>)',
         'dark-primary': '#86D7AF',
         'dark-on-primary': '#003825',
         'dark-primary-container': '#0F6B4B',
@@ -174,6 +177,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
       </div>
       <div class="w-full lg:w-auto flex flex-nowrap lg:flex-wrap items-center gap-gutter-sm overflow-x-auto [scrollbar-width:none]">
+        <span data-theme-slot class="inline-flex shrink-0"></span>
         <div id="page-actions" class="flex flex-nowrap lg:flex-wrap items-center gap-gutter-sm shrink-0"></div>
         <label id="venue-pick-wrap" class="hidden items-center gap-2"><span class="sr-only">Venue</span><select id="venue-pick" class="min-h-[40px] rounded-full border-light-outline-variant font-label text-label-md"></select></label>
         <a id="public-link" href="/customer-venue/DetailVenue.html" target="_blank" rel="noopener" title="Lihat halaman venue" class="inline-flex items-center gap-1 min-h-[40px] px-3 xl:px-4 rounded-full border border-light-outline-variant font-label text-label-md hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span><span class="hidden xl:inline">Lihat halaman venue</span></a>
@@ -209,7 +213,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <script>
     (function () {
       var C = window.Courty, esc = C.esc, main = document.getElementById('main');
-      var ALL_SECTIONS = [['overview', 'dashboard', 'Overview'], ['schedule', 'calendar_month', 'Jadwal Lapangan'], ['bookings', 'receipt_long', 'Booking & Check-in'], ['scan', 'qr_code_scanner', 'Pindai QR Tiket'], ['courts', 'sports_tennis', 'Lapangan & Harga'], ['layout', 'grid_view', 'Tata Letak GOR'], ['venue', 'storefront', 'Profil & Foto Venue'], ['finance', 'payments', 'Keuangan'], ['team', 'badge', 'Staf & Promo'], ['reviews', 'reviews', 'Ulasan'], ['backup', 'cloud_download', 'Backup & Log']];
+      var ALL_SECTIONS = [['overview', 'dashboard', 'Overview'], ['schedule', 'calendar_month', 'Jadwal Lapangan'], ['bookings', 'receipt_long', 'Booking & Check-in'], ['scan', 'qr_code_scanner', 'Pindai QR Tiket'], ['courts', 'sports_tennis', 'Lapangan & Harga'], ['layout', 'grid_view', 'Tata Letak GOR'], ['venue', 'storefront', 'Profil & Foto Venue'], ['finance', 'payments', 'Keuangan'], ['team', 'badge', 'Staf & Promo'], ['addons', 'local_mall', 'Add-On & Fasilitas'], ['reviews', 'reviews', 'Ulasan'], ['backup', 'cloud_download', 'Backup & Log']];
       var STAFF_SECTIONS = ['schedule', 'bookings', 'scan'];   // staf kasir: akses terbatas
       var SECTIONS = ALL_SECTIONS;
       var COMMISSION = 0.08;   // diperbarui dari konfigurasi Admin Master saat memuat
@@ -225,6 +229,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         finance: function () { return ['Keuangan Venue', 'Transparansi pendapatan kotor (gross), komisi platform, dan estimasi pencairan bersih (net).', '']; },
         reviews: function () { return ['Ulasan Pemain', 'Balas ulasan agar calon pemain melihat venue yang responsif.', '']; },
         layout: function () { return ['Tata Letak GOR', 'Atur posisi lapangan (menyamping/membelakangi, kemiringan) untuk denah yang dilihat pengunjung.', '']; },
+        addons: function () { return ['Add-On & Fasilitas Venue', 'Produk tambahan yang kamu sediakan sendiri (minuman, kok, bola, sewa alat). Pelanggan memilihnya saat checkout.', '<button type="button" id="ad-new" class="min-h-[40px] px-4 rounded-full bg-light-primary text-light-on-primary font-label text-label-md inline-flex items-center gap-1"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>Tambah add-on</button>']; },
         team: function () { return ['Staf & Promosi', 'Kelola akses kasir/check-in dan kode promo venue.', '']; },
         backup: function () { return ['Backup Data & Riwayat Perubahan', 'Unduh cadangan data venue, pulihkan pengaturan, dan lihat log aktivitas.', '']; }
       };
@@ -365,7 +370,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                     : '<span class="font-mono text-[12px] font-semibold leading-tight whitespace-nowrap">' + t + '</span><span class="font-label text-[11px] leading-tight truncate opacity-90">' + esc(b.customer_name || 'Pelanggan') + '</span>') + '</button>';
               }).join('') +
               blocks.filter(function (k) { return k.court_id === c.id && k.play_date === state.date; }).map(function (k) {
-                return '<button type="button" data-blk="' + k.id + '" title="Diblokir: ' + esc(k.reason) + ' • klik untuk membuka lagi" class="absolute top-2 bottom-2 z-10 rounded-lg px-2.5 flex flex-col justify-center text-left overflow-hidden border border-light-outline bg-[repeating-linear-gradient(135deg,#E0E3DE_0,#E0E3DE_6px,#ECEFEA_6px,#ECEFEA_12px)] text-light-on-surface hover:ring-2 ring-light-error" style="left:' + (px(k.start_min / 60) + 2) + 'px;width:' + ((k.end_min - k.start_min) / 60 * PX - 4) + 'px">' +
+                return '<button type="button" data-blk="' + k.id + '" title="Diblokir: ' + esc(k.reason) + ' • klik untuk membuka lagi" class="absolute top-2 bottom-2 z-10 rounded-lg px-2.5 flex flex-col justify-center text-left overflow-hidden border border-light-outline bg-[repeating-linear-gradient(135deg,rgb(var(--c-light-surface-container-highest))_0,rgb(var(--c-light-surface-container-highest))_6px,rgb(var(--c-light-surface-container))_6px,rgb(var(--c-light-surface-container))_12px)] text-light-on-surface hover:ring-2 ring-light-error" style="left:' + (px(k.start_min / 60) + 2) + 'px;width:' + ((k.end_min - k.start_min) / 60 * PX - 4) + 'px">' +
                   '<span class="font-mono text-[11px] font-semibold leading-tight whitespace-nowrap">' + C.hourLabel(k.start_min / 60) + '–' + C.hourLabel(k.end_min / 60) + '</span><span class="font-label text-[11px] leading-tight truncate"><span class="material-symbols-outlined text-[12px] align-[-2px]" aria-hidden="true">block</span> ' + esc(k.reason) + '</span></button>';
               }).join('') +
               (nowX != null ? '<span class="absolute -top-px -bottom-px w-0.5 bg-light-error z-10" style="left:' + nowX + 'px" aria-hidden="true"></span>' : '') +
@@ -746,7 +751,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           document.getElementById('gallery').innerHTML = items.map(function (g) {
             return '<figure class="relative aspect-[4/3] rounded-md overflow-hidden border ' + (g.cover ? 'border-light-primary ring-2 ring-light-primary' : 'border-light-outline-variant') + '"><img src="' + esc(g.url) + '" alt="" class="w-full h-full object-cover">' +
               (g.cover ? '<span class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm">Sampul</span>'
-                : '<div class="absolute inset-x-0 bottom-0 flex gap-1 p-1.5 bg-gradient-to-t from-black/70"><button type="button" data-cover="' + g.id + '" class="flex-1 min-h-[30px] rounded-full bg-white/90 font-label text-label-sm">Jadikan sampul</button><button type="button" data-del="' + g.id + '" aria-label="Hapus foto" class="w-[30px] h-[30px] rounded-full bg-white/90 text-light-error flex items-center justify-center"><span class="material-symbols-outlined text-[18px]">delete</span></button></div>') + '</figure>';
+                : '<div class="absolute inset-x-0 bottom-0 flex gap-1 p-1.5 bg-gradient-to-t from-black/70"><button type="button" data-cover="' + g.id + '" class="flex-1 min-h-[30px] rounded-full bg-white/90 text-[#181D1A] font-label text-label-sm">Jadikan sampul</button><button type="button" data-del="' + g.id + '" aria-label="Hapus foto" class="w-[30px] h-[30px] rounded-full bg-white/90 text-light-error flex items-center justify-center"><span class="material-symbols-outlined text-[18px]">delete</span></button></div>') + '</figure>';
           }).join('');
           main.querySelectorAll('[data-cover]').forEach(function (b) {
             b.onclick = function () {
@@ -787,7 +792,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         var facs = (V.facilities || []).slice(), SUGGEST = ['Parkir', 'Parkir Luas', 'Kantin', 'Mushola', 'Ruang Bilas', 'Shower', 'Ruang Ganti', 'Locker', 'Wi-Fi', 'Tribun', 'AC', 'Lampu Malam', 'Toilet', 'Kafe', 'Pro Shop', 'Sewa Raket'];
         function drawFacs(focusNew) {
           var box = document.getElementById('fac-box');
-          box.innerHTML = facs.map(function (f, i) { return '<span class="inline-flex items-center gap-1 pl-3 pr-1 h-9 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md courty-drop">' + esc(f) + '<button type="button" data-fx="' + i + '" aria-label="Hapus ' + esc(f) + '" class="w-7 h-7 rounded-full hover:bg-black/10 flex items-center justify-center"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span></button></span>'; }).join('') +
+          box.innerHTML = facs.map(function (f, i) { return '<span class="inline-flex items-center gap-1 pl-3 pr-1 h-9 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md courty-drop">' + esc(f) + '<button type="button" data-fx="' + i + '" aria-label="Hapus ' + esc(f) + '" class="w-7 h-7 rounded-full hover:bg-light-on-surface/10 flex items-center justify-center"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span></button></span>'; }).join('') +
             (focusNew ? '<span class="inline-flex items-center h-9 rounded-full border-2 border-light-primary pl-3 pr-1 gap-1 courty-drop"><input id="fac-new" list="fac-sug" maxlength="30" placeholder="Nama fasilitas" class="w-36 p-0 border-0 bg-transparent font-label text-label-md focus:ring-0"><button type="button" id="fac-ok" aria-label="Simpan fasilitas" class="w-7 h-7 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span></button></span>'
               : '<button type="button" id="fac-add" class="inline-flex items-center gap-1 h-9 px-3 rounded-full border border-dashed border-light-outline text-light-primary font-label text-label-md hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>Tambah</button>') +
             '<datalist id="fac-sug">' + SUGGEST.filter(function (x) { return facs.indexOf(x) < 0; }).map(function (x) { return '<option value="' + esc(x) + '">'; }).join('') + '</datalist>';
@@ -1102,6 +1107,67 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       }
 
       // ---------- Staf & Promo ----------
+
+      // ---------- Add-on milik venue (diisi sendiri oleh pemilik) ----------
+      var AD_CATS = ['Makanan & Minuman', 'Kok & Bola', 'Sewa Perlengkapan', 'Layanan', 'Lainnya'];
+      var AD_ICONS = ['water_bottle', 'local_drink', 'local_cafe', 'lunch_dining', 'icecream', 'sports_tennis', 'sports_soccer', 'sports_basketball', 'sports_volleyball', 'sports_baseball', 'dry_cleaning', 'shower', 'local_parking', 'videocam', 'person', 'shopping_bag'];
+      var AD_IDEAS = [['Air Mineral 600ml', 'Makanan & Minuman', 5000, 'water_bottle'], ['Minuman Isotonik', 'Makanan & Minuman', 10000, 'local_drink'], ['Kopi / Teh', 'Makanan & Minuman', 8000, 'local_cafe'], ['Shuttlecock (1 slop)', 'Kok & Bola', 95000, 'sports_tennis'], ['Sewa Bola', 'Kok & Bola', 20000, 'sports_soccer'], ['Sewa Raket', 'Sewa Perlengkapan', 25000, 'sports_baseball'], ['Sewa Rompi / Bib', 'Sewa Perlengkapan', 15000, 'dry_cleaning'], ['Handuk', 'Sewa Perlengkapan', 7000, 'dry_cleaning'], ['Wasit', 'Layanan', 75000, 'person'], ['Rekam Video Pertandingan', 'Layanan', 50000, 'videocam']];
+      function addonsView() {
+        main.innerHTML = C.loaderBlock('Memuat add-on');
+        sb.from('addons').select('*').eq('venue_id', state.venueId).order('sort_order').order('id').then(function (r) {
+          if (r.error) throw r.error;
+          var list = r.data, act = list.filter(function (a) { return a.is_active; }).length;
+          var have = list.map(function (a) { return a.name.toLowerCase(); });
+          var ideas = AD_IDEAS.filter(function (x) { return have.indexOf(x[0].toLowerCase()) < 0; });
+          var groups = AD_CATS.concat(list.map(function (a) { return a.category; }).filter(function (c) { return AD_CATS.indexOf(c) < 0; }))
+            .filter(function (c, i, arr) { return arr.indexOf(c) === i && list.some(function (a) { return a.category === c; }); });
+          main.innerHTML = '<div class="grid grid-cols-[minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_340px] gap-gutter-lg items-start">' +
+            '<section class="min-w-0 bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">' +
+              '<div class="flex flex-wrap items-baseline justify-between gap-2"><h2 class="font-headline text-title-lg">Katalog ' + esc(V.name) + '</h2><span class="font-label text-label-md text-light-on-surface-variant">' + act + ' aktif • ' + list.length + ' produk</span></div>' +
+              (list.length ? groups.map(function (g) {
+                return '<div><p class="font-label text-label-md text-light-on-surface-variant mb-2">' + esc(g) + '</p><div class="grid grid-cols-[minmax(0,1fr)] md:grid-cols-2 gap-gutter-sm">' + list.filter(function (a) { return a.category === g; }).map(function (a) {
+                  return '<div class="flex items-center gap-3 p-3 rounded-lg border ' + (a.is_active ? 'border-light-outline-variant bg-light-surface-container-low/60' : 'border-dashed border-light-outline-variant opacity-70') + '">' +
+                    '<span class="w-10 h-10 rounded-full bg-light-surface-container-lowest border border-light-outline-variant flex items-center justify-center text-light-primary shrink-0"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">' + esc(a.icon || 'shopping_bag') + '</span></span>' +
+                    '<div class="flex-1 min-w-0"><p class="font-title text-title-md truncate">' + esc(a.name) + '</p><p class="font-mono text-mono-sm text-light-primary">' + C.rp(a.price) + '</p></div>' +
+                    '<button type="button" role="switch" aria-checked="' + a.is_active + '" data-ad-tg="' + a.id + '" aria-label="' + (a.is_active ? 'Nonaktifkan ' : 'Aktifkan ') + esc(a.name) + '" class="relative shrink-0 w-11 h-6 rounded-full transition-colors ' + (a.is_active ? 'bg-light-primary' : 'bg-light-surface-container-highest border border-light-outline-variant') + '"><span class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-light-surface-container-lowest shadow transition-transform ' + (a.is_active ? 'translate-x-5' : '') + '"></span></button>' +
+                    '<button type="button" data-ad-ed="' + a.id + '" aria-label="Ubah ' + esc(a.name) + '" class="shrink-0 w-9 h-9 rounded-full hover:bg-light-surface-container-high flex items-center justify-center"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span></button>' +
+                    '<button type="button" data-ad-del="' + a.id + '" aria-label="Hapus ' + esc(a.name) + '" class="shrink-0 w-9 h-9 rounded-full hover:bg-light-error-container text-light-error flex items-center justify-center"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span></button></div>';
+                }).join('') + '</div></div>';
+              }).join('') : '<div class="rounded-lg border border-dashed border-light-outline-variant p-gutter-xl text-center flex flex-col items-center gap-2"><span class="material-symbols-outlined text-[32px] text-light-primary" aria-hidden="true">local_mall</span><p class="font-title text-title-md">Belum ada add-on</p><p class="font-body text-body-md text-light-on-surface-variant">Tambahkan produk yang kamu jual atau sewakan di GOR. Kalau kosong, pelanggan tidak melihat pilihan tambahan saat checkout.</p></div>') +
+              '<p class="font-body text-label-md text-light-on-surface-variant">Harga add-on dihitung ulang di server saat booking. Matikan sakelar untuk menyembunyikan produk yang sedang habis.</p>' +
+            '</section>' +
+            '<section class="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-sm"><h2 class="font-headline text-title-lg">Ide cepat</h2><p class="font-body text-label-md text-light-on-surface-variant">Ketuk untuk menambahkan, lalu sesuaikan harganya.</p>' +
+              (ideas.length ? '<div class="flex flex-wrap gap-2">' + ideas.map(function (x, i) { return '<button type="button" data-idea="' + i + '" class="inline-flex items-center gap-1 min-h-[36px] px-3 rounded-full border border-light-outline-variant hover:bg-light-surface-container-low font-label text-label-md"><span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">' + x[3] + '</span>' + esc(x[0]) + '</button>'; }).join('') + '</div>' : '<p class="font-body text-body-md text-light-on-surface-variant">Semua ide sudah ditambahkan.</p>') +
+            '</section></div>';
+          function byId(id) { return list.filter(function (a) { return String(a.id) === String(id); })[0]; }
+          var nb = document.getElementById('ad-new'); if (nb) nb.onclick = function () { addonForm({}); };
+          main.querySelectorAll('[data-ad-ed]').forEach(function (b) { b.onclick = function () { addonForm(byId(b.getAttribute('data-ad-ed'))); }; });
+          main.querySelectorAll('[data-idea]').forEach(function (b) { b.onclick = function () { var x = ideas[+b.getAttribute('data-idea')]; addonForm({ name: x[0], category: x[1], price: x[2], icon: x[3] }); }; });
+          main.querySelectorAll('[data-ad-tg]').forEach(function (b) { b.onclick = function () { var a = byId(b.getAttribute('data-ad-tg')); b.disabled = true; sb.from('addons').update({ is_active: !a.is_active }).eq('id', a.id).eq('venue_id', state.venueId).then(function (x) { if (x.error) throw x.error; C.toast(a.name + (a.is_active ? ' disembunyikan' : ' ditampilkan')); addonsView(); }).catch(function (e) { b.disabled = false; C.toast(e.message, 'error'); }); }; });
+          main.querySelectorAll('[data-ad-del]').forEach(function (b) { b.onclick = function () { var a = byId(b.getAttribute('data-ad-del')); if (!confirm('Hapus add-on "' + a.name + '"? Booking lama tetap menyimpan rinciannya.')) return; sb.from('addons').delete().eq('id', a.id).eq('venue_id', state.venueId).then(function (x) { if (x.error) throw x.error; C.toast('Add-on dihapus'); addonsView(); }).catch(function (e) { C.toast(e.message, 'error'); }); }; });
+          function addonForm(a) {
+            var inp = 'w-full min-h-[44px] rounded border-light-outline-variant', icon = a.icon || 'shopping_bag';
+            var cats = AD_CATS.indexOf(a.category) < 0 && a.category ? AD_CATS.concat([a.category]) : AD_CATS;
+            var w = C.sheet(a.id ? 'Ubah add-on' : 'Tambah add-on', '<form data-af class="flex flex-col gap-gutter-sm">' +
+              '<label class="flex flex-col gap-1"><span class="font-label text-label-md">Nama produk</span><input name="name" required minlength="2" maxlength="60" value="' + esc(a.name || '') + '" placeholder="mis. Sewa Raket Yonex" class="' + inp + '"></label>' +
+              '<div class="grid grid-cols-2 gap-2"><label class="flex flex-col gap-1"><span class="font-label text-label-md">Kategori</span><select name="cat" class="' + inp + '">' + cats.map(function (c) { return '<option' + ((a.category || 'Makanan & Minuman') === c ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select></label>' +
+              '<label class="flex flex-col gap-1"><span class="font-label text-label-md">Harga (Rp)</span><input name="price" type="number" min="0" max="5000000" step="500" required value="' + (a.price != null ? a.price : '') + '" class="' + inp + ' font-mono"></label></div>' +
+              '<fieldset><legend class="font-label text-label-md mb-1">Ikon</legend><div class="flex flex-wrap gap-1.5">' + AD_ICONS.map(function (ic) { return '<button type="button" data-ic="' + ic + '" aria-label="Ikon ' + ic + '" aria-pressed="' + (ic === icon) + '" class="w-10 h-10 rounded-full border flex items-center justify-center ' + (ic === icon ? 'border-light-primary bg-light-surface-variant text-light-primary' : 'border-light-outline-variant') + '"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">' + ic + '</span></button>'; }).join('') + '</div></fieldset>' +
+              '<label class="inline-flex items-center gap-2 font-body text-body-md"><input name="on" type="checkbox"' + (a.is_active === false ? '' : ' checked') + ' class="rounded text-light-primary">Tampilkan di checkout</label>' +
+              '<button type="submit" class="min-h-[48px] rounded-full bg-light-primary text-light-on-primary font-label text-label-lg">Simpan</button></form>');
+            var f = w.querySelector('[data-af]');
+            f.querySelectorAll('[data-ic]').forEach(function (b) { b.onclick = function () { icon = b.getAttribute('data-ic'); f.querySelectorAll('[data-ic]').forEach(function (x) { var on = x === b; x.setAttribute('aria-pressed', String(on)); x.className = 'w-10 h-10 rounded-full border flex items-center justify-center ' + (on ? 'border-light-primary bg-light-surface-variant text-light-primary' : 'border-light-outline-variant'); }); }; });
+            f.onsubmit = function (e) {
+              e.preventDefault(); var btn = f.querySelector('[type=submit]'); C.btnBusy(btn, true, 'Menyimpan…');
+              var row = { name: f.elements.name.value.trim(), category: f.cat.value, price: Math.round(+f.price.value), icon: icon, is_active: f.on.checked };
+              (a.id ? sb.from('addons').update(row).eq('id', a.id).eq('venue_id', state.venueId) : sb.from('addons').insert(Object.assign(row, { venue_id: state.venueId, sort_order: list.length + 1 })))
+                .then(function (x) { if (x.error) throw x.error; C.closeLayer(); C.toast('Add-on disimpan'); addonsView(); })
+                .catch(function (er) { C.btnBusy(btn, false); C.toast(/addons_name_len/.test(er.message) ? 'Nama 2–60 karakter.' : /addons_price_range/.test(er.message) ? 'Harga maksimal Rp5.000.000.' : er.message, 'error'); });
+            };
+          }
+        }).catch(function (e) { main.innerHTML = '<p class="text-light-error">' + esc(e.message) + '</p>'; });
+      }
+
       function teamView() {
         main.innerHTML = '<div class="grid xl:grid-cols-2 gap-gutter-lg items-start"><section id="team-box" class="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-gutter-lg">' + C.loaderBlock('Memuat tim') + '</section><section id="promo-box" class="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-gutter-lg">' + C.loaderBlock('Memuat promo') + '</section></div>';
         drawTeam(); drawPromos();
@@ -1164,11 +1230,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           sb.from('venues').select('*').eq('id', state.venueId).single(), sb.from('courts').select('*').eq('venue_id', state.venueId).order('sort_order'),
           sb.from('venue_photos').select('*').eq('venue_id', state.venueId), sb.from('venue_promos').select('*').eq('venue_id', state.venueId),
           sb.from('court_blocks').select('*').eq('venue_id', state.venueId), sb.from('bookings').select('*').eq('venue_id', state.venueId).order('play_date'),
-          sb.from('reviews').select('*').eq('venue_id', state.venueId), sb.rpc('list_venue_team', { p_venue: state.venueId })
+          sb.from('reviews').select('*').eq('venue_id', state.venueId), sb.rpc('list_venue_team', { p_venue: state.venueId }), sb.from('addons').select('*').eq('venue_id', state.venueId).order('sort_order')
         ]).then(function (r) {
           r.forEach(function (x) { if (x.error) throw x.error; });
           return { app: 'courty-venue-backup', version: 1, generated_at: new Date().toISOString(), venue: r[0].data, courts: r[1].data, venue_photos: r[2].data, venue_promos: r[3].data, court_blocks: r[4].data,
-            bookings: r[5].data.map(function (b) { var x = Object.assign({}, b); delete x.qr_token; return x; }), reviews: r[6].data, team: r[7].data };
+            bookings: r[5].data.map(function (b) { var x = Object.assign({}, b); delete x.qr_token; return x; }), reviews: r[6].data, team: r[7].data, addons: r[8].data };
         });
       }
       function saveBlob(blob, name) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000); }
@@ -1194,6 +1260,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             z.file(dir + '/lapangan.csv', toCsv(d.courts, ['id', 'name', 'position_note', 'surface', 'price_per_hour', 'price_night', 'price_weekend', 'is_active', 'image_url']));
             z.file(dir + '/ulasan.csv', toCsv(d.reviews, ['author_name', 'rating', 'comment', 'verified', 'reply', 'created_at']));
             z.file(dir + '/promo.csv', toCsv(d.venue_promos, ['code', 'title', 'discount_pct', 'max_discount', 'from_hour', 'to_hour', 'valid_until', 'max_uses', 'used_count', 'is_active']));
+            z.file(dir + '/addon.csv', toCsv(d.addons || [], ['name', 'category', 'price', 'icon', 'is_active']));
             z.file(dir + '/BACA-SAYA.txt', 'Backup Courty untuk ' + d.venue.name + '\nDibuat: ' + d.generated_at + '\n\nbackup.json  : semua data (untuk dipulihkan lewat Panel Mitra > Backup & Log)\n*.csv        : bisa dibuka di Excel / Google Sheets\nFoto disimpan sebagai tautan (image_url), unduh terpisah bila perlu.\n');
             return z.generateAsync({ type: 'blob' });
           }).then(function (blob) { saveBlob(blob, 'courty-backup-' + state.venueId + '-' + stamp + '.zip'); mark(); C.toast('Backup ZIP diunduh'); backupView(); }).catch(function (e) { C.btnBusy(b, false); C.toast('Gagal: ' + e.message, 'error'); });
@@ -1206,7 +1273,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             if (d.venue.id !== state.venueId) throw new Error('File ini milik venue "' + d.venue.name + '", bukan venue yang sedang dibuka.');
             var match = d.courts.filter(function (c) { return courts.some(function (x) { return x.id === c.id; }); });
             pv.innerHTML = '<div class="rounded-lg border border-light-outline-variant p-gutter-md flex flex-col gap-2 font-body text-body-md"><p class="font-label text-label-lg">Backup ' + esc(d.venue.name) + ' • ' + new Date(d.generated_at).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) + '</p>' +
-              '<ul class="list-disc pl-5 text-light-on-surface-variant"><li>Profil venue (nama, alamat, deskripsi, jam buka, harga, fasilitas, jam tarif malam)</li><li>' + match.length + ' dari ' + d.courts.length + ' lapangan cocok (nama, posisi, harga, tata letak)</li><li>' + (d.venue_promos || []).length + ' promo</li></ul>' +
+              '<ul class="list-disc pl-5 text-light-on-surface-variant"><li>Profil venue (nama, alamat, deskripsi, jam buka, harga, fasilitas, jam tarif malam)</li><li>' + match.length + ' dari ' + d.courts.length + ' lapangan cocok (nama, posisi, harga, tata letak)</li><li>' + (d.venue_promos || []).length + ' promo</li><li>' + (d.addons || []).length + ' add-on (yang namanya sama diperbarui, sisanya ditambahkan)</li></ul>' +
               '<p class="text-warning">Pengaturan saat ini akan ditimpa. Sebaiknya unduh backup terbaru dulu.</p><button type="button" id="bk-apply" class="self-start min-h-[44px] px-5 rounded-full bg-light-primary text-light-on-primary font-label text-label-md">Pulihkan sekarang</button></div>';
             document.getElementById('bk-apply').onclick = function () {
               var b = this; C.btnBusy(b, true, 'Memulihkan…'); var v = d.venue;
@@ -1214,6 +1281,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               match.forEach(function (c) { var cur = courts.filter(function (x) { return x.id === c.id; })[0]; jobs.push(sb.from('courts').update({ name: c.name, position_note: c.position_note, surface: c.surface, price_per_hour: c.price_per_hour, price_night: c.price_night, price_weekend: c.price_weekend, layout: c.layout, sort_order: c.sort_order, is_active: !!(c.is_active && cur.image_url) }).eq('id', c.id)); });
               var promos = (d.venue_promos || []).map(function (p) { return { venue_id: state.venueId, code: p.code, title: p.title, discount_pct: p.discount_pct, max_discount: p.max_discount, from_hour: p.from_hour, to_hour: p.to_hour, valid_until: p.valid_until, max_uses: p.max_uses, is_active: p.is_active }; });
               if (promos.length) jobs.push(sb.from('venue_promos').upsert(promos, { onConflict: 'venue_id,code' }));
+              if ((d.addons || []).length) jobs.push(sb.from('addons').select('id,name').eq('venue_id', state.venueId).then(function (cur) {
+                if (cur.error) return cur; var map = {}; cur.data.forEach(function (x) { map[x.name.toLowerCase()] = x.id; });
+                return Promise.all(d.addons.map(function (a, i) { var row = { name: a.name, category: a.category, price: a.price, icon: a.icon, is_active: a.is_active, sort_order: a.sort_order || i + 1 }; var id = map[String(a.name).toLowerCase()]; return id ? sb.from('addons').update(row).eq('id', id) : sb.from('addons').insert(Object.assign(row, { venue_id: state.venueId })); })).then(function (rs) { return rs.filter(function (x) { return x.error; })[0] || {}; });
+              }));
               Promise.all(jobs).then(function (rs) { var errs = rs.filter(function (x) { return x.error; }); if (errs.length) throw errs[0].error; return loadVenue(); }).then(function () { C.toast('Pengaturan dipulihkan dari backup'); backupView(); })
                 .catch(function (er) { C.btnBusy(b, false); C.toast('Gagal memulihkan: ' + er.message, 'error'); });
             };
@@ -1238,7 +1309,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         document.getElementById('page-title').textContent = hd[0]; document.getElementById('page-sub').textContent = hd[1]; document.getElementById('page-actions').innerHTML = hd[2];
         document.title = hd[0] + ' — Courty Owner Portal';
         stopScanner();
-        ({ overview: overview, scan: scanView, schedule: schedule, bookings: bookingsList, reviews: reviewsView, courts: courtsView, venue: venueView, finance: financeView, layout: layoutView, team: teamView, backup: backupView })[state.section]();
+        ({ overview: overview, scan: scanView, schedule: schedule, bookings: bookingsList, reviews: reviewsView, courts: courtsView, venue: venueView, finance: financeView, layout: layoutView, team: teamView, addons: addonsView, backup: backupView })[state.section]();
         if (V.status && V.status !== 'approved') main.insertAdjacentHTML('afterbegin', '<div class="mb-gutter-lg rounded-xl p-gutter-md flex items-start gap-3 ' + (V.status === 'pending' ? 'bg-warning-container text-on-warning-container' : 'bg-light-error-container text-light-on-error-container') + '"><span class="material-symbols-outlined" aria-hidden="true">' + (V.status === 'pending' ? 'hourglass_top' : 'block') + '</span><div><p class="font-label text-label-lg">' + ({ pending: 'Venue menunggu verifikasi Admin Courty', rejected: 'Pendaftaran venue ditolak', suspended: 'Venue sedang dinonaktifkan Admin Courty' })[V.status] + '</p><p class="font-body text-body-md">' + (V.status === 'pending' ? 'Venue belum tampil di aplikasi. Siapkan lapangan, harga, dan foto sambil menunggu.' : esc(V.status_note || 'Hubungi tim Courty untuk informasi lebih lanjut.')) + '</p></div></div>');
         if (state.role === 'staff') main.insertAdjacentHTML('afterbegin', '<p class="mb-gutter-md inline-flex items-center gap-1 px-3 py-1 rounded-full bg-light-surface-container-high font-label text-label-sm"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">badge</span>Akses staf: jadwal, booking & check-in</p>');
       }

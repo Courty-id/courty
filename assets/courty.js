@@ -159,7 +159,7 @@
     return cfgPromise;
   }
   function venuePromos(venueId) { return rest('venue_promos?select=code,title,discount_pct,max_discount,from_hour,to_hour,valid_until,max_uses,used_count&is_active=eq.true&venue_id=eq.' + encodeURIComponent(venueId)).catch(function () { return []; }); }
-  function getAddons() { return rest('addons?select=id,name,category,price,icon&is_active=eq.true&order=sort_order').catch(function () { return []; }); }
+  function getAddons(venueId) { if (!venueId) return Promise.resolve([]); return rest('addons?select=id,name,category,price,icon&is_active=eq.true&venue_id=eq.' + encodeURIComponent(venueId) + '&order=sort_order,id').catch(function () { return []; }); }
   // ctx (opsional): { promos: [...promo venue], start: jam mulai desimal, date: 'YYYY-MM-DD' }
   function quote(sub, promo, isFirst, ctx) { return priceQuote(sub, 1, promo, isFirst, ctx); }
   function priceQuote(pricePerHour, hours, promo, isFirst, ctx) {
@@ -270,8 +270,8 @@
     root.innerHTML = '<div data-gt class="flex h-full transition-transform duration-500 ease-[cubic-bezier(.2,0,0,1)]"></div>' +
       '<span data-gcap class="absolute left-3 bottom-3 max-w-[70%] truncate px-3 py-1 rounded-full bg-black/55 text-white font-label text-label-md backdrop-blur-sm transition-opacity"></span>' +
       '<span data-gcount class="absolute bottom-3 right-3 px-3 py-1 rounded-full bg-black/55 text-white font-mono text-mono-sm"></span>' +
-      '<button type="button" data-gprev aria-label="Foto sebelumnya" class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/85 shadow flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true">chevron_left</span></button>' +
-      '<button type="button" data-gnext aria-label="Foto berikutnya" class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/85 shadow flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></button>' +
+      '<button type="button" data-gprev aria-label="Foto sebelumnya" class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/85 text-[#181D1A] shadow flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true">chevron_left</span></button>' +
+      '<button type="button" data-gnext aria-label="Foto berikutnya" class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/85 text-[#181D1A] shadow flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></button>' +
       '<div data-gbar class="absolute top-0 inset-x-0 flex gap-1 p-2"></div>';
     var track = root.querySelector('[data-gt]'), cap = root.querySelector('[data-gcap]'), cnt = root.querySelector('[data-gcount]'), bar = root.querySelector('[data-gbar]');
     function draw() {
@@ -562,6 +562,7 @@
         }).join('') + '</nav>' +
         '<div class="ml-auto flex items-center gap-gutter-sm">' +
           '<span class="hidden xl:inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">sell</span>GORBARU −Rp25rb</span>' +
+          '<span data-theme-slot class="inline-flex"></span>' +
           '<button type="button" data-open-notif aria-label="Notifikasi" class="relative inline-flex items-center justify-center w-11 h-11 rounded-full border border-light-outline-variant hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span><span data-notif-badge data-count class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-light-error text-light-on-error text-[10px] font-label flex items-center justify-center">0</span></button>' +
           '<div class="relative" data-menu>' +
             '<button type="button" data-menu-toggle aria-haspopup="menu" aria-expanded="false" class="flex items-center gap-2 min-h-[44px] pl-1 pr-3 rounded-full border border-light-outline-variant hover:bg-light-surface-container-low">' +
@@ -578,6 +579,7 @@
             '</div></div>' +
         '</div></div>';
     document.body.insertBefore(nav, document.body.firstChild);
+    if (window.CourtyTheme) window.CourtyTheme.mount(nav);
     var menu = nav.querySelector('[data-menu]'), panel = nav.querySelector('[data-menu-panel]'), tog = nav.querySelector('[data-menu-toggle]');
     tog.addEventListener('click', function (e) { e.stopPropagation(); var open = panel.classList.toggle('hidden') === false; tog.setAttribute('aria-expanded', String(open)); });
     document.addEventListener('click', function (e) { if (!menu.contains(e.target)) { panel.classList.add('hidden'); tog.setAttribute('aria-expanded', 'false'); } });
@@ -603,10 +605,10 @@
     '@keyframes courtyDropOut{to{opacity:0;transform:translateY(-6px) scale(.95)}}' +
     '.courty-ring{animation:courtyRing 700ms cubic-bezier(.36,.07,.19,.97);transform-origin:50% 10%}' +
     '@keyframes courtyRing{0%{transform:rotate(0)}15%{transform:rotate(28deg)}30%{transform:rotate(-24deg)}45%{transform:rotate(18deg)}60%{transform:rotate(-12deg)}75%{transform:rotate(6deg)}100%{transform:rotate(0)}}' +
-    '.courty-pin{display:inline-block;transform:translate(-50%,-100%);white-space:nowrap;padding:4px 10px;border-radius:9999px;background:#fff;color:#181D1A;border:1px solid #BEC9C1;font:600 12px/1.4 "Source Code Pro",monospace;box-shadow:0 2px 6px rgba(0,0,0,.18);cursor:pointer}' +
-    '.courty-pin.is-active{background:#005137;color:#fff;border-color:#fff;z-index:2}' +
+    '.courty-pin{display:inline-block;transform:translate(-50%,-100%);white-space:nowrap;padding:4px 10px;border-radius:9999px;background:rgb(var(--c-light-surface-container-lowest,255 255 255));color:rgb(var(--c-light-on-surface,24 29 26));border:1px solid rgb(var(--c-light-outline-variant,190 201 193));font:600 12px/1.4 "Source Code Pro",monospace;box-shadow:0 2px 6px rgba(0,0,0,.18);cursor:pointer}' +
+    '.courty-pin.is-active{background:rgb(var(--c-light-primary,0 81 55));color:rgb(var(--c-light-on-primary,255 255 255));border-color:rgb(var(--c-light-on-primary,255 255 255));z-index:2}' +
     '.leaflet-container{font-family:"Instrument Sans",sans-serif;z-index:0}' +
-    '.courty-loader{display:inline-flex;flex-direction:column;align-items:center;gap:10px;color:#40493F}' +
+    '.courty-loader{display:inline-flex;flex-direction:column;align-items:center;gap:10px;color:rgb(var(--c-light-on-surface-variant,64 73 63))}' +
     '.courty-loader svg{overflow:visible}' +
     '.courty-loader .cl-bg{transform-origin:12px 12px;animation:clPulse 1.6s ease-in-out infinite}' +
     '.courty-loader .cl-arc{stroke-dasharray:100;animation:clArc 1.6s cubic-bezier(.65,0,.35,1) infinite}' +
@@ -618,11 +620,11 @@
     '@keyframes clBall{0%,25%{transform:scale(0)}50%{transform:scale(1.35)}60%,80%{transform:scale(1)}100%{transform:scale(0)}}' +
     '@keyframes clPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}' +
     '@keyframes clDots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}' +
-    '#courty-loading{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:rgba(247,250,245,.82);backdrop-filter:blur(3px);opacity:0;transition:opacity 220ms;pointer-events:none}' +
+    '#courty-loading{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:rgb(var(--c-light-surface,247 250 245) / .82);backdrop-filter:blur(3px);opacity:0;transition:opacity 220ms;pointer-events:none}' +
     '#courty-loading.is-on{opacity:1;pointer-events:auto}' +
     '.courty-btn-busy{pointer-events:none;opacity:.85}' +
     '@media (prefers-reduced-motion:reduce){.courty-loader .cl-arc,.courty-loader .cl-bar,.courty-loader .cl-ball,.courty-loader .cl-bg{animation-duration:3s}}' +
-    '.courty-dock-ind{position:absolute;z-index:0;border-radius:9999px;background:rgba(0,81,55,.12);transition:transform 320ms cubic-bezier(.3,1.4,.5,1),width 320ms;pointer-events:none}' +
+    '.courty-dock-ind{position:absolute;z-index:0;border-radius:9999px;background:rgb(var(--c-light-primary,0 81 55) / .14);transition:transform 320ms cubic-bezier(.3,1.4,.5,1),width 320ms;pointer-events:none}' +
     '.courty-dock>a,.courty-dock>button{position:relative;z-index:1;transition:color 200ms}' +
     '.courty-dock .material-symbols-outlined{transition:transform 260ms cubic-bezier(.3,1.6,.5,1)}' +
     '.courty-dock .is-on .material-symbols-outlined{transform:translateY(-2px) scale(1.12)}' +
@@ -632,9 +634,9 @@
   // ---------- Animasi loading dari logo Courty ----------
   function logoSvg(size, onDark) {
     return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
-      '<circle class="cl-bg" cx="12" cy="12" r="12" fill="' + (onDark ? 'rgba(255,255,255,.18)' : '#005137') + '"/>' +
-      '<g transform="translate(2.4 2.4) scale(.8)"><path class="cl-arc" pathLength="100" d="M18 6.5C16.5 5 14.4 4 12 4C7.58 4 4 7.58 4 12C4 16.42 7.58 20 12 20C14.4 20 16.5 19 18 17.5" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>' +
-      '<path class="cl-bar" pathLength="100" d="M9 12H16" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle class="cl-ball" cx="18.5" cy="12" r="2.2" fill="#84CC16"/></g></svg>';
+      '<circle class="cl-bg" cx="12" cy="12" r="12" style="fill:' + (onDark ? 'rgba(255,255,255,.18)' : 'rgb(var(--c-light-primary,0 81 55))') + '"/>' +
+      '<g transform="translate(2.4 2.4) scale(.8)"><path class="cl-arc" pathLength="100" d="M18 6.5C16.5 5 14.4 4 12 4C7.58 4 4 7.58 4 12C4 16.42 7.58 20 12 20C14.4 20 16.5 19 18 17.5" stroke-width="2.5" stroke-linecap="round" style="stroke:' + (onDark ? '#fff' : 'rgb(var(--c-light-on-primary,255 255 255))') + '"/>' +
+      '<path class="cl-bar" pathLength="100" d="M9 12H16" stroke-width="2" stroke-linecap="round" style="stroke:' + (onDark ? '#fff' : 'rgb(var(--c-light-on-primary,255 255 255))') + '"/><circle class="cl-ball" cx="18.5" cy="12" r="2.2" fill="#84CC16"/></g></svg>';
   }
   function loaderHTML(label, size) {
     size = size || 48;

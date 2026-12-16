@@ -1,0 +1,39 @@
+/* Courty — mode gelap. Warna diambil dari variabel di theme-vars.css. */
+html.dark body{background-color:rgb(var(--c-light-background));color:rgb(var(--c-light-on-surface))}
+html.theme-anim,html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:background-color .35s ease,border-color .35s ease,color .35s ease,fill .35s ease!important}
+
+/* Input bawaan plugin forms berwarna putih: ikuti tema bila tidak diberi warna latar sendiri */
+html.dark :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea):not([class*="bg-"]){background-color:rgb(var(--c-light-surface-container-lowest));color:rgb(var(--c-light-on-surface))}
+html.dark :is(input,select,textarea){border-color:rgb(var(--c-light-outline-variant))}
+html.dark :is([type=checkbox],[type=radio]):not(:checked){background-color:transparent;border-color:rgb(var(--c-light-outline))}
+html.dark ::placeholder{color:rgb(var(--c-light-on-surface-variant) / .7)}
+html.dark select{background-image:url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23BEC9C1' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e")}
+
+/* Peta OSM ikut gelap */
+html.dark .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.88) saturate(.7)}
+html.dark .leaflet-container{background:#1a1f1c}
+html.dark .leaflet-control-zoom a,html.dark .leaflet-control-attribution{background:rgb(var(--c-light-surface-container-high));color:rgb(var(--c-light-on-surface))}
+html.dark .leaflet-control-attribution a{color:rgb(var(--c-light-primary))}
+
+/* Foto sedikit diredupkan agar tidak menyilaukan */
+html.dark img:not([data-keep-bright]){filter:brightness(.92)}
+html.dark ::-webkit-scrollbar-thumb{background:rgb(var(--c-light-outline-variant))}
+
+/* Tombol slide tema */
+.courty-theme-switch{position:relative;display:inline-flex;align-items:center;flex-shrink:0;width:58px;height:32px;padding:0;border-radius:9999px;border:1px solid rgb(var(--c-light-outline-variant));background:rgb(var(--c-light-surface-container-high));cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .3s,border-color .3s}
+.courty-theme-switch:focus-visible{outline:2px solid rgb(var(--c-light-primary));outline-offset:2px}
+.courty-theme-switch .cts-ico{position:absolute;top:50%;width:14px;height:14px;transform:translateY(-50%);color:rgb(var(--c-light-on-surface-variant));opacity:.75}
+.courty-theme-switch .cts-sun{left:8px}.courty-theme-switch .cts-moon{right:8px}
+.courty-theme-switch .cts-knob{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:9999px;background:rgb(var(--c-light-primary));color:rgb(var(--c-light-on-primary));display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .35s cubic-bezier(.3,1.4,.5,1),background-color .3s}
+.courty-theme-switch .cts-knob svg{width:14px;height:14px}
+.courty-theme-switch[aria-checked="true"] .cts-knob{transform:translateX(26px)}
+.courty-theme-switch .cts-knob .k-moon{display:none}
+.courty-theme-switch[aria-checked="true"] .cts-knob .k-sun{display:none}
+.courty-theme-switch[aria-checked="true"] .cts-knob .k-moon{display:block}
+.courty-theme-switch.cts-on-photo{background:rgba(0,0,0,.35);border-color:rgba(255,255,255,.35)}
+.courty-theme-switch.cts-on-photo .cts-ico{color:#fff}
+@media (prefers-reduced-motion:reduce){.courty-theme-switch .cts-knob{transition:none}html.theme-anim *{transition:none!important}}
+
+/* Area brand (banner hijau) tetap memakai hijau tua di mode gelap */
+html.dark [data-brand]{--c-light-primary:0 81 55;--c-light-on-primary:255 255 255;--c-light-primary-container:15 107 75;--c-light-on-primary-container:151 233 192}
+html.dark [data-brand] img{filter:brightness(.8)}
