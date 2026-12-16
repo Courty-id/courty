@@ -1,6 +1,7 @@
 /* Courty — denah lapangan interaktif (Konva, konvajs/konva).
  *
- * CourtyDenah.mount(el, { type, onPick }) -> { update(state), destroy() }
+ * CourtyDenah.mount(el, { type, onPick, editable, onMove }) -> { update(state), destroy() }
+ *   editable : true untuk editor admin — lapangan bisa diseret; onMove(courtId, xPersen, yPersen) saat dilepas
  *   type   : badminton | padel | basket | futsal | voli | tenis  (gambar garis lapangan)
  *   onPick : function (courtId) — dipanggil saat lapangan diketuk
  * update({ courts: [{ id, name, layout, type? }], selectedId, status: { [id]: { state: 'free'|'full', label } } })
@@ -61,7 +62,7 @@
   function mount(el, opts) {
     opts = opts || {};
     var K = null, stage = null, layer = null, world = null, nodes = {}, state = { courts: [], selectedId: null, status: {} };
-    var pulse = null, destroyed = false, ro = null, lastW = 0, zoom = 1;
+    var pulse = null, destroyed = false, ro = null, lastW = 0, zoom = 1, courtsKey = '';
 
     el.style.touchAction = 'pan-y';                       // gulir halaman tetap jalan; geser denah hanya saat diperbesar
     var controls = document.createElement('div');
@@ -96,6 +97,7 @@
       if (destroyed || !K) return;
       var W = Math.round(el.clientWidth); if (!W) return;
       var H = Math.round(W * FLOOR_RATIO);
+      courtsKey = JSON.stringify(state.courts.map(function (c) { return [c.id, c.name, c.layout, c.type]; }));
       el.style.height = H + 'px'; lastW = W;
       if (stage) stage.destroy();
       stage = new K.Stage({ container: host, width: W, height: H });
@@ -130,9 +132,25 @@
         lab.add(pill, t1, t2); g.add(lab);
         // area sentuh lebih besar dari lapangan agar mudah diketuk di HP
         g.add(new K.Rect({ x: -cw / 2 - 6, y: -ch / 2 - 6, width: cw + 12, height: ch + 12, fill: 'transparent' }));
-        g.on('mouseenter', function () { stage.container().style.cursor = 'pointer'; if (!reduced()) g.to({ scaleX: 1.06, scaleY: 1.06, duration: 0.15 }); });
+        g.on('mouseenter', function () { stage.container().style.cursor = opts.editable ? 'grab' : 'pointer'; if (!reduced() && !g.isDragging()) g.to({ scaleX: 1.06, scaleY: 1.06, duration: 0.15 }); });
         g.on('mouseleave', function () { stage.container().style.cursor = ''; if (!reduced()) g.to({ scaleX: 1, scaleY: 1, duration: 0.15 }); });
-        g.on('click tap', function () { if (world.isDragging()) return; if (opts.onPick) opts.onPick(c.id); });
+        g.on('click tap', function () { if (world.isDragging() || g.isDragging()) return; if (opts.onPick) opts.onPick(c.id); });
+        if (opts.editable) {
+          // Mode editor: seret lapangan; posisi dibatasi di dalam lantai (x 6–94%, y 10–90%, sama dengan editor lama).
+          g.draggable(true);
+          g.on('dragstart', function () { stage.container().style.cursor = 'grabbing'; g.moveToTop(); if (opts.onPick && String(state.selectedId) !== String(c.id)) { state.selectedId = c.id; paint(true); opts.onPick(c.id); } });
+          g.dragBoundFunc(function (pos) {
+            var t = world.getAbsoluteTransform(), inv = t.copy().invert(), q = inv.point(pos);
+            q.x = Math.max(0.06 * W, Math.min(0.94 * W, q.x)); q.y = Math.max(0.10 * H, Math.min(0.90 * H, q.y));
+            return t.point(q);
+          });
+          g.on('dragend', function () {
+            stage.container().style.cursor = 'grab';
+            var x = Math.round(g.x() / W * 1000) / 10, y = Math.round(g.y() / H * 1000) / 10;
+            c.layout = Object.assign({}, l, c.layout || {}, { x: x, y: y });
+            if (opts.onMove) opts.onMove(c.id, x, y);
+          });
+        }
         world.add(g);
         nodes[c.id] = { g: g, bg: bg, lines: lines, t1: t1, t2: t2, pill: pill, lab: lab, ch: ch };
       });
@@ -161,14 +179,15 @@
       if (pulse) { pulse.stop(); pulse = null; }
       Object.keys(nodes).forEach(function (id) {
         var nd = nodes[id], st = state.status[id] || {}, on = String(state.selectedId) === String(id), full = st.state === 'full';
-        var fill = on ? P.primary : full ? rgba(P.outlineVar, 0.35) : rgba(P.success, 0.12);
-        var stroke = on ? P.primary : full ? P.outlineVar : P.success;
-        var lineC = on ? rgba(P.onPrimary, 0.75) : full ? rgba(P.outline, 0.45) : rgba(P.success, 0.7);
+        var ed = !!opts.editable;
+        var fill = on ? P.primary : ed ? P.surface : full ? rgba(P.outlineVar, 0.35) : rgba(P.success, 0.12);
+        var stroke = on ? P.primary : ed ? P.outline : full ? P.outlineVar : P.success;
+        var lineC = on ? rgba(P.onPrimary, 0.75) : ed ? rgba(P.primary, 0.75) : full ? rgba(P.outline, 0.45) : rgba(P.success, 0.7);
         nd.bg.setAttrs({ fill: fill, stroke: stroke, shadowBlur: on ? 12 : 0 });
         nd.lines.getChildren().forEach(function (s) { s.stroke(lineC); });
         nd.g.opacity(full && !on ? 0.75 : 1);
         nd.t1.setAttrs({ fill: on ? P.onPrimary : P.text });
-        nd.t2.setAttrs({ text: on ? 'Dipilih' : (st.label || ''), fill: on ? P.onPrimary : full ? P.error : P.success });
+        nd.t2.setAttrs({ text: on && !ed ? 'Dipilih' : (st.label || ''), fill: on ? P.onPrimary : ed ? P.textVar : full ? P.error : P.success });
         // susun label di tengah lapangan dengan latar pil agar terbaca di atas garis
         var gap = 2, w = Math.max(nd.t1.width(), nd.t2.width()) + 10, h = nd.t1.height() + (nd.t2.text() ? nd.t2.height() + gap : 0) + 6;
         nd.t1.setAttrs({ x: -nd.t1.width() / 2, y: -h / 2 + 3 });
@@ -187,7 +206,9 @@
     }
 
     function update(next) {
-      var rebuild = !stage || JSON.stringify((next.courts || []).map(function (c) { return [c.id, c.name, c.layout, c.type]; })) !== JSON.stringify(state.courts.map(function (c) { return [c.id, c.name, c.layout, c.type]; }));
+      // Bandingkan dengan salinan teks terakhir (bukan objek lama) — pemanggil boleh mengubah objek layout yang sama.
+      var key = JSON.stringify((next.courts || []).map(function (c) { return [c.id, c.name, c.layout, c.type]; }));
+      var rebuild = !stage || key !== courtsKey; courtsKey = key;
       var selChanged = String(next.selectedId) !== String(state.selectedId);
       state = { courts: next.courts || [], selectedId: next.selectedId, status: next.status || {} };
       if (!K) return;

@@ -213,6 +213,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </div>
 
   <script src="/assets/courty.js"></script>
+  <script src="/assets/denah.js"></script>
   <script>
     (function () {
       var C = window.Courty, esc = C.esc, main = document.getElementById('main');
@@ -1193,43 +1194,38 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       }
       function defaultLayout(i, n) { var cols = Math.min(4, Math.max(1, Math.ceil(Math.sqrt(n * 1.6)))), r = Math.floor(i / cols), c = i % cols, rows = Math.ceil(n / cols); return { x: (c + 0.5) / cols * 100, y: (r + 0.5) / rows * 100, rot: 0, orient: 'side' }; }
       function layoutView() {
-        var type = typeOfVenue(), sel = null, published = !!(V.layout && V.layout.published);
+        var type = typeOfVenue(), sel = null, published = !!(V.layout && V.layout.published), denah = null;
         var L = {}; courts.forEach(function (c, i) { L[c.id] = Object.assign(defaultLayout(i, courts.length), c.layout || {}); });
+        var SPORT_TYPE = { badminton: 'badminton', padel: 'padel', basketball: 'basket', futsal: 'futsal', 'mini-soccer': 'futsal', volleyball: 'voli', tennis: 'tenis' };
         function chip(attr, val, label, on, tone) { return '<button type="button" ' + attr + '="' + val + '" class="min-h-[40px] px-4 rounded-full font-label text-label-md border ' + (on ? (tone || 'bg-light-primary text-light-on-primary border-light-primary') : 'bg-light-surface-container-lowest border-light-outline-variant hover:border-light-primary') + '">' + label + '</button>'; }
-        function draw() {
-          var s0 = sel && L[sel];
-          main.innerHTML = '<div class="flex flex-col gap-gutter-lg">' +
-            '<section class="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-gutter-lg grid lg:grid-cols-[1fr_300px] gap-gutter-lg">' +
+        function degOf(l) { return (l.orient === 'back' ? 90 : 0) + (+l.rot || 0); }
+        // Kanvas dipasang sekali (Konva, /assets/denah.js) — tampilannya sama persis dengan denah yang dilihat pengunjung.
+        main.innerHTML = '<div class="flex flex-col gap-gutter-lg">' +
+          '<section id="lay-controls" class="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-gutter-lg grid lg:grid-cols-[1fr_300px] gap-gutter-lg"></section>' +
+          '<section><p class="font-body text-label-md text-light-on-surface-variant mb-2"><b>Kanvas tata letak:</b> seret lapangan ke posisinya sesuai kondisi GOR. Klik lapangan untuk memilih, lalu atur posisi &amp; kemiringan di atas. Lapangan terpilih bisa digeser halus dengan tombol panah keyboard.</p>' +
+            '<div class="max-w-3xl"><div id="canvas" tabindex="0" aria-label="Kanvas tata letak lapangan. Pilih lapangan, lalu gunakan tombol panah untuk menggeser." class="relative w-full rounded-xl border-2 border-dashed border-light-outline-variant overflow-hidden bg-light-surface-container-low focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary" style="min-height:240px"></div>' +
+            '<p class="mt-2 font-body text-label-sm text-light-on-surface-variant">Pengunjung melihat denah dengan susunan yang sama di halaman pemesanan.</p></div></section></div>';
+        function refreshCanvas() {
+          if (!denah) return;
+          var status = {};
+          courts.forEach(function (c) { var l = L[c.id]; status[c.id] = { state: 'free', label: (l.orient === 'back' ? 'Membelakangi' : 'Menyamping') + ' · ' + degOf(l) + '°' + (c.is_active === false ? ' · nonaktif' : '') }; });
+          denah.update({ courts: courts.map(function (c) { return { id: c.id, name: c.name, layout: L[c.id], type: (c.sport_slug && SPORT_TYPE[c.sport_slug]) || type }; }), selectedId: sel, status: status });
+        }
+        function controls() {
+          var s0 = sel && L[sel], box = document.getElementById('lay-controls'); if (!box) return;
+          box.innerHTML =
               '<div class="flex flex-col gap-gutter-md"><div><p class="font-label text-label-md mb-2">1. Jenis standar lapangan</p><div class="flex flex-wrap gap-2">' + COURT_TYPES.map(function (t) { return chip('data-type', t[0], t[1], t[0] === type); }).join('') + '</div></div>' +
                 '<div class="grid sm:grid-cols-2 gap-gutter-md"><div><p class="font-label text-label-md mb-2">2. Posisi ' + (s0 ? '<b>' + esc(courts.filter(function (c) { return c.id === sel; })[0].name) + '</b>' : '(pilih lapangan di kanvas)') + '</p><div class="flex flex-wrap gap-2">' + chip('data-orient', 'side', 'Menyamping', s0 && s0.orient === 'side', 'bg-light-secondary-container text-light-on-secondary-container border-light-secondary-container') + chip('data-orient', 'back', 'Membelakangi', s0 && s0.orient === 'back', 'bg-light-secondary-container text-light-on-secondary-container border-light-secondary-container') + '</div></div>' +
                 '<div><p class="font-label text-label-md mb-2">3. Kemiringan GOR</p><div class="flex flex-wrap gap-2">' + [[0, '0° Lurus'], [45, '1/4 (45°)'], [90, '1/2 (90°)']].map(function (r) { return chip('data-rot', r[0], r[1], s0 && +s0.rot === r[0]); }).join('') + '</div></div></div>' +
                 '<div class="flex flex-wrap items-center gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant"><label class="inline-flex items-center gap-2 font-label text-label-md cursor-pointer"><input id="lay-pub" type="checkbox"' + (published ? ' checked' : '') + ' class="w-5 h-5 rounded text-light-primary focus:ring-light-primary">Tampilkan denah ke pengunjung</label>' +
                   '<button type="button" id="lay-reset" class="ml-auto min-h-[40px] px-4 rounded-full border border-light-outline-variant font-label text-label-md">Susun ulang otomatis</button><button type="button" id="lay-save" class="min-h-[40px] px-5 rounded-full bg-light-primary text-light-on-primary font-label text-label-md inline-flex items-center gap-1"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">save</span>Simpan tata letak</button></div></div>' +
               '<div class="rounded-lg border border-light-outline-variant p-gutter-md flex flex-col items-center gap-2"><p class="font-label text-label-sm text-light-on-surface-variant">Standar ' + COURT_TYPES.filter(function (t) { return t[0] === type; })[0][1] + (s0 ? ' • ' + (s0.orient === 'back' ? 'Membelakangi' : 'Menyamping') + ' • ' + s0.rot + '°' : '') + '</p>' +
-                '<div class="flex gap-3 text-light-primary">' + [0, 1].map(function () { return '<div class="w-16 h-24 p-1 rounded-md border border-light-outline-variant" style="transform:rotate(' + ((s0 && s0.orient === 'back' ? 90 : 0) + (s0 ? +s0.rot : 0)) + 'deg)">' + courtSvg(type) + '</div>'; }).join('') + '</div></div>' +
-            '</section>' +
-            '<section><p class="font-body text-label-md text-light-on-surface-variant mb-2"><b>Kanvas tata letak:</b> seret lapangan untuk mengatur posisinya sesuai kondisi GOR. Klik lapangan untuk memilih, lalu atur posisi & kemiringan di atas.</p>' +
-              '<div id="canvas" class="relative w-full h-[460px] rounded-xl border-2 border-dashed border-light-outline-variant bg-light-surface-container-low/60 overflow-hidden touch-none select-none">' +
-                courts.map(function (c) {
-                  var l = L[c.id], deg = (l.orient === 'back' ? 90 : 0) + (+l.rot || 0), on = sel === c.id;
-                  return '<div data-ct="' + c.id + '" class="absolute cursor-grab active:cursor-grabbing" style="left:' + l.x + '%;top:' + l.y + '%;transform:translate(-50%,-50%) rotate(' + deg + 'deg)">' +
-                    '<div class="w-[92px] h-[132px] rounded-xl border-2 ' + (on ? 'border-light-primary ring-4 ring-light-primary/20 bg-light-surface-container-lowest' : 'border-light-outline bg-light-surface-container-lowest/90') + ' p-2 flex flex-col items-center gap-1 shadow-sm ' + (c.is_active ? '' : 'opacity-50') + '">' +
-                      '<span class="self-start px-1.5 rounded-full bg-light-surface-container-high font-mono text-[9px]">' + deg + '°</span><div class="w-10 h-16 text-light-primary">' + courtSvg(type) + '</div>' +
-                      '<span class="font-label text-[11px] leading-tight text-center truncate max-w-full">' + esc(c.name) + '</span><span class="font-body text-[9px] text-light-on-surface-variant">' + (l.orient === 'back' ? 'Membelakangi' : 'Menyamping') + '</span></div></div>';
-                }).join('') + '</div></section></div>';
-          main.querySelectorAll('[data-type]').forEach(function (b) { b.onclick = function () { type = b.getAttribute('data-type'); draw(); }; });
-          main.querySelectorAll('[data-orient]').forEach(function (b) { b.onclick = function () { if (!sel) return C.toast('Pilih lapangan di kanvas dulu', 'error'); L[sel].orient = b.getAttribute('data-orient'); draw(); }; });
-          main.querySelectorAll('[data-rot]').forEach(function (b) { b.onclick = function () { if (!sel) return C.toast('Pilih lapangan di kanvas dulu', 'error'); L[sel].rot = +b.getAttribute('data-rot'); draw(); }; });
+                '<div class="flex gap-3 text-light-primary">' + [0, 1].map(function () { return '<div class="w-16 h-24 p-1 rounded-md border border-light-outline-variant" style="transform:rotate(' + (s0 ? degOf(s0) : 0) + 'deg)">' + courtSvg(type) + '</div>'; }).join('') + '</div></div>';
+          box.querySelector('#lay-pub').onchange = function () { published = this.checked; };
+          box.querySelectorAll('[data-type]').forEach(function (b) { b.onclick = function () { type = b.getAttribute('data-type'); draw(); }; });
+          box.querySelectorAll('[data-orient]').forEach(function (b) { b.onclick = function () { if (!sel) return C.toast('Pilih lapangan di kanvas dulu', 'error'); L[sel].orient = b.getAttribute('data-orient'); draw(); }; });
+          box.querySelectorAll('[data-rot]').forEach(function (b) { b.onclick = function () { if (!sel) return C.toast('Pilih lapangan di kanvas dulu', 'error'); L[sel].rot = +b.getAttribute('data-rot'); draw(); }; });
           document.getElementById('lay-reset').onclick = function () { courts.forEach(function (c, i) { L[c.id] = defaultLayout(i, courts.length); }); draw(); };
-          var cv = document.getElementById('canvas');
-          cv.querySelectorAll('[data-ct]').forEach(function (el) {
-            el.addEventListener('pointerdown', function (e) {
-              var id = +el.getAttribute('data-ct'), r = cv.getBoundingClientRect(), moved = false; el.setPointerCapture(e.pointerId);
-              function mv(ev) { moved = true; L[id].x = Math.max(6, Math.min(94, (ev.clientX - r.left) / r.width * 100)); L[id].y = Math.max(10, Math.min(90, (ev.clientY - r.top) / r.height * 100)); el.style.left = L[id].x + '%'; el.style.top = L[id].y + '%'; }
-              function up() { el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); sel = id; draw(); }
-              el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up);
-            });
-          });
           document.getElementById('lay-save').onclick = function () {
             var btn = this; C.btnBusy(btn, true, 'Menyimpan…');
             Promise.all(courts.map(function (c) { var l = L[c.id]; var v2 = { x: Math.round(l.x * 10) / 10, y: Math.round(l.y * 10) / 10, rot: +l.rot || 0, orient: l.orient }; c.layout = v2; return sb.from('courts').update({ layout: v2 }).eq('id', c.id); }).concat([
@@ -1238,6 +1234,22 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               .catch(function (e) { C.btnBusy(btn, false); C.toast('Gagal: ' + e.message, 'error'); });
           };
         }
+        function draw() { controls(); refreshCanvas(); }
+        var cv = document.getElementById('canvas');
+        if (!window.CourtyDenah) { cv.innerHTML = '<p class="p-4 font-body text-body-md">Kanvas gagal dimuat. Muat ulang halaman.</p>'; controls(); return; }
+        denah = CourtyDenah.mount(cv, {
+          type: type, editable: true,
+          onPick: function (id) { sel = id; controls(); refreshCanvas(); },
+          onMove: function (id, x, y) { L[id].x = x; L[id].y = y; sel = id; controls(); refreshCanvas(); }
+        });
+        // Geser halus lapangan terpilih dengan tombol panah (Shift = 5%).
+        cv.addEventListener('keydown', function (e) {
+          var d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+          if (!d || !sel) return; e.preventDefault();
+          var k = e.shiftKey ? 5 : 1, l = L[sel];
+          l.x = Math.max(6, Math.min(94, Math.round((l.x + d[0] * k) * 10) / 10)); l.y = Math.max(10, Math.min(90, Math.round((l.y + d[1] * k) * 10) / 10));
+          refreshCanvas();
+        });
         draw();
       }
 
