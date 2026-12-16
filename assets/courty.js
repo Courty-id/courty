@@ -53,7 +53,50 @@
 
   function sportByName(n) { return SPORTS.filter(function (s) { return s.name === n; })[0]; }
   function sportLabel(n) { var s = sportByName(n); return s ? s.label : n; }
-  function rp(n) { return 'Rp ' + Number(n).toLocaleString('id-ID'); }
+  // Format harga: selalu "Rp" + titik pemisah ribuan (tidak bergantung pada locale browser)
+  function dots(n) { n = Math.round(Number(n) || 0); return (n < 0 ? '−' : '') + String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+  function rp(n) { n = Math.round(Number(n) || 0); return (n < 0 ? '−' : '') + 'Rp ' + dots(Math.abs(n)); }
+
+  // ---------- Kolom isian harga: tampil "Rp 85.000", nilai yang dikirim tetap angka ----------
+  var MONEY_NAME = /^(price|price_per_hour|price_night|price_weekend|max_discount|p_price|service_fee|amount)$/;
+  function moneyInputs(root) {
+    (root || document).querySelectorAll('input[type=number]').forEach(function (src) {
+      if (src.dataset.moneyDone || !(src.hasAttribute('data-money') || MONEY_NAME.test(src.name))) return;
+      src.dataset.moneyDone = '1';
+      var vis = document.createElement('input'), wrap = document.createElement('span');
+      wrap.className = 'relative flex items-center ' + (/(^|\s)w-/.test(src.className) ? 'shrink-0' : 'w-full');
+      vis.type = 'text'; vis.inputMode = 'numeric'; vis.autocomplete = 'off';
+      vis.className = src.className + ' pl-10 min-w-0' + (/(^|\s)w-/.test(src.className) ? '' : ' w-full'); vis.style.cssText = src.style.cssText;
+      if (src.id) { vis.id = src.id; src.removeAttribute('id'); }
+      ['aria-label', 'aria-describedby', 'title'].forEach(function (a) { if (src.hasAttribute(a)) vis.setAttribute(a, src.getAttribute(a)); });
+      var ph = src.getAttribute('placeholder'); vis.placeholder = ph && /^\d+$/.test(ph) ? dots(ph) : (ph || '');
+      var req = src.required, min = src.min === '' ? null : +src.min, max = src.max === '' ? null : +src.max;
+      src.parentNode.insertBefore(wrap, src);
+      wrap.innerHTML = '<span aria-hidden="true" class="absolute left-3.5 font-label text-label-md text-light-on-surface-variant pointer-events-none">Rp</span>';
+      wrap.appendChild(vis); wrap.appendChild(src);
+      src.type = 'hidden'; src.removeAttribute('required');   // nilai asli tetap di input ini (dibaca form seperti biasa)
+      function show() { vis.value = src.value === '' ? '' : dots(src.value); }
+      function check() {
+        var v = src.value === '' ? null : +src.value, msg = '';
+        if (v == null) { if (req) msg = 'Wajib diisi.'; }
+        else if (min != null && v < min) msg = 'Minimal ' + rp(min) + '.';
+        else if (max != null && v > max) msg = 'Maksimal ' + rp(max) + '.';
+        vis.setCustomValidity(msg);
+      }
+      vis.addEventListener('input', function () {
+        var digits = vis.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, 10), fromEnd = vis.value.length - (vis.selectionEnd || 0);
+        src.value = digits; show(); check();
+        var pos = Math.max(0, vis.value.length - fromEnd); try { vis.setSelectionRange(pos, pos); } catch (e) {}
+        src.dispatchEvent(new Event('input', { bubbles: true })); src.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+      show(); check();
+    });
+  }
+  if (typeof MutationObserver !== 'undefined') {
+    var moneyTimer = null;
+    new MutationObserver(function () { clearTimeout(moneyTimer); moneyTimer = setTimeout(function () { moneyInputs(document); }, 0); }).observe(document.documentElement, { childList: true, subtree: true });
+    document.addEventListener('DOMContentLoaded', function () { moneyInputs(document); });
+  }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function todayISO(offset) { var d = new Date(); d.setDate(d.getDate() + (offset || 0)); return d.toISOString().slice(0, 10); }
   function fmtDate(iso) {
@@ -591,7 +634,7 @@
             '<span class="material-symbols-outlined text-[20px]" aria-hidden="true"' + (on ? ' style="font-variation-settings:\'FILL\' 1"' : '') + '>' + n.icon + '</span>' + n.label + '</a>';
         }).join('') + '</nav>' +
         '<div class="ml-auto flex items-center gap-gutter-sm">' +
-          '<span class="hidden xl:inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">sell</span>GORBARU −Rp25rb</span>' +
+          '<span class="hidden xl:inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">sell</span>GORBARU −Rp 25.000</span>' +
           '<span data-theme-slot class="inline-flex"></span>' +
           '<button type="button" data-open-notif aria-label="Notifikasi" class="relative inline-flex items-center justify-center w-11 h-11 rounded-full border border-light-outline-variant hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span><span data-notif-badge data-count class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-light-error text-light-on-error text-[10px] font-label flex items-center justify-center">0</span></button>' +
           '<div class="relative" data-menu>' +
@@ -793,7 +836,7 @@
   window.Courty = {
     SUPABASE_URL: SUPABASE_URL, SPORTS: SPORTS, REGIONS: REGIONS, TIMES: TIMES, IMG: IMG, FALLBACK_VENUES: FALLBACK_VENUES,
     client: client, rest: rest, getVenues: getVenues, getUser: getUser, signOut: signOut, bindUser: bindUser, avatarHtml: avatarHtml,
-    sportByName: sportByName, sportLabel: sportLabel, rp: rp, esc: esc, todayISO: todayISO, fmtDate: fmtDate, slotsLeft: slotsLeft,
+    sportByName: sportByName, sportLabel: sportLabel, rp: rp, dots: dots, moneyInputs: moneyInputs, esc: esc, todayISO: todayISO, fmtDate: fmtDate, slotsLeft: slotsLeft,
     toast: toast, sheet: sheet, getVenue: getVenue, getCourts: getCourts, bookedSlots: bookedSlots, session: session, priceQuote: priceQuote,
     setRemember: setRemember, isMaster: isMaster, getConfig: getConfig, CFG: CFG, venuePromos: venuePromos, getAddons: getAddons, qrPayload: qrPayload, isWeekend: isWeekend, loaderHTML: loaderHTML, loaderBlock: loaderBlock, btnBusy: btnBusy, showLoading: showLoading, hideLoading: hideLoading, remembered: remembered, createBooking: createBooking, normBooking: normBooking, splitStart: splitStart, mountGallery: mountGallery, hourPrice: hourPrice, courtSubtotal: courtSubtotal, courtPriceLabel: courtPriceLabel, isNight: isNight, nightStartOf: nightStartOf, quote: quote, reschedulePolicy: reschedulePolicy, rescheduleBooking: rescheduleBooking, venuePhotos: venuePhotos, venueReviews: venueReviews, submitReview: submitReview, refundDestination: refundDestination, myBookings: myBookings, findBooking: findBooking, cancelBooking: cancelBooking, refundPolicy: refundPolicy, bookingState: bookingState,
     startDate: startDate, endDate: endDate, hourLabel: hourLabel, timeRange: timeRange, METHOD_LABEL: METHOD_LABEL, rpc: rpc, addBookingAddons: addBookingAddons, addonsFor: addonsFor, addonFits: addonFits, SPORT_NAMES: SPORT_NAMES,

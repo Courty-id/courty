@@ -298,7 +298,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         var maxRev = Math.max.apply(null, rev.concat([1]));
         var bars = '<div class="grid grid-cols-7 gap-2 sm:gap-3 items-end h-48 pt-4 border-b border-light-outline-variant pb-2" role="img" aria-label="Pendapatan 7 hari terakhir">' + rev.map(function (v, i) {
           var isT = i === 6, d = new Date(wk[i] + 'T00:00:00');
-          return '<div class="flex flex-col items-center gap-1.5 h-full justify-end" title="' + C.rp(v) + ' • okupansi ' + occD[i] + '%"><span class="font-mono text-[10px] text-light-on-surface-variant">' + (v ? (v >= 1e6 ? (v / 1e6).toFixed(1) + 'jt' : Math.round(v / 1000) + 'rb') : '') + '</span>' +
+          return '<div class="flex flex-col items-center gap-1.5 h-full justify-end" title="' + C.rp(v) + ' • okupansi ' + occD[i] + '%"><span class="font-mono text-[10px] text-light-on-surface-variant">' + (v ? '<span class="block leading-none">Rp</span>' + C.dots(v) : '') + '</span>' +
             '<div class="w-full rounded-t-md ' + (isT ? 'bg-light-primary' : v ? 'bg-light-primary/60' : 'bg-light-surface-variant') + '" style="height:' + Math.max(4, v / maxRev * 100) + '%"></div>' +
             '<span class="font-label text-label-sm ' + (isT ? 'text-light-primary font-bold' : 'text-light-on-surface-variant') + '">' + (isT ? 'Hari ini' : d.toLocaleDateString('id-ID', { weekday: 'short' })) + '</span></div>';
         }).join('') + '</div>';
@@ -991,8 +991,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       }
       function lookup(code) {
         var box = document.getElementById('scan-result'); box.innerHTML = '<div class="p-gutter-xl rounded-xl border border-light-outline-variant bg-light-surface-container-lowest flex justify-center">' + C.loaderHTML('Memeriksa tiket ' + code) + '</div>';
-        var b = bookings.filter(function (x) { return String(x.code).toUpperCase() === code; })[0];
-        (b ? Promise.resolve(b) : sb.from('bookings').select('*,courts(name)').eq('venue_id', state.venueId).eq('code', code).maybeSingle().then(function (r) { if (r.error) throw r.error; if (r.data) { b = C.normBooking(r.data); bookings.push(b); } return b; }))
+        // Selalu ambil data terbaru: add-on yang dibeli pelanggan setelah panel dibuka langsung ikut tampil
+        sb.from('bookings').select('*,courts(name)').eq('venue_id', state.venueId).eq('code', code).maybeSingle().then(function (r) {
+            if (r.error) throw r.error; if (!r.data) return null;
+            var fresh = C.normBooking(r.data), old = bookings.filter(function (x) { return x.id === fresh.id; })[0];
+            if (old) { Object.assign(old, fresh); return old; } bookings.push(fresh); return fresh;
+          })
           .then(function (bk) { showResult(bk, code); })
           .catch(function (e) { showResult(null, code, e.message); });
       }
@@ -1198,7 +1202,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               (pick ? uploadPhoto(pick, 'addons').then(function (up) { newPath = up.path; row.image_url = up.url; row.image_path = up.path; }) : Promise.resolve(dropPhoto ? Object.assign(row, { image_url: null, image_path: null }) : null))
                 .then(function () { return a.id ? sb.from('addons').update(row).eq('id', a.id).eq('venue_id', state.venueId) : sb.from('addons').insert(Object.assign(row, { venue_id: state.venueId, sort_order: list.length + 1 })); })
                 .then(function (x) { if (x.error) { if (newPath) sb.storage.from('courty-photos').remove([newPath]); throw x.error; } if (oldPath && (newPath || dropPhoto)) sb.storage.from('courty-photos').remove([oldPath]); C.closeLayer(); C.toast('Add-on disimpan'); addonsView(); })
-                .catch(function (er) { C.btnBusy(btn, false); C.toast(/addons_name_len/.test(er.message) ? 'Nama 2–60 karakter.' : /addons_price_range/.test(er.message) ? 'Harga maksimal Rp5.000.000.' : er.message, 'error'); });
+                .catch(function (er) { C.btnBusy(btn, false); C.toast(/addons_name_len/.test(er.message) ? 'Nama 2–60 karakter.' : /addons_price_range/.test(er.message) ? 'Harga maksimal Rp 5.000.000.' : er.message, 'error'); });
             };
           }
         }).catch(function (e) { main.innerHTML = '<p class="text-light-error">' + esc(e.message) + '</p>'; });
@@ -1242,7 +1246,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               '<label class="flex flex-col gap-1"><span class="font-label text-label-sm">Kode (huruf/angka)</span><input name="code" required pattern="[A-Za-z0-9]{3,20}" placeholder="SUDIRMAN15" class="' + inp + ' uppercase font-mono"></label>' +
               '<label class="flex flex-col gap-1"><span class="font-label text-label-sm">Nama promo</span><input name="title" required maxlength="60" placeholder="Diskon Pagi" class="' + inp + '"></label>' +
               '<label class="flex flex-col gap-1"><span class="font-label text-label-sm">Potongan (%)</span><input name="pct" type="number" min="1" max="90" value="15" required class="' + inp + ' font-mono"></label>' +
-              '<label class="flex flex-col gap-1"><span class="font-label text-label-sm">Maks. potongan (Rp, opsional)</span><input name="max" type="number" min="0" step="1000" class="' + inp + ' font-mono"></label>' +
+              '<label class="flex flex-col gap-1"><span class="font-label text-label-sm">Maks. potongan (Rp, opsional)</span><input name="max" data-money type="number" min="0" step="1000" class="' + inp + ' font-mono"></label>' +
               '<label class="flex flex-col gap-1"><span class="font-label text-label-sm">Berlaku jam (opsional)</span><span class="flex items-center gap-1"><input name="from" type="number" min="0" max="23" placeholder="07" class="' + inp + ' w-full font-mono"><span>–</span><input name="to" type="number" min="1" max="24" placeholder="11" class="' + inp + ' w-full font-mono"></span></label>' +
               '<label class="flex flex-col gap-1"><span class="font-label text-label-sm">Berlaku sampai / kuota</span><span class="flex items-center gap-1"><input name="until" type="date" class="' + inp + ' w-full"><input name="uses" type="number" min="1" placeholder="∞" class="' + inp + ' w-20 font-mono"></span></label>' +
               '<button type="submit" class="col-span-2 min-h-[44px] rounded-full bg-light-primary text-light-on-primary font-label text-label-md">Simpan promo</button></form>';

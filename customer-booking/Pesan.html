@@ -329,7 +329,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       function blockAt(c, h) { return taken.filter(function (t) { return t.kind === 'block' && String(t.court_id) === String(c.id) && h < t.start_hour + t.hours && t.start_hour < h + 0.5; })[0]; }
       function isPast(h) { return C.startDate({ play_date: S.date, start_hour: h }) <= new Date(); }
       function freeRun(c, h) { var r = openRange(), n = 0; while (n < 4 && h + n + 1 <= r[1] && !overlaps(c, h + n, h + n + 1)) n++; return n; }
-      function k(n) { return n >= 1000 ? (n / 1000) + 'rb' : String(n); }
+      function k(n) { return C.rp(n); }
       function renderCourts() {
         document.getElementById('court-pick').innerHTML = courts.map(function (c) {
           var on = S.court && String(S.court.id) === String(c.id), r = openRange(), free = 0;

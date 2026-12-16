@@ -281,7 +281,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         time: P.get('time') || '', env: P.get('env') || '', maxPrice: 0, minRating: 0, facilities: [], onlyAvail: false, sort: 'reco', view: 'list'
       };
       var venues = C.FALLBACK_VENUES, mapSel = null;
-      var PRICES = [[0, 'Semua harga'], [100000, '≤ Rp 100rb/jam'], [200000, '≤ Rp 200rb/jam'], [300000, '≤ Rp 300rb/jam']];
+      var PRICES = [[0, 'Semua harga'], [100000, '≤ Rp 100.000/jam'], [200000, '≤ Rp 200.000/jam'], [300000, '≤ Rp 300.000/jam']];
       var FACS = ['Parkir', 'Ruang Bilas', 'Kantin', 'Mushola', 'Wi-Fi', 'Tribun', 'Lampu Malam', 'Shower', 'Locker', 'AC Penuh'];
 
       // ----- Bar atas (PC) -----
@@ -376,7 +376,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             html += '<button type="button" data-date="' + iso + '" aria-pressed="' + on + '" class="shrink-0 w-[92px] py-2 rounded-md border text-center ' + (on ? 'bg-light-primary text-light-on-primary border-light-primary' : 'bg-light-surface-container-lowest border-light-outline-variant hover:border-light-primary') + '">' +
               '<span class="block font-label text-label-sm ' + (on ? '' : 'text-light-on-surface-variant') + '">' + (i === 0 ? 'Hari ini' : i === 1 ? 'Besok' : d.toLocaleDateString('id-ID', { weekday: 'short' })) + '</span>' +
               '<span class="block font-title text-title-md">' + d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) + '</span>' +
-              '<span class="block font-mono text-[11px] ' + (on ? 'text-light-secondary-container' : 'text-success') + '">' + (isFinite(cheapest) ? 'mulai ' + (cheapest / 1000) + 'rb' : '–') + '</span></button>';
+              '<span class="block font-mono text-[11px] ' + (on ? 'text-light-secondary-container' : 'text-success') + '">' + (isFinite(cheapest) ? 'mulai ' + C.rp(cheapest) : '–') + '</span></button>';
           }
         });
         var strip = document.getElementById('date-strip'); strip.innerHTML = html;
@@ -478,7 +478,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           var pts = [];
           list.forEach(function (v) {
             if (!v.lat) return; pts.push([v.lat, v.lng]);
-            L.marker([v.lat, v.lng], { icon: C.priceMarker(L, Math.round(v.price / 1000) + 'rb', v === mapSel), title: v.name, zIndexOffset: v === mapSel ? 1000 : 0 })
+            L.marker([v.lat, v.lng], { icon: C.priceMarker(L, C.rp(v.price), v === mapSel), title: v.name, zIndexOffset: v === mapSel ? 1000 : 0 })
               .on('click', function () { mapSel = v; renderMap(list); })
               .bindTooltip(esc(v.name), { direction: 'top', offset: [0, -28] })
               .addTo(lmarkers);

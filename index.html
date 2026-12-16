@@ -470,7 +470,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         { title: 'Padel Pagi Surabaya Barat', sport: 'Padel', level: 'Pemula - Menengah', venue: 'Pakuwon Padel Club', time: 'Min, 7 Des • 07:00 WIB', joined: 3, max: 4, price: 75000, status: 'Hampir Penuh', host: 'Nadia S.', img: IMG.padel }
       ];
 
-      function rp(n) { return 'Rp ' + n.toLocaleString('id-ID'); }
+      function rp(n) { return 'Rp ' + String(Math.round(+n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
       function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
       function img(src, alt, cls) {
         return '<img src="' + esc(src) + '" alt="' + esc(alt) + '" loading="lazy" class="' + cls + '" onerror="this.style.display=\'none\'">';
