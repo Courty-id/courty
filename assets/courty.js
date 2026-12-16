@@ -159,7 +159,7 @@
     return cfgPromise;
   }
   function venuePromos(venueId) { return rest('venue_promos?select=code,title,discount_pct,max_discount,from_hour,to_hour,valid_until,max_uses,used_count&is_active=eq.true&venue_id=eq.' + encodeURIComponent(venueId)).catch(function () { return []; }); }
-  function getAddons(venueId) { if (!venueId) return Promise.resolve([]); return rest('addons?select=id,name,category,price,icon&is_active=eq.true&venue_id=eq.' + encodeURIComponent(venueId) + '&order=sort_order,id').catch(function () { return []; }); }
+  function getAddons(venueId) { if (!venueId) return Promise.resolve([]); return rest('addons?select=id,name,category,price,icon,image_url&is_active=eq.true&venue_id=eq.' + encodeURIComponent(venueId) + '&order=sort_order,id').catch(function () { return []; }); }
   // ctx (opsional): { promos: [...promo venue], start: jam mulai desimal, date: 'YYYY-MM-DD' }
   function quote(sub, promo, isFirst, ctx) { return priceQuote(sub, 1, promo, isFirst, ctx); }
   function priceQuote(pricePerHour, hours, promo, isFirst, ctx) {

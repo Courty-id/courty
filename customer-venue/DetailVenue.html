@@ -220,6 +220,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <div id="court-list" class="grid sm:grid-cols-2 gap-gutter-sm"></div>
           </section>
 
+          <section id="addons-sec" aria-labelledby="addons-h" class="hidden flex-col gap-gutter-md">
+            <div class="flex flex-wrap items-baseline justify-between gap-2"><h3 id="addons-h" class="font-headline text-title-lg text-light-on-surface">Add-on tersedia</h3><span class="font-label text-label-sm text-light-on-surface-variant">Pilih saat pembayaran</span></div>
+            <div id="addon-list" class="flex gap-gutter-sm overflow-x-auto snap-x pb-1 -mx-page-margin px-page-margin lg:mx-0 lg:px-0 [scrollbar-width:thin]"></div>
+            <p class="font-body text-label-md text-light-on-surface-variant flex items-center gap-1"><span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">info</span>Setelah memilih lapangan & jam, kamu bisa menambahkan add-on ini di halaman pembayaran. Venue menyiapkannya saat kamu datang.</p>
+          </section>
+
           <section aria-labelledby="map-h" class="flex flex-col gap-gutter-md">
             <div class="flex items-center justify-between">
               <h3 id="map-h" class="font-headline text-title-lg text-light-on-surface">Lokasi</h3>
@@ -389,6 +395,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           '<li class="flex items-center justify-between gap-2"><span class="inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">schedule</span>Jam buka</span><span>' + esc(V.open) + '</span></li>' : '<li class="text-light-on-surface-variant">Belum ada lapangan aktif.</li>';
         document.getElementById('book-link').href = bookUrl(); document.getElementById('book-link-m').href = bookUrl();
         renderToday();
+        C.getAddons(V.id).then(function (list) {
+          if (!list.length) return;
+          var sec = document.getElementById('addons-sec'); sec.classList.remove('hidden'); sec.classList.add('flex');
+          document.getElementById('addon-list').innerHTML = list.map(function (a) {
+            return '<div class="snap-start shrink-0 w-36 rounded-lg border border-light-outline-variant bg-light-surface-container-lowest overflow-hidden">' +
+              (a.image_url ? '<img src="' + esc(a.image_url) + '" alt="' + esc(a.name) + '" loading="lazy" class="w-full h-24 object-cover">' : '<div class="w-full h-24 bg-light-surface-container-low flex items-center justify-center text-light-primary"><span class="material-symbols-outlined text-[32px]" aria-hidden="true">' + esc(a.icon || 'shopping_bag') + '</span></div>') +
+              '<div class="p-2.5"><p class="font-label text-label-md text-light-on-surface line-clamp-2 min-h-[2.5em]">' + esc(a.name) + '</p><p class="font-mono text-mono-sm text-light-primary">' + C.rp(a.price) + '</p></div></div>';
+          }).join('');
+        });
         document.getElementById('v-facs').innerHTML = V.facilities.map(function (f) {
           return '<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-label text-label-md"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">' + icon(f) + '</span>' + esc(f) + '</span>';
         }).join('');
