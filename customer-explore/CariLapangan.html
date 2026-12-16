@@ -15,6 +15,8 @@ globalThis.tailwind.config = {
   darkMode: 'class',
   theme: {
     extend: {
+        // Tampilan desktop mulai 900px (bukan 1024px) agar jendela yang dibagi dua di laptop tetap tampil desktop.
+        screens: { lg: '900px' },
       colors: {
         'success': 'rgb(var(--c-success) / <alpha-value>)',
         'on-success': 'rgb(var(--c-on-success) / <alpha-value>)',
@@ -358,7 +360,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       }
       window.CourtyOnSportPick = function (name) { S.sport = name; update(); };
       function renderDates() {
-        var html = '', mobile = !matchMedia('(min-width:1024px)').matches;
+        var html = '', mobile = !matchMedia('(min-width:900px)').matches;
         var sel = new Date(S.date + 'T00:00:00');
         var mEl = document.getElementById('date-month'); if (mEl) mEl.textContent = sel.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
         var md = document.getElementById('m-date'); if (md) { md.min = C.todayISO(0); md.value = S.date; }
@@ -420,10 +422,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           avail = left ? '<span class="inline-flex items-center gap-1 font-label text-label-md text-success"><span class="w-2 h-2 rounded-full bg-success"></span>' + left + ' jam masih kosong ' + (S.date === C.todayISO(0) ? 'hari ini' : C.fmtDate(S.date)) + '</span>'
                        : '<span class="inline-flex items-center gap-1 font-label text-label-md text-light-error"><span class="w-2 h-2 rounded-full bg-light-error"></span>Penuh di tanggal ini</span>';
         }
-        return '<article class="group bg-light-surface-container-lowest rounded-lg border border-light-outline-variant overflow-hidden hover:border-light-primary hover:shadow-md transition flex flex-col sm:flex-row">' +
-          '<a href="' + detailHref(v) + '" class="relative block h-40 sm:h-auto sm:w-56 lg:w-64 shrink-0"><img src="' + esc(v.img) + '" alt="' + esc(v.name) + '" loading="lazy" class="w-full h-full object-cover">' +
+        return '<div class="@container"><article class="group bg-light-surface-container-lowest rounded-lg border border-light-outline-variant overflow-hidden hover:border-light-primary hover:shadow-md transition flex flex-col @2xl:flex-row">' +
+          '<a href="' + detailHref(v) + '" class="relative block h-40 @2xl:h-auto @2xl:w-64 shrink-0"><img src="' + esc(v.img) + '" alt="' + esc(v.name) + '" loading="lazy" class="w-full h-full object-cover">' +
             '<span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-light-surface-container-lowest font-label text-label-sm border border-light-outline-variant">' + esc(C.sportLabel(v.sport)) + ' • ' + esc(v.env) + '</span></a>' +
-          '<div class="flex-1 p-gutter-lg flex flex-col sm:flex-row gap-gutter-md min-w-0">' +
+          '<div class="flex-1 p-gutter-lg flex flex-col @2xl:flex-row gap-gutter-md min-w-0">' +
             '<div class="flex-1 min-w-0 flex flex-col gap-1.5">' +
               '<a href="' + detailHref(v) + '" class="font-title text-title-lg text-light-on-surface hover:text-light-primary">' + esc(v.name) + '</a>' +
               '<p class="flex items-center gap-1 font-body text-body-md text-light-on-surface-variant"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">location_on</span>' + esc(v.area) + ' • ' + String(v.distance).replace('.', ',') + ' km</p>' +
@@ -431,10 +433,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               '<div class="flex flex-wrap gap-1.5 pt-0.5">' + v.facilities.map(function (f) { return '<span class="px-2 py-0.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-label text-label-sm">' + esc(f) + '</span>'; }).join('') + '</div>' +
               '<div class="pt-1">' + avail + '</div>' +
             '</div>' +
-            '<div class="sm:w-44 shrink-0 flex sm:flex-col items-center sm:items-end justify-between sm:justify-end gap-2 pt-2 sm:pt-0 border-t sm:border-t-0 sm:border-l border-light-outline-variant sm:pl-gutter-md">' +
-              '<div class="sm:text-right"><span class="block font-label text-label-sm text-light-on-surface-variant">mulai dari</span><span class="font-mono text-mono-lg tabular-nums text-light-primary">' + C.rp(v.price) + '</span><span class="font-label text-label-sm text-light-on-surface-variant">/jam</span></div>' +
+            '<div class="@2xl:w-44 shrink-0 flex @2xl:flex-col items-center @2xl:items-end justify-between @2xl:justify-end gap-2 pt-2 @2xl:pt-0 border-t @2xl:border-t-0 @2xl:border-l border-light-outline-variant @2xl:pl-gutter-md">' +
+              '<div class="@2xl:text-right"><span class="block font-label text-label-sm text-light-on-surface-variant">mulai dari</span><span class="font-mono text-mono-lg tabular-nums text-light-primary">' + C.rp(v.price) + '</span><span class="font-label text-label-sm text-light-on-surface-variant">/jam</span></div>' +
               '<a href="' + detailHref(v) + '" class="inline-flex items-center justify-center min-h-[40px] px-5 rounded-full ' + (left ? 'bg-light-primary text-light-on-primary hover:bg-light-primary-container' : 'bg-light-surface-container-high text-light-on-surface') + ' font-label text-label-md">' + (left ? 'Pilih Lapangan' : 'Lihat jam lain') + '</a>' +
-            '</div></div></article>';
+            '</div></div></article></div>';
       }
       function activeChips() {
         var a = [];

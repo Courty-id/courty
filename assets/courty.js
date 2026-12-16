@@ -679,7 +679,7 @@
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeNotifications(); });
   window.addEventListener('resize', closeNotifications);
-  window.addEventListener('scroll', function () { if (notifPanel && innerWidth >= 1024) closeNotifications(); }, { passive: true });
+  window.addEventListener('scroll', function () { if (notifPanel && innerWidth >= 900) closeNotifications(); }, { passive: true });
 
   // ---------- Desktop navbar ----------
   var NAV = [
@@ -728,7 +728,7 @@
 
   // Penyesuaian desktop untuk halaman lama (dari export Stitch) tanpa menulis ulang markup-nya.
   var DESKTOP_CSS =
-    '@media (min-width:1024px){' +
+    '@media (min-width:900px){' +
       'body[data-app-page] header.sticky:not(#courty-desktop-nav){top:64px}' +
       'body[data-app-page] .app-root{max-width:72rem;min-height:calc(100vh - 64px)}' +
       'body[data-app-page] .app-root.app-narrow{max-width:48rem}' +
