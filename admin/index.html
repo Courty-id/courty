@@ -177,6 +177,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
       </div>
       <div class="w-full lg:w-auto flex flex-nowrap lg:flex-wrap items-center gap-gutter-sm overflow-x-auto [scrollbar-width:none]">
+        <button type="button" id="notif-btn" aria-label="Notifikasi add-on" aria-haspopup="dialog" aria-expanded="false" class="relative shrink-0 inline-flex items-center justify-center w-10 h-10 rounded-full border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span><span id="notif-count" class="hidden absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-light-error text-light-on-error font-label text-[11px] leading-5 text-center"></span></button>
         <span data-theme-slot class="inline-flex shrink-0"></span>
         <div id="page-actions" class="flex flex-nowrap lg:flex-wrap items-center gap-gutter-sm shrink-0"></div>
         <label id="venue-pick-wrap" class="hidden items-center gap-2"><span class="sr-only">Venue</span><select id="venue-pick" class="min-h-[40px] rounded-full border-light-outline-variant font-label text-label-md"></select></label>
@@ -273,7 +274,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       function live(b) { return b.status !== 'cancelled'; }
 
       // ---------- Ringkasan ----------
-      function gross(b) { return (b.subtotal || 0) - (b.discount || 0) + (b.extra_paid || 0); }
+      function gross(b) { return (b.subtotal || 0) - (b.discount || 0) + (b.extra_paid || 0) + (b.addons_total || 0); }   // sewa lapangan + add-on
       function periodDays() { var n = state.period === '30d' ? 30 : state.period === '7d' ? 7 : 1, a = []; for (var i = n - 1; i >= 0; i--) a.push(C.todayISO(-i)); return a; }
       function card(inner, cls) { return '<section class="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant ' + (cls || 'p-gutter-lg') + '">' + inner + '</section>'; }
       function overview() {
@@ -468,6 +469,92 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         return sb.from('bookings').select('*,courts(name)').eq('venue_id', state.venueId).eq('play_date', state.date).then(function (r) { if (!r.error) bookings = bookings.concat(r.data.map(C.normBooking)); });
       }
 
+
+      // ---------- Notifikasi add-on baru (real-time) ----------
+      var NOTIF = { list: [], ch: null, timer: null, open: false, base: document.title };
+      function notifInit() {
+        if (!sb) return;
+        if (NOTIF.ch) { try { sb.removeChannel(NOTIF.ch); } catch (e) {} NOTIF.ch = null; }
+        NOTIF.list = []; loadNotifs(false);
+        try {
+          NOTIF.ch = sb.channel('venue-notif-' + state.venueId)
+            .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'venue_notifications', filter: 'venue_id=eq.' + state.venueId }, function (p) { onNotif(p.new); })
+            .subscribe();
+        } catch (e) {}
+        clearInterval(NOTIF.timer); NOTIF.timer = setInterval(function () { if (!document.hidden || !NOTIF.ch) loadNotifs(true); }, 45000);   // cadangan bila real-time terputus
+      }
+      function loadNotifs(detectNew) {
+        sb.from('venue_notifications').select('*').eq('venue_id', state.venueId).order('id', { ascending: false }).limit(30).then(function (r) {
+          if (r.error || !Array.isArray(r.data)) return;
+          var known = {}; NOTIF.list.forEach(function (n) { known[n.id] = 1; });
+          var fresh = detectNew ? r.data.filter(function (n) { return !known[n.id]; }).reverse() : [];
+          NOTIF.list = r.data; drawNotifs();
+          fresh.forEach(function (n) { alertNotif(n); });
+          if (fresh.length) refreshAfterNotif();
+        });
+      }
+      function onNotif(n) {
+        if (!n || n.venue_id !== state.venueId || NOTIF.list.some(function (x) { return x.id === n.id; })) return;
+        NOTIF.list.unshift(n); drawNotifs(); alertNotif(n); refreshAfterNotif();
+      }
+      function refreshAfterNotif() { loadVenue().then(function () { if (['overview', 'schedule', 'bookings'].indexOf(state.section) >= 0) route(); }).catch(function () {}); }
+      function beep() {
+        try { var A = window.AudioContext || window.webkitAudioContext; if (!A) return; var ctx = beep.ctx || (beep.ctx = new A()); [0, 0.16].forEach(function (t, i) { var o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = i ? 1175 : 880; g.gain.setValueAtTime(0.0001, ctx.currentTime + t); g.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + t + 0.14); o.connect(g); g.connect(ctx.destination); o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + 0.15); }); } catch (e) {}
+      }
+      function alertNotif(n) {
+        C.toast(n.title + ': ' + (n.items || []).map(function (a) { return a.name + ' ×' + a.qty; }).join(', '));
+        beep(); buzz([60, 40, 60]);
+        try { if (window.Notification && Notification.permission === 'granted' && (document.hidden || !document.hasFocus())) { var x = new Notification('Courty • ' + n.title, { body: n.body || '', icon: '/favicon.svg', tag: 'courty-notif-' + n.id }); x.onclick = function () { window.focus(); openNotifTarget(n); x.close(); }; } } catch (e) {}
+      }
+      function unread() { return NOTIF.list.filter(function (n) { return !n.read_at; }).length; }
+      function ago(t) { var m = Math.round((Date.now() - new Date(t)) / 60000); return m < 1 ? 'baru saja' : m < 60 ? m + ' menit lalu' : m < 1440 ? Math.floor(m / 60) + ' jam lalu' : new Date(t).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }); }
+      function drawNotifs() {
+        var u = unread(), badge = document.getElementById('notif-count');
+        if (badge) { badge.textContent = u > 9 ? '9+' : String(u); badge.classList.toggle('hidden', !u); }
+        document.title = (u ? '(' + u + ') ' : '') + document.title.replace(/^\(\d+\+?\)\s/, '');
+        var btn = document.getElementById('notif-btn'); if (btn) btn.setAttribute('aria-label', 'Notifikasi add-on' + (u ? ', ' + u + ' belum dibaca' : ''));
+        var pan = document.getElementById('notif-panel'); if (!pan || pan.classList.contains('hidden')) return;
+        var perm = window.Notification ? Notification.permission : 'unsupported';
+        pan.innerHTML = '<div class="flex items-center justify-between gap-2 px-gutter-md py-3 border-b border-light-outline-variant"><h2 class="font-title text-title-md">Notifikasi add-on</h2>' + (u ? '<button type="button" data-readall class="font-label text-label-sm text-light-primary">Tandai semua dibaca</button>' : '') + '</div>' +
+          '<div class="max-h-[60vh] overflow-y-auto">' + (NOTIF.list.length ? NOTIF.list.map(function (n) {
+            return '<button type="button" data-nid="' + n.id + '" class="w-full text-left flex gap-3 px-gutter-md py-3 border-b border-light-outline-variant hover:bg-light-surface-container-low ' + (n.read_at ? '' : 'bg-light-surface-variant/40') + '">' +
+              '<span class="w-9 h-9 rounded-full ' + (n.kind === 'addon_new' ? 'bg-light-secondary-container text-light-on-secondary-container' : 'bg-light-primary text-light-on-primary') + ' flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">' + (n.kind === 'addon_new' ? 'add_shopping_cart' : 'local_mall') + '</span></span>' +
+              '<span class="min-w-0 flex-1"><span class="flex items-center justify-between gap-2"><span class="font-label text-label-lg">' + esc(n.title) + '</span>' + (n.read_at ? '' : '<span class="w-2 h-2 rounded-full bg-light-error shrink-0" aria-label="belum dibaca"></span>') + '</span>' +
+              '<span class="block font-body text-label-md text-light-on-surface-variant">' + esc((n.body || '').split(' — ')[0]) + '</span>' +
+              '<span class="flex flex-wrap gap-1 mt-1">' + (n.items || []).map(function (a) { return '<span class="px-2 py-0.5 rounded-full bg-light-surface-container-high font-label text-label-sm">' + esc(a.name) + ' ×' + a.qty + '</span>'; }).join('') + '</span>' +
+              '<span class="flex justify-between mt-1 font-label text-label-sm text-light-on-surface-variant"><span>' + ago(n.created_at) + '</span><span class="font-mono text-light-primary">+' + C.rp(n.amount) + '</span></span></span></button>';
+          }).join('') : '<p class="px-gutter-md py-gutter-lg font-body text-body-md text-light-on-surface-variant text-center">Belum ada add-on baru. Notifikasi muncul otomatis saat pelanggan memesan add-on.</p>') + '</div>' +
+          (perm === 'default' ? '<div class="px-gutter-md py-3 border-t border-light-outline-variant"><button type="button" data-perm class="w-full min-h-[40px] rounded-full border border-light-outline-variant font-label text-label-md inline-flex items-center justify-center gap-1"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">notifications_active</span>Aktifkan notifikasi browser</button><p class="mt-1 font-body text-label-sm text-light-on-surface-variant text-center">Tetap dapat pemberitahuan saat tab ini tidak dibuka.</p></div>' : perm === 'denied' ? '<p class="px-gutter-md py-2 font-body text-label-sm text-light-on-surface-variant border-t border-light-outline-variant">Notifikasi browser diblokir. Izinkan lewat ikon gembok di bilah alamat.</p>' : '');
+        var ra = pan.querySelector('[data-readall]'); if (ra) ra.onclick = markAllRead;
+        pan.querySelectorAll('[data-nid]').forEach(function (b) { b.onclick = function () { var n = NOTIF.list.filter(function (x) { return String(x.id) === b.getAttribute('data-nid'); })[0]; closeNotifPanel(); markRead([n.id]); openNotifTarget(n); }; });
+        var pm = pan.querySelector('[data-perm]'); if (pm) pm.onclick = function () { Notification.requestPermission().then(function (p) { C.toast(p === 'granted' ? 'Notifikasi browser aktif' : 'Notifikasi browser tidak diizinkan', p === 'granted' ? undefined : 'error'); drawNotifs(); }); };
+      }
+      function markRead(ids) {
+        var now = new Date().toISOString();
+        NOTIF.list.forEach(function (n) { if (ids.indexOf(n.id) >= 0 && !n.read_at) n.read_at = now; }); drawNotifs();
+        sb.from('venue_notifications').update({ read_at: now }).in('id', ids).is('read_at', null).then(function () {});
+      }
+      function markAllRead() { markRead(NOTIF.list.filter(function (n) { return !n.read_at; }).map(function (n) { return n.id; })); }
+      function openNotifTarget(n) {
+        if (!n || !n.booking_id) return;
+        var go = function () { if (bookings.some(function (x) { return x.id === n.booking_id; })) openBooking(n.booking_id); else C.toast('Booking ada di luar rentang daftar.'); };
+        if (bookings.some(function (x) { return x.id === n.booking_id; })) go(); else loadVenue().then(go);
+      }
+      function closeNotifPanel() { var p = document.getElementById('notif-panel'); if (p) p.classList.add('hidden'); NOTIF.open = false; var b = document.getElementById('notif-btn'); if (b) b.setAttribute('aria-expanded', 'false'); }
+      (function () {
+        var btn = document.getElementById('notif-btn'), pan = document.createElement('div');
+        pan.id = 'notif-panel'; pan.setAttribute('role', 'dialog'); pan.setAttribute('aria-label', 'Notifikasi add-on');
+        pan.className = 'hidden fixed z-50 right-3 sm:right-6 top-[68px] w-[min(400px,calc(100vw-24px))] rounded-xl bg-light-surface-container-lowest border border-light-outline-variant shadow-xl overflow-hidden courty-drop';
+        document.body.appendChild(pan);
+        btn.onclick = function (e) {
+          e.stopPropagation(); if (NOTIF.open) return closeNotifPanel();
+          var rc = btn.getBoundingClientRect(); pan.style.top = Math.round(rc.bottom + 8) + 'px';
+          pan.classList.remove('hidden'); NOTIF.open = true; btn.setAttribute('aria-expanded', 'true'); drawNotifs();
+        };
+        document.addEventListener('click', function (e) { if (NOTIF.open && !pan.contains(e.target) && e.target !== btn) closeNotifPanel(); });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && NOTIF.open) closeNotifPanel(); });
+      })();
+
       // ---------- Detail booking + aksi ----------
       function wireBookingButtons() { main.querySelectorAll('[data-b]').forEach(function (b) { b.onclick = function () { openBooking(b.getAttribute('data-b')); }; }); }
       function openBooking(id) {
@@ -481,7 +568,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             '<dt class="text-light-on-surface-variant">Jadwal</dt><dd class="text-right">' + new Date(b.play_date + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) + ' • ' + C.timeRange(b) + '</dd>' +
             '<dt class="text-light-on-surface-variant">Pembayaran</dt><dd class="text-right">' + (C.METHOD_LABEL[b.payment_method] || b.payment_method) + ' • ' + C.rp(b.total) + '</dd>' +
             ((b.addons || []).length ? '<dt class="text-light-on-surface-variant">Add-on</dt><dd class="text-right font-label text-label-lg text-light-primary">' + addonsText(b) + '</dd>' : '') +
-            '<dt class="text-light-on-surface-variant">Untuk venue</dt><dd class="text-right font-mono">' + C.rp(b.subtotal - b.discount) + '</dd>' +
+            '<dt class="text-light-on-surface-variant">Untuk venue</dt><dd class="text-right font-mono">' + C.rp(gross(b)) + ((b.addons_total || 0) ? '<span class="block font-body text-label-sm text-light-on-surface-variant">termasuk add-on ' + C.rp(b.addons_total) + '</span>' : '') + '</dd>' +
             (b.status === 'cancelled' ? '<dt class="text-light-on-surface-variant">Pembatalan</dt><dd class="text-right">' + esc(b.cancel_reason || '') + ' (' + (b.cancelled_by === 'venue' ? 'oleh venue' : 'oleh pelanggan') + ') • refund ' + C.rp(b.refund_amount || 0) + '</dd>' : '') +
           '</dl>' +
           '<p data-err role="alert" class="hidden font-body text-body-md text-light-error"></p>' +
@@ -1348,6 +1435,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         var hd = HEAD[state.section]();
         document.getElementById('page-title').textContent = hd[0]; document.getElementById('page-sub').textContent = hd[1]; document.getElementById('page-actions').innerHTML = hd[2];
         document.title = hd[0] + ' — Courty Owner Portal';
+        if (NOTIF.list.length) drawNotifs();
         stopScanner();
         ({ overview: overview, scan: scanView, schedule: schedule, bookings: bookingsList, reviews: reviewsView, courts: courtsView, venue: venueView, finance: financeView, layout: layoutView, team: teamView, addons: addonsView, backup: backupView })[state.section]();
         if (V.status && V.status !== 'approved') main.insertAdjacentHTML('afterbegin', '<div class="mb-gutter-lg rounded-xl p-gutter-md flex items-start gap-3 ' + (V.status === 'pending' ? 'bg-warning-container text-on-warning-container' : 'bg-light-error-container text-light-on-error-container') + '"><span class="material-symbols-outlined" aria-hidden="true">' + (V.status === 'pending' ? 'hourglass_top' : 'block') + '</span><div><p class="font-label text-label-lg">' + ({ pending: 'Venue menunggu verifikasi Admin Courty', rejected: 'Pendaftaran venue ditolak', suspended: 'Venue sedang dinonaktifkan Admin Courty' })[V.status] + '</p><p class="font-body text-body-md">' + (V.status === 'pending' ? 'Venue belum tampil di aplikasi. Siapkan lapangan, harga, dan foto sambil menunggu.' : esc(V.status_note || 'Hubungi tim Courty untuk informasi lebih lanjut.')) + '</p></div></div>');
@@ -1380,9 +1468,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             var sel = document.getElementById('venue-pick'); document.getElementById('venue-pick-wrap').classList.replace('hidden', 'flex');
             sel.innerHTML = myVenues.map(function (m) { return '<option value="' + esc(m.venue_id) + '">' + esc(m.venues.name) + (m.venues.status && m.venues.status !== 'approved' ? ' • ' + m.venues.status : '') + (m.role === 'staff' ? ' • staf' : '') + '</option>'; }).join('');
             sel.value = state.venueId;
-            sel.onchange = function () { state.venueId = sel.value; loadVenue().then(route); };
+            sel.onchange = function () { state.venueId = sel.value; loadVenue().then(function () { route(); notifInit(); }); };
           }
-          return loadVenue().then(route);
+          return loadVenue().then(function () { route(); notifInit(); });
         });
       }).catch(function (e) { gate('error', 'Gagal memuat panel', esc(e.message)); });
     })();
