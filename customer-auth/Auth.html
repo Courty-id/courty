@@ -529,7 +529,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         gsiWidth = Math.max(200, Math.min(400, box.parentNode.clientWidth || 320));
         box.innerHTML = '';
         google.accounts.id.renderButton(box, {
-          type: 'standard', theme: document.documentElement.classList.contains('dark') ? 'filled_black' : 'outline', size: 'large', shape: 'pill', logo_alignment: 'center',
+          // Putih di kedua tema: varian gelap Google tenggelam di latar gelap Courty.
+          type: 'standard', theme: 'outline', size: 'large', shape: 'pill', logo_alignment: 'center',
           text: mode === 'register' ? 'signup_with' : 'signin_with', locale: 'id', width: gsiWidth
         });
       }
