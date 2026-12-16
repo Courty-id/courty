@@ -268,9 +268,20 @@
     if (hrs >= 2) return { allowed: true, refund: Math.round(base * 0.5), pct: 50, hrs: hrs, note: '2–24 jam sebelum main: 50% harga sewa dikembalikan.' };
     return { allowed: false, hrs: hrs, reason: hrs > 0 ? 'Pembatalan ditutup 2 jam sebelum jadwal main.' : 'Jadwal main sudah lewat.' };
   }
+  // Siapa cepat dia dapat: tidak ada antrean/penahanan slot. Cek tepat sebelum bayar; server tetap jadi penentu akhir.
+  function checkSlot(courtId, dateISO, start, hours) {
+    if (!/^\d+$/.test(String(courtId))) return Promise.resolve('free');
+    var st = splitStart(start);
+    return rpc('check_slot', { p_court: Number(courtId), p_date: dateISO, p_start: st.hour, p_minute: st.minute, p_hours: hours }, true).catch(function () { return 'free'; });
+  }
+  function slotTakenMessage(courtName, dateISO, start, hours, blocked) {
+    var d = new Date(dateISO + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    return 'Mohon maaf, ' + (courtName || 'lapangan ini') + (blocked ? ' sedang ditutup (maintenance) pada ' : ' sudah dibooking pada ') + d + ' pukul ' + hourLabel(start) + '–' + hourLabel(start + hours) + ' WIB. Silakan pilih jam atau lapangan lain.';
+  }
   function createBooking(o) {
     // o: { venue, court, date, start, hours, method, promo }
     return session().then(function (s) {
+      if (!s) { var e = new Error('Masuk dulu untuk membayar, supaya slot tercatat atas namamu dan tidak bentrok dengan pemain lain.'); e.code = 'LOGIN_REQUIRED'; throw e; }
       var st = splitStart(o.start);
       var addons = (o.addons || []).filter(function (a) { return a.qty > 0; });
       if (s) return rpc('create_booking', { p_court: Number(o.court.id), p_date: o.date, p_start: st.hour, p_minute: st.minute, p_hours: o.hours, p_method: o.method, p_promo: o.promo || null, p_addons: addons.map(function (a) { return { id: a.id, qty: a.qty }; }) })
@@ -546,15 +557,39 @@
   }
 
   // ---------- Notifications ----------
-  var NOTIFS = [
-    { id: 'n1', icon: 'qr_code_2', title: 'Booking terkonfirmasi', body: 'GOR Sudirman Badminton • Sab, 6 Des 19:00 WIB. Tiket QR siap dipakai.', time: '2 jam lalu', href: '/customer-checkout/Pembayaran.html?mode=ticket' },
-    { id: 'n2', icon: 'groups', title: 'Blind Game hampir penuh', body: 'Mabar Sabtu Malam Gubeng tinggal 2 slot. Gabung sebelum kehabisan.', time: '5 jam lalu', href: '/customer-blind-game/BlindGame.html' },
-    { id: 'n3', icon: 'sell', title: 'Promo GORBARU', body: 'Diskon Rp 25.000 untuk booking pertamamu di Surabaya.', time: 'Kemarin', href: '/customer-explore/CariLapangan.html' },
-    { id: 'n4', icon: 'rate_review', title: 'Beri ulasan', body: 'Bagaimana pengalamanmu di MERR Arena Futsal?', time: '3 hari lalu', href: '/customer-bookings/BookingSaya.html' }
+  // Notifikasi: info promo statis + notifikasi akun dari server (booking terkonfirmasi, add-on dibayar) secara real-time.
+  var STATIC_NOTIFS = [
+    { id: 'n3', icon: 'sell', title: 'Promo GORBARU', body: 'Diskon Rp 25.000 untuk booking pertamamu di Surabaya.', time: 'Info', href: '/customer-explore/CariLapangan.html' }
   ];
+  var NOTIFS = STATIC_NOTIFS.slice(), userNotifCh = null;
   function readSet() { try { return JSON.parse(localStorage.getItem('courty.notifRead') || '[]'); } catch (e) { return []; } }
   function saveRead(a) { try { localStorage.setItem('courty.notifRead', JSON.stringify(a)); } catch (e) {} }
-  function unreadCount() { var r = readSet(); return NOTIFS.filter(function (n) { return r.indexOf(n.id) < 0; }).length; }
+  function isUnread(n) { return n.sid ? !n.read : readSet().indexOf(n.id) < 0; }
+  function unreadCount() { return NOTIFS.filter(isUnread).length; }
+  function agoLabel(t) { var m = Math.round((Date.now() - new Date(t)) / 60000); return m < 1 ? 'Baru saja' : m < 60 ? m + ' menit lalu' : m < 1440 ? Math.floor(m / 60) + ' jam lalu' : m < 2880 ? 'Kemarin' : new Date(t).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }); }
+  function mapUserNotif(n) { return { id: 'u' + n.id, sid: n.id, icon: n.kind === 'addon_paid' ? 'add_shopping_cart' : 'confirmation_number', title: n.title, body: n.body || '', time: agoLabel(n.created_at), href: '/customer-checkout/Pembayaran.html?ticket=' + encodeURIComponent(n.booking_id), read: !!n.read_at }; }
+  function markServerRead(ids) {
+    ids = ids.filter(Boolean); if (!ids.length) return;
+    NOTIFS.forEach(function (n) { if (ids.indexOf(n.sid) >= 0) n.read = true; });
+    client().then(function (c) { return c.from('user_notifications').update({ read_at: new Date().toISOString() }).in('id', ids).is('read_at', null); }).catch(function () {});
+  }
+  function loadUserNotifs(uid) {
+    client().then(function (c) {
+      return c.from('user_notifications').select('*').eq('user_id', uid).order('id', { ascending: false }).limit(20).then(function (r) {
+        if (r.error) return;
+        NOTIFS = r.data.map(mapUserNotif).concat(STATIC_NOTIFS); syncBadges(); if (notifPanel) renderNotifList(notifPanel);
+        if (userNotifCh) return;
+        userNotifCh = c.channel('user-notif-' + uid).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'user_notifications', filter: 'user_id=eq.' + uid }, function (p) {
+          var n = p.new; if (!n || NOTIFS.some(function (x) { return x.sid === n.id; })) return;
+          NOTIFS.unshift(mapUserNotif(n)); syncBadges(); if (notifPanel) renderNotifList(notifPanel);
+          toast(n.title + (n.kind === 'booking_confirmed' ? ' — tiket QR siap' : ''));
+          document.querySelectorAll('[data-open-notif] .material-symbols-outlined').forEach(function (ic) { ic.classList.remove('courty-ring'); void ic.offsetWidth; ic.classList.add('courty-ring'); });
+          try { if (window.Notification && Notification.permission === 'granted' && (document.hidden || !document.hasFocus())) new Notification('Courty • ' + n.title, { body: n.body || '', icon: '/favicon.svg', tag: 'courty-user-' + n.id }); } catch (e) {}
+          try { window.dispatchEvent(new CustomEvent('courty-notif', { detail: n })); } catch (e) {}
+        }).subscribe();
+      });
+    }).catch(function () {});
+  }
   function syncBadges() {
     var c = unreadCount();
     document.querySelectorAll('[data-notif-badge]').forEach(function (b) { b.classList.toggle('hidden', c === 0); if (b.hasAttribute('data-count')) b.textContent = c; });
@@ -570,15 +605,16 @@
   }
   function renderNotifList(panel) {
     var r = readSet();
+    if (!NOTIFS.length) { panel.querySelector('[data-notif-list]').innerHTML = '<li class="px-3 py-6 text-center font-body text-body-md text-light-on-surface-variant">Belum ada notifikasi.</li>'; return; }
     panel.querySelector('[data-notif-list]').innerHTML = NOTIFS.map(function (n) {
-      var unread = r.indexOf(n.id) < 0;
+      var unread = isUnread(n);
       return '<li><a href="' + n.href + '" data-nid="' + n.id + '" class="flex gap-3 px-3 py-3 rounded-md hover:bg-light-surface-container-low ' + (unread ? 'bg-light-surface-variant/40' : '') + '">' +
         '<span class="shrink-0 inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-variant text-light-primary"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">' + n.icon + '</span></span>' +
         '<span class="flex-1 min-w-0"><span class="flex items-center gap-2"><span class="font-label text-label-lg text-light-on-surface">' + esc(n.title) + '</span>' + (unread ? '<span class="w-2 h-2 rounded-full bg-light-error" aria-label="Belum dibaca"></span>' : '') + '</span>' +
         '<span class="block font-body text-body-md text-light-on-surface-variant leading-snug">' + esc(n.body) + '</span><span class="block font-label text-label-sm text-light-on-surface-variant mt-0.5">' + n.time + '</span></span></a></li>';
     }).join('');
     panel.querySelectorAll('[data-nid]').forEach(function (a) {
-      a.addEventListener('click', function () { var s2 = readSet(); if (s2.indexOf(a.getAttribute('data-nid')) < 0) { s2.push(a.getAttribute('data-nid')); saveRead(s2); } });
+      a.addEventListener('click', function () { var id = a.getAttribute('data-nid'), n = NOTIFS.filter(function (x) { return x.id === id; })[0]; if (n && n.sid) { markServerRead([n.sid]); return; } var s2 = readSet(); if (s2.indexOf(id) < 0) { s2.push(id); saveRead(s2); } });
     });
   }
   function openNotifications(anchor) {
@@ -604,7 +640,7 @@
     document.body.appendChild(p); notifPanel = p;
     if (anchor) anchor.setAttribute('aria-expanded', 'true');
     renderNotifList(p);
-    p.querySelector('[data-readall]').addEventListener('click', function (e) { e.stopPropagation(); saveRead(NOTIFS.map(function (n) { return n.id; })); syncBadges(); renderNotifList(p); });
+    p.querySelector('[data-readall]').addEventListener('click', function (e) { e.stopPropagation(); saveRead(NOTIFS.filter(function (n) { return !n.sid; }).map(function (n) { return n.id; }).concat(readSet())); markServerRead(NOTIFS.filter(function (n) { return n.sid && !n.read; }).map(function (n) { return n.sid; })); syncBadges(); renderNotifList(p); });
   }
   document.addEventListener('click', function (e) {
     if (notifPanel && !notifPanel.contains(e.target) && !e.target.closest('[data-open-notif]')) closeNotifications();
@@ -630,11 +666,11 @@
         '<a href="/customer-home/Beranda.html" data-logo class="flex items-center gap-2 shrink-0" aria-label="Courty — Beranda">' + LOGO + '<span class="font-headline text-title-lg text-light-on-surface">Courty</span></a>' +
         '<nav aria-label="Navigasi utama" class="flex items-center gap-1">' + NAV.map(function (n) {
           var on = n.key === active;
-          return '<a href="' + n.href + '"' + (on ? ' aria-current="page"' : '') + ' class="inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-full font-label text-label-lg ' + (on ? 'bg-light-surface-variant text-light-primary' : 'text-light-on-surface-variant hover:text-light-primary hover:bg-light-surface-container-low') + '">' +
+          return '<a href="' + n.href + '"' + (on ? ' aria-current="page"' : '') + ' class="inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-full whitespace-nowrap font-label text-label-lg ' + (on ? 'bg-light-surface-variant text-light-primary' : 'text-light-on-surface-variant hover:text-light-primary hover:bg-light-surface-container-low') + '">' +
             '<span class="material-symbols-outlined text-[20px]" aria-hidden="true"' + (on ? ' style="font-variation-settings:\'FILL\' 1"' : '') + '>' + n.icon + '</span>' + n.label + '</a>';
         }).join('') + '</nav>' +
         '<div class="ml-auto flex items-center gap-gutter-sm">' +
-          '<span class="hidden xl:inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">sell</span>GORBARU −Rp 25.000</span>' +
+          '<span class="hidden 2xl:inline-flex whitespace-nowrap items-center gap-1 px-3 py-1.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">sell</span>GORBARU −Rp 25.000</span>' +
           '<span data-theme-slot class="inline-flex"></span>' +
           '<button type="button" data-open-notif aria-label="Notifikasi" class="relative inline-flex items-center justify-center w-11 h-11 rounded-full border border-light-outline-variant hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span><span data-notif-badge data-count class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-light-error text-light-on-error text-[10px] font-label flex items-center justify-center">0</span></button>' +
           '<div class="relative" data-menu>' +
@@ -820,7 +856,7 @@
     });
     syncBadges();
     if (page) {
-      getUser().then(function (u) { bindUser(u); if (!u.demo) isMaster().then(function (m) { if (m) document.querySelectorAll('[data-master-only]').forEach(function (el) { el.classList.remove('hidden'); }); }); });
+      getUser().then(function (u) { bindUser(u); if (!u.demo) loadUserNotifs(u.id); if (!u.demo) isMaster().then(function (m) { if (m) document.querySelectorAll('[data-master-only]').forEach(function (el) { el.classList.remove('hidden'); }); }); });
       // Ikuti status login dari tab lain (masuk/keluar/perpanjang sesi) tanpa perlu muat ulang.
       client().then(function (c) {
         c.auth.onAuthStateChange(function (ev, sess) {
@@ -839,7 +875,7 @@
     sportByName: sportByName, sportLabel: sportLabel, rp: rp, dots: dots, moneyInputs: moneyInputs, esc: esc, todayISO: todayISO, fmtDate: fmtDate, slotsLeft: slotsLeft,
     toast: toast, sheet: sheet, getVenue: getVenue, getCourts: getCourts, bookedSlots: bookedSlots, session: session, priceQuote: priceQuote,
     setRemember: setRemember, isMaster: isMaster, getConfig: getConfig, CFG: CFG, venuePromos: venuePromos, getAddons: getAddons, qrPayload: qrPayload, isWeekend: isWeekend, loaderHTML: loaderHTML, loaderBlock: loaderBlock, btnBusy: btnBusy, showLoading: showLoading, hideLoading: hideLoading, remembered: remembered, createBooking: createBooking, normBooking: normBooking, splitStart: splitStart, mountGallery: mountGallery, hourPrice: hourPrice, courtSubtotal: courtSubtotal, courtPriceLabel: courtPriceLabel, isNight: isNight, nightStartOf: nightStartOf, quote: quote, reschedulePolicy: reschedulePolicy, rescheduleBooking: rescheduleBooking, venuePhotos: venuePhotos, venueReviews: venueReviews, submitReview: submitReview, refundDestination: refundDestination, myBookings: myBookings, findBooking: findBooking, cancelBooking: cancelBooking, refundPolicy: refundPolicy, bookingState: bookingState,
-    startDate: startDate, endDate: endDate, hourLabel: hourLabel, timeRange: timeRange, METHOD_LABEL: METHOD_LABEL, rpc: rpc, addBookingAddons: addBookingAddons, addonsFor: addonsFor, addonFits: addonFits, SPORT_NAMES: SPORT_NAMES,
+    startDate: startDate, endDate: endDate, hourLabel: hourLabel, timeRange: timeRange, METHOD_LABEL: METHOD_LABEL, rpc: rpc, addBookingAddons: addBookingAddons, checkSlot: checkSlot, slotTakenMessage: slotTakenMessage, addonsFor: addonsFor, addonFits: addonFits, SPORT_NAMES: SPORT_NAMES,
     loadLeaflet: loadLeaflet, makeMap: makeMap, priceMarker: priceMarker, gmapsUrl: gmapsUrl, goBack: goBack, closeNotifications: closeNotifications, closeLayer: closeLayer, openSportsSheet: openSportsSheet, openNotifications: openNotifications, syncBadges: syncBadges
   };
 })();

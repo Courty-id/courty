@@ -206,6 +206,24 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       }
       function dateLong(iso) { return new Date(iso + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); }
       function card(inner, cls) { return '<section class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg ' + (cls || '') + '">' + inner + '</section>'; }
+      // Lapangan sudah dibooking orang lain (tidak ada antrean: yang lebih dulu bayar yang dapat)
+      function slotTakenView(msg) {
+        clearInterval(timer); clearInterval(watch); setStep(1);
+        document.getElementById('page-title').textContent = 'Lapangan sudah dibooking';
+        var back = '/customer-booking/Pesan.html?' + new URLSearchParams({ venue: V.id, date: order.date, court: court.id });
+        view.innerHTML = card('<div class="text-center flex flex-col items-center gap-gutter-md py-gutter-md" role="alert">' +
+          '<span class="w-16 h-16 rounded-full bg-light-error-container text-light-on-error-container flex items-center justify-center"><span class="material-symbols-outlined text-[34px]" aria-hidden="true">event_busy</span></span>' +
+          '<h2 class="font-headline text-title-lg">Lapangan sudah dibooking</h2>' +
+          '<p class="font-body text-body-lg">' + esc(msg) + '</p>' +
+          '<p class="font-body text-label-md text-light-on-surface-variant">Di Courty tidak ada antrean: slot menjadi milik pemain yang lebih dulu menyelesaikan pembayaran. Kamu belum ditagih apa pun.</p>' +
+          '<a href="' + back + '" class="w-full min-h-[48px] inline-flex items-center justify-center gap-1 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">schedule</span>Pilih jam lain</a>' +
+          '<a href="/customer-explore/CariLapangan.html" class="w-full min-h-[44px] inline-flex items-center justify-center rounded-full bg-light-surface-container-low font-label text-label-md">Cari lapangan lain</a></div>', 'max-w-md mx-auto');
+        try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+      }
+      function takenMsg(kind) { return C.slotTakenMessage(court.name, order.date, order.start, order.hours, kind === 'block'); }
+      // Cek ketersediaan terbaru ke server; resolve true bila masih kosong
+      function ensureFree() { return C.checkSlot(court.id, order.date, order.start, order.hours).then(function (k) { if (k === 'free') return true; slotTakenView(takenMsg(k)); return false; }); }
+      var watch = null;
       function errorView(msg, back) {
         view.innerHTML = card('<div class="text-center flex flex-col items-center gap-gutter-md py-gutter-lg"><span class="material-symbols-outlined text-[40px] text-light-error" aria-hidden="true">error</span><p class="font-title text-title-lg">' + esc(msg) + '</p><a href="' + (back || '/customer-explore/CariLapangan.html') + '" class="min-h-[44px] px-6 inline-flex items-center rounded-full bg-light-primary text-light-on-primary font-label text-label-lg">Kembali</a></div>', 'max-w-lg mx-auto');
       }
@@ -222,7 +240,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         var loginBox = sess ? '' :
           '<div class="rounded-lg bg-info-container text-on-info-container p-gutter-md flex flex-col sm:flex-row sm:items-center gap-gutter-sm">' +
             '<span class="material-symbols-outlined" aria-hidden="true">account_circle</span>' +
-            '<p class="flex-1 font-body text-body-md">Kamu belum masuk. Booking tetap bisa dibuat, tapi hanya tersimpan di perangkat ini dan tidak terlihat oleh pengelola venue.</p>' +
+            '<p class="flex-1 font-body text-body-md">Masuk dulu untuk membayar. Slot jadi milik pemain yang <b>lebih dulu membayar</b>, jadi booking harus tercatat atas namamu agar tidak bentrok.</p>' +
             '<a href="/customer-auth/Auth.html?next=' + encodeURIComponent(location.pathname + location.search) + '" class="shrink-0 inline-flex items-center justify-center min-h-[40px] px-4 rounded-full bg-light-primary text-light-on-primary font-label text-label-md">Masuk dulu</a></div>';
         view.innerHTML = '<div class="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_380px] gap-gutter-xl lg:items-start">' +
           '<div class="min-w-0 flex flex-col gap-gutter-lg">' + loginBox +
@@ -259,13 +277,18 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 (q.discount ? '<div class="flex justify-between text-success"><dt>Diskon ' + esc(S.promo) + '</dt><dd class="font-mono">−' + C.rp(q.discount) + '</dd></div>' : '') +
                 chosenAddons().map(function (a) { return '<div class="flex justify-between"><dt class="text-light-on-surface-variant">' + esc(a.name) + ' × ' + a.qty + '</dt><dd class="font-mono">' + C.rp(a.price * a.qty) + '</dd></div>'; }).join('') +
                 '<div class="flex justify-between pt-2 mt-1 border-t border-light-outline-variant font-title text-title-lg"><dt>Total</dt><dd class="font-mono text-light-primary">' + C.rp(grand()) + '</dd></div></dl>' +
-              '<button type="button" id="pay-btn" class="mt-gutter-md w-full min-h-[48px] rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container">Bayar ' + C.rp(grand()) + '</button>' +
+              '<button type="button" id="pay-btn" class="mt-gutter-md w-full min-h-[48px] rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container">' + (sess ? 'Bayar ' + C.rp(grand()) : 'Masuk untuk membayar ' + C.rp(grand())) + '</button>' +
+              '<p class="mt-2 font-body text-label-md text-light-on-surface-variant text-center inline-flex items-start gap-1"><span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">bolt</span>Tanpa antrean: slot jadi milik yang lebih dulu membayar. Ketersediaan dicek ulang sebelum dan saat pembayaran.</p>' +
               '<p class="mt-2 font-body text-label-md text-light-on-surface-variant text-center">Prototipe: pembayaran disimulasikan, tidak ada uang yang ditarik.</p>') +
           '</aside></div>';
         view.querySelectorAll('input[name=method]').forEach(function (r) { r.onchange = function () { S.method = r.value; renderSummary(); }; });
         view.querySelectorAll('[data-ad]').forEach(function (b) { b.onclick = function () { var id = b.getAttribute('data-ad'); S.addons[id] = Math.max(0, Math.min(20, (S.addons[id] || 0) + +b.getAttribute('data-d'))); renderSummary(); }; });
         document.getElementById('promo-apply').onclick = function () { S.promo = document.getElementById('promo').value.trim().toUpperCase(); renderSummary(); };
-        document.getElementById('pay-btn').onclick = function () { if (quote().error) { S.promo = ''; } renderPay(); };
+        document.getElementById('pay-btn').onclick = function () {
+          if (!sess) { location.href = '/customer-auth/Auth.html?next=' + encodeURIComponent(location.pathname + location.search); return; }
+          var b = this; C.btnBusy(b, true, 'Mengecek ketersediaan lapangan…');
+          ensureFree().then(function (ok) { if (!ok) return; if (quote().error) { S.promo = ''; } renderPay(); }).catch(function () { C.btnBusy(b, false); });
+        };
       }
 
       // ================= 2. Bayar (simulasi) =================
@@ -276,7 +299,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         if (S.method === 'qris' && window.qrcode) { var g = qrcode(0, 'M'); g.addData('COURTY-SIMULASI|' + V.id + '|' + order.date + '|' + order.start + '|' + grand()); g.make(); qr = g.createSvgTag({ cellSize: 5, margin: 2, scalable: true }); }
         if (S.method !== 'qris') va = (S.method === 'va_bca' ? '3901' : '8908') + ' ' + String(Math.floor(1e11 + Math.random() * 9e11)).replace(/(\d{4})(?=\d)/g, '$1 ');
         view.innerHTML = card('<div class="flex flex-col items-center text-center gap-gutter-md">' +
-          '<span class="font-label text-label-md text-light-on-surface-variant">Selesaikan dalam <b id="countdown" class="font-mono text-light-error">' + String(C.CFG.hold_minutes || 10).padStart(2, '0') + ':00</b></span>' +
+          '<p class="w-full rounded-md bg-warning-container text-on-warning-container px-3 py-2 font-body text-label-md text-left inline-flex items-start gap-1.5"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">bolt</span><span>Slot <b>belum dikunci</b>. Selesaikan pembayaran secepatnya, slot jadi milik pemain yang lebih dulu membayar.</span></p>' +
           (qr ? '<div class="w-56 h-56 p-2 rounded-lg border border-light-outline-variant bg-white [&>svg]:w-full [&>svg]:h-full">' + qr + '</div><p class="font-body text-body-md text-light-on-surface-variant">Scan QRIS dengan e-wallet atau m-banking.</p>'
               : '<p class="font-label text-label-md text-light-on-surface-variant">' + C.METHOD_LABEL[S.method] + '</p><p class="font-mono text-headline-md tracking-wider">' + va + '</p><button type="button" id="copy-va" class="font-label text-label-md text-light-primary hover:underline">Salin nomor VA</button>') +
           '<p class="font-title text-title-lg">Total <span class="font-mono text-light-primary">' + C.rp(q.total) + '</span></p>' +
@@ -284,19 +307,24 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           '<button type="button" id="paid-btn" class="w-full min-h-[48px] rounded-full bg-light-primary text-light-on-primary font-label text-label-lg disabled:opacity-60">Saya sudah bayar (simulasi)</button>' +
           '<button type="button" id="change-btn" class="w-full min-h-[44px] rounded-full bg-light-surface-container-low font-label text-label-md">Ganti metode</button></div>', 'max-w-md mx-auto');
         var cp = document.getElementById('copy-va'); if (cp) cp.onclick = function () { try { navigator.clipboard.writeText(va.replace(/\s/g, '')); } catch (e) {} C.toast('Nomor VA disalin'); };
-        var left = Math.round((C.CFG.hold_minutes || 10) * 60); clearInterval(timer);
-        timer = setInterval(function () {
-          left--; var el = document.getElementById('countdown'); if (!el) return clearInterval(timer);
-          el.textContent = String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0');
-          if (left <= 0) { clearInterval(timer); errorView('Waktu pembayaran habis. Slot dilepas, silakan pesan ulang.', '/customer-booking/Pesan.html?venue=' + encodeURIComponent(V.id)); }
-        }, 1000);
-        document.getElementById('change-btn').onclick = function () { clearInterval(timer); renderSummary(); };
+        clearInterval(timer); clearInterval(watch);
+        // Pantau terus: bila pemain lain lebih dulu membayar slot ini, beri tahu segera
+        watch = setInterval(function () { if (!document.getElementById('paid-btn')) return clearInterval(watch); ensureFree(); }, 15000);
+        document.getElementById('change-btn').onclick = function () { clearInterval(watch); renderSummary(); };
         document.getElementById('paid-btn').onclick = function () {
-          var b = this; C.btnBusy(b, true, 'Memverifikasi pembayaran…');
-          C.createBooking({ venue: V, court: court, date: order.date, start: order.start, hours: order.hours, method: S.method, promo: quote().error ? '' : S.promo, promos: PROMOS, addons: chosenAddons() })
+          var b = this; C.btnBusy(b, true, 'Memverifikasi pembayaran…'); clearInterval(watch);
+          ensureFree().then(function (ok) { if (!ok) throw { silent: true }; return C.createBooking({ venue: V, court: court, date: order.date, start: order.start, hours: order.hours, method: S.method, promo: quote().error ? '' : S.promo, promos: PROMOS, addons: chosenAddons() })
+            ; })
             .then(function (bk) { return bk.local ? bk : C.findBooking(bk.id).then(function (x) { return x || bk; }); })
             .then(function (bk) { clearInterval(timer); try { history.replaceState(null, '', location.pathname + '?ticket=' + encodeURIComponent(bk.id)); } catch (e) {} renderTicket(bk, true); })
-            .catch(function (e) { var er = document.getElementById('pay-err'); er.textContent = e.message; er.classList.remove('hidden'); C.btnBusy(b, false); });
+            .catch(function (e) {
+              if (e && e.silent) return;
+              var m = (e && e.message) || 'Pembayaran gagal.';
+              if (/SLOT_TAKEN|sudah dibooking/.test(m)) return slotTakenView(takenMsg('booking'));
+              if (/diblokir|maintenance/.test(m)) return slotTakenView(takenMsg('block'));
+              if (e.code === 'LOGIN_REQUIRED') { location.href = '/customer-auth/Auth.html?next=' + encodeURIComponent(location.pathname + location.search); return; }
+              var er = document.getElementById('pay-err'); er.textContent = m; er.classList.remove('hidden'); C.btnBusy(b, false);
+            });
         };
       }
 
@@ -408,6 +436,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         var sportNow = court.sport_slug || V.sport_slug; ADDONS = ADDONS.filter(function (a) { return C.addonFits(a, sportNow); });
         if (C.startDate({ play_date: order.date, start_hour: order.start }) <= new Date()) return errorView('Jam main sudah lewat. Pilih jadwal lain.', '/customer-booking/Pesan.html?venue=' + encodeURIComponent(V.id));
         renderSummary();
+        ensureFree();
       });
     })();
   </script>

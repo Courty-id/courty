@@ -503,6 +503,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             .catch(function (er) { C.btnBusy(btn, false); var x = f.querySelector('[data-err]'); x.textContent = er.message; x.classList.remove('hidden'); });
         };
       }
+      window.addEventListener('courty-notif', function () { loadAll(); });
       function loadAll() {
         return Promise.all([C.myBookings(), C.session()]).then(function (r) {
           all = r[0]; document.getElementById('guest-note').classList.toggle('hidden', !!r[1]);

@@ -416,8 +416,22 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       }
       function next() {
         if (!S.court || S.start == null) return;
-        location.href = '/customer-checkout/Pembayaran.html?' + new URLSearchParams({ venue: venueId, court: S.court.id, date: S.date, start: S.start, hours: S.hours });
+        var btns = [document.getElementById('next-btn'), document.getElementById('next-btn-m')];
+        btns.forEach(function (x) { C.btnBusy(x, true, 'Mengecek…'); });
+        var pick = { court: S.court, start: S.start, hours: S.hours, date: S.date };
+        C.checkSlot(pick.court.id, pick.date, pick.start, pick.hours).then(function (k) {
+          if (k === 'free') { location.href = '/customer-checkout/Pembayaran.html?' + new URLSearchParams({ venue: venueId, court: pick.court.id, date: pick.date, start: pick.start, hours: pick.hours }); return; }
+          btns.forEach(function (x) { C.btnBusy(x, false); });
+          var w = C.sheet('Lapangan sudah dibooking', '<div class="flex flex-col items-center text-center gap-gutter-md" role="alert"><span class="w-14 h-14 rounded-full bg-light-error-container text-light-on-error-container flex items-center justify-center"><span class="material-symbols-outlined text-[30px]" aria-hidden="true">event_busy</span></span>' +
+            '<p class="font-body text-body-lg">' + C.esc(C.slotTakenMessage(pick.court.name, pick.date, pick.start, pick.hours, k === 'block')) + '</p>' +
+            '<p class="font-body text-label-md text-light-on-surface-variant">Tidak ada antrean: slot jadi milik pemain yang lebih dulu membayar. Jadwal di bawah sudah diperbarui.</p>' +
+            '<button type="button" data-ok class="w-full min-h-[48px] rounded-full bg-light-primary text-light-on-primary font-label text-label-lg">Pilih jam lain</button></div>');
+          w.querySelector('[data-ok]').onclick = function () { C.closeLayer(); };
+          S.start = null; loadSlots();
+        }).catch(function () { btns.forEach(function (x) { C.btnBusy(x, false); }); });
       }
+      // Jadwal diperbarui berkala agar slot yang baru dibayar orang lain langsung tampil "Terisi"
+      setInterval(function () { if (!document.hidden && V) loadSlots(); }, 30000);
       document.getElementById('next-btn').onclick = next; document.getElementById('next-btn-m').onclick = next;
 
       Promise.all([C.getVenue(venueId), C.getCourts(venueId)]).then(function (r) {
