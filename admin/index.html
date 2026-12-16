@@ -583,14 +583,32 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         });
         var cb = w.querySelector('[data-cancel]');
         if (cb) cb.onclick = function () {
-          cb.outerHTML = '<form data-cf class="col-span-2 flex flex-col gap-2"><label class="flex flex-col gap-1"><span class="font-label text-label-md">Alasan pembatalan (dikirim ke pelanggan)</span>' +
-            '<select name="r" class="min-h-[44px] rounded border-light-outline-variant"><option>Lapangan dalam perbaikan</option><option>Venue dipakai acara/turnamen</option><option>Listrik padam / gangguan fasilitas</option><option>Cuaca buruk (outdoor)</option></select></label>' +
-            '<button type="submit" class="min-h-[44px] rounded-full bg-light-error text-light-on-error font-label text-label-lg">Konfirmasi pembatalan & refund ' + C.rp(b.total) + '</button></form>';
-          var cf = w.querySelector('[data-cf]');
+          var REASONS = ['Lapangan dalam perbaikan', 'Venue dipakai acara/turnamen', 'Listrik padam / gangguan fasilitas', 'Cuaca buruk (outdoor)', 'Atap bocor / lantai basah'];
+          var sewa = (b.subtotal || 0) - (b.discount || 0) + (b.extra_paid || 0), rows = [['Sewa lapangan' + (b.discount ? ' (setelah diskon)' : ''), sewa]];
+          if (b.addons_total) rows.push(['Add-on (' + (b.addons || []).map(function (a) { return a.name + ' ×' + a.qty; }).join(', ') + ')', b.addons_total]);
+          if (b.service_fee) rows.push(['Biaya layanan', b.service_fee]);
+          if (b.reschedule_fee) rows.push(['Biaya ubah jadwal', b.reschedule_fee]);
+          cb.outerHTML = '<form data-cf class="col-span-2 flex flex-col gap-gutter-sm rounded-lg border border-light-error/40 bg-light-error-container/20 p-gutter-md">' +
+            '<p class="font-title text-title-md text-light-error">Batalkan booking ' + esc(b.code) + '</p>' +
+            '<div class="flex flex-col gap-1.5"><span class="font-label text-label-md">Alasan pembatalan <span class="font-body text-light-on-surface-variant">(dikirim ke pelanggan)</span></span>' +
+              '<div class="flex flex-wrap gap-1.5">' + REASONS.map(function (x) { return '<button type="button" data-rs="' + esc(x) + '" class="min-h-[32px] px-3 rounded-full border border-light-outline-variant bg-light-surface-container-lowest font-label text-label-sm hover:border-light-primary">' + esc(x) + '</button>'; }).join('') + '</div>' +
+              '<textarea name="r" rows="3" maxlength="300" required placeholder="Tulis alasan sendiri, mis. Lapangan 2 dipakai latihan tim nasional pada jam tersebut. Mohon maaf atas ketidaknyamanannya." class="w-full rounded border-light-outline-variant font-body text-body-md"></textarea>' +
+              '<span class="flex justify-between font-body text-label-sm text-light-on-surface-variant"><span>Pilih contoh di atas lalu sesuaikan, atau tulis sendiri.</span><span data-cnt>0/300</span></span></div>' +
+            '<div class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-3"><p class="font-label text-label-md mb-1.5 inline-flex items-center gap-1"><span class="material-symbols-outlined text-[18px] text-success" aria-hidden="true">verified</span>Refund 100% ke pelanggan</p>' +
+              '<dl class="grid grid-cols-[1fr_auto] gap-x-3 gap-y-0.5 font-body text-label-md">' + rows.map(function (x) { return '<dt class="text-light-on-surface-variant">' + esc(x[0]) + '</dt><dd class="text-right font-mono">' + C.rp(x[1]) + '</dd>'; }).join('') +
+                '<dt class="font-label text-label-lg border-t border-light-outline-variant pt-1 mt-1">Total refund</dt><dd class="text-right font-mono font-bold text-light-primary border-t border-light-outline-variant pt-1 mt-1">' + C.rp(b.total) + '</dd></dl>' +
+              '<p class="mt-1.5 font-body text-label-sm text-light-on-surface-variant">Dikembalikan ke ' + esc(C.refundDestination ? C.refundDestination(b) : (C.METHOD_LABEL[b.payment_method] || 'metode pembayaran')) + ' dalam 1–3 hari kerja. Pelanggan langsung menerima notifikasi beserta alasanmu, dan slot kembali tersedia.</p></div>' +
+            '<label class="inline-flex items-start gap-2 font-body text-body-md"><input name="ok" type="checkbox" required class="mt-0.5 rounded text-light-error">Saya paham booking ini dibatalkan dan pelanggan mendapat refund penuh ' + C.rp(b.total) + '.</label>' +
+            '<button type="submit" class="min-h-[48px] rounded-full bg-light-error text-light-on-error font-label text-label-lg">Batalkan & refund ' + C.rp(b.total) + '</button></form>';
+          var cf = w.querySelector('[data-cf]'), ta = cf.r, cnt = cf.querySelector('[data-cnt]');
+          var upd = function () { cnt.textContent = ta.value.length + '/300'; ta.setCustomValidity(ta.value.trim().length < 5 ? 'Tulis alasan minimal 5 karakter.' : ''); };
+          ta.addEventListener('input', upd); upd();
+          cf.querySelectorAll('[data-rs]').forEach(function (x) { x.onclick = function () { ta.value = x.getAttribute('data-rs') + '. Mohon maaf atas ketidaknyamanannya.'; upd(); ta.focus(); }; });
+          cf.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
           cf.onsubmit = function (e) {
-            e.preventDefault(); var btn = cf.querySelector('[type=submit]'); btn.disabled = true;
-            sb.rpc('cancel_booking', { p_id: b.id, p_reason: cf.r.value }).then(function (r) { if (r.error) throw r.error; Object.assign(b, C.normBooking(r.data)); C.closeLayer(); C.toast('Booking dibatalkan, refund ' + C.rp(r.data.refund_amount) + ' diproses'); route(); })
-              .catch(function (er) { err(er.message); btn.disabled = false; });
+            e.preventDefault(); var btn = cf.querySelector('[type=submit]'); C.btnBusy(btn, true, 'Membatalkan…');
+            sb.rpc('cancel_booking', { p_id: b.id, p_reason: ta.value.trim() }).then(function (r) { if (r.error) throw r.error; Object.assign(b, C.normBooking(r.data)); C.closeLayer(); C.toast('Booking dibatalkan • refund ' + C.rp(r.data.refund_amount) + ' (100%) diproses • pelanggan sudah diberi tahu'); route(); })
+              .catch(function (er) { err(er.message); C.btnBusy(btn, false); });
           };
         };
       }
