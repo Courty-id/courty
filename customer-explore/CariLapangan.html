@@ -12,6 +12,8 @@
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
 globalThis.tailwind.config = {
+  // Gaya hover hanya untuk perangkat ber-mouse: di HP, hover "menempel" setelah tombol disentuh dan membuat warnanya berubah.
+  future: { hoverOnlyWhenSupported: true },
   darkMode: 'class',
   theme: {
     extend: {
@@ -407,7 +409,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           if (S.sort === 'cheapest') return a.price - b.price;
           if (S.sort === 'rating') return b.rating - a.rating;
           if (S.sort === 'nearest') return a.distance - b.distance;
-          return (b.rating * 20 - b.distance) - (a.rating * 20 - a.distance);
+          // Rekomendasi: cabang olahraga favorit pengguna lebih dulu, lalu skor rating & jarak.
+          return (C.isFavSport(b.sport) - C.isFavSport(a.sport)) || (b.rating * 20 - b.distance) - (a.rating * 20 - a.distance);
         });
       }
       function detailHref(v) { return '/customer-venue/DetailVenue.html?venue=' + encodeURIComponent(v.id) + '&date=' + S.date + (S.time ? '&time=' + S.time : ''); }
@@ -498,6 +501,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       document.getElementById('tab-list').onclick = function () { S.view = 'list'; update(); };
       document.getElementById('tab-map').onclick = function () { S.view = 'map'; update(); };
       document.getElementById('sort').onchange = function (e) { S.sort = e.target.value; update(); };
+      window.addEventListener('courty-sport-favs', function () { if (S.sort === 'reco') update(); });
 
       function update() {
         var list = sorted(filtered());

@@ -12,6 +12,8 @@
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
 globalThis.tailwind.config = {
+  // Gaya hover hanya untuk perangkat ber-mouse: di HP, hover "menempel" setelah tombol disentuh dan membuat warnanya berubah.
+  future: { hoverOnlyWhenSupported: true },
   darkMode: 'class',
   theme: {
     extend: {
@@ -235,6 +237,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       function render() {
         renderChips();
         var list = sessions.filter(function (s) { return sport === 'Semua' || sportName(s.sport) === sport; });
+        list = C.favFirst(list, function (s) { return sportName(s.sport); });   // sesi cabang favorit di atas
         document.getElementById('list').innerHTML = list.map(function (s) {
           var n = count(s), left = s.max - n, joined = joinedSet().indexOf(s.id) >= 0;
           return '<article tabindex="0" role="button" data-open="' + esc(s.id) + '" aria-label="Lihat rincian ' + esc(s.title) + '" class="cursor-pointer bg-light-surface-container-lowest rounded-lg border border-light-outline-variant overflow-hidden hover:border-light-primary hover:shadow-md transition flex flex-col">' +
@@ -325,6 +328,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           sessions.unshift(s); C.closeLayer(); render(); C.toast('Sesi dipublikasikan'); openDetail(s.id);
         };
       };
+
+      window.addEventListener('courty-sport-favs', function () { if (sessions.length) render(); });
 
       // ----- Muat data -----
       C.getUser().then(function (u) { me = u; });

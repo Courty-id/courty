@@ -12,6 +12,8 @@
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
 globalThis.tailwind.config = {
+  // Gaya hover hanya untuk perangkat ber-mouse: di HP, hover "menempel" setelah tombol disentuh dan membuat warnanya berubah.
+  future: { hoverOnlyWhenSupported: true },
   darkMode: 'class',
   theme: {
     extend: {

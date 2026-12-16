@@ -12,6 +12,8 @@
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
 globalThis.tailwind.config = {
+  // Gaya hover hanya untuk perangkat ber-mouse: di HP, hover "menempel" setelah tombol disentuh dan membuat warnanya berubah.
+  future: { hoverOnlyWhenSupported: true },
   darkMode: 'class',
   theme: {
     extend: {
@@ -251,7 +253,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <h2 id="sport-cat-heading" class="font-headline text-title-lg lg:text-headline-md text-light-on-surface">Pilih Cabang Olahraga</h2>
           <button type="button" data-open-sports class="font-label text-label-md lg:text-label-lg text-light-primary hover:underline">Lihat Semua (20)</button>
         </div>
+        <div id="fav-prompt" class="hidden items-center gap-gutter-md p-gutter-md rounded-md bg-light-secondary-container/60 text-light-on-secondary-container">
+          <span class="material-symbols-outlined" aria-hidden="true">favorite</span>
+          <p class="flex-1 font-body text-body-md">Pilih olahraga favoritmu agar rekomendasi venue dan Blind Game lebih pas.</p>
+          <button type="button" data-pick-favs class="shrink-0 min-h-[40px] px-4 rounded-full bg-light-primary text-light-on-primary font-label text-label-md">Pilih</button>
+        </div>
         <div id="sport-grid" class="grid grid-cols-4 lg:grid-cols-8 gap-gutter-sm lg:gap-gutter-md"></div>
+        <button type="button" id="edit-favs" data-pick-favs class="hidden self-start items-center gap-1 font-label text-label-md text-light-primary"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">favorite</span>Ubah olahraga favorit</button>
       </section>
 
       <div class="grid lg:grid-cols-[1fr_1.3fr] gap-section lg:gap-gutter-xl">
@@ -343,15 +351,27 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       // ----- Cabang olahraga -----
       var grid = document.getElementById('sport-grid');
-      var shown = C.SPORTS.filter(function (s) { return s.ready; });
+      function renderSports() {
+      var favs = C.sportFavs();
+      var shown = C.favFirst(C.SPORTS.filter(function (s) { return s.ready; }), function (s) { return s.name; });
+      document.getElementById('fav-prompt').classList.toggle('hidden', !!favs.length);
+      document.getElementById('fav-prompt').classList.toggle('flex', !favs.length);
+      document.getElementById('edit-favs').classList.toggle('hidden', !favs.length);
+      document.getElementById('edit-favs').classList.toggle('inline-flex', !!favs.length);
       grid.innerHTML = shown.map(function (s) {
+        var fav = favs.indexOf(s.name) >= 0;
         return '<a href="/customer-explore/CariLapangan.html?sport=' + encodeURIComponent(s.name) + '" class="flex flex-col items-center gap-1.5 p-2 lg:p-gutter-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-primary hover:shadow-sm transition">' +
-          '<span class="inline-flex items-center justify-center w-10 h-10 lg:w-12 lg:h-12 rounded-full bg-light-surface-variant text-light-primary"><span class="material-symbols-outlined text-[20px] lg:text-[24px]" aria-hidden="true">' + s.icon + '</span></span>' +
+          '<span class="inline-flex items-center justify-center w-10 h-10 lg:w-12 lg:h-12 rounded-full bg-light-surface-variant text-light-primary relative"><span class="material-symbols-outlined text-[20px] lg:text-[24px]" aria-hidden="true">' + s.icon + '</span>' +
+            (fav ? '<span class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-light-tertiary text-light-on-tertiary flex items-center justify-center" title="Favorit"><span class="material-symbols-outlined text-[12px]" style="font-variation-settings:\'FILL\' 1" aria-hidden="true">favorite</span><span class="sr-only">(favorit)</span></span>' : '') + '</span>' +
           '<span class="font-label text-label-sm lg:text-label-md text-light-on-surface text-center">' + C.esc(s.label) + '</span></a>';
       }).join('') +
         '<button type="button" data-open-sports class="flex flex-col items-center gap-1.5 p-2 lg:p-gutter-md rounded-md bg-light-surface-container-low border border-light-outline-variant hover:border-light-primary">' +
           '<span class="inline-flex items-center justify-center w-10 h-10 lg:w-12 lg:h-12 rounded-full bg-light-surface-container-high text-light-on-surface"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">apps</span></span>' +
           '<span class="font-label text-label-sm lg:text-label-md text-light-on-surface">Lainnya</span></button>';
+      }
+      renderSports();
+      document.addEventListener('click', function (e) { if (e.target.closest('[data-pick-favs]')) C.openSportFavs(); });
+      window.addEventListener('courty-sport-favs', function () { renderSports(); renderVenues(); });
 
       // ----- Sesi blind game -----
       var sessions = [
@@ -373,7 +393,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       // ----- Rekomendasi venue (dari Supabase) -----
       var venues = C.FALLBACK_VENUES;
       function renderVenues() {
-        var list = venues.slice().sort(function (a, b) { return (b.region === region) - (a.region === region) || b.rating - a.rating; }).slice(0, 4);
+        // Urutan: cabang favorit dulu, lalu wilayah pilihan, lalu rating.
+        var list = C.favFirst(venues.slice().sort(function (a, b) { return (b.region === region) - (a.region === region) || b.rating - a.rating; }), function (v) { return v.sport; }).slice(0, 4);
         document.getElementById('venue-grid').innerHTML = list.map(function (v, i) {
           var left = C.slotsLeft(v, C.todayISO(0), '19:00');
           return '<a href="/customer-venue/DetailVenue.html?venue=' + encodeURIComponent(v.id) + '" class="' + (i > 1 ? 'hidden sm:flex' : 'flex') + ' flex-col bg-light-surface-container-lowest rounded-lg border border-light-outline-variant overflow-hidden hover:border-light-primary hover:shadow-md transition">' +

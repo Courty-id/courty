@@ -509,6 +509,7 @@
     return masterPromise;
   }
   function signOut() {
+    try { localStorage.removeItem(FAV_KEY); } catch (e) {}                 // favorit milik akun, jangan tertinggal di perangkat
     return client().then(function (c) { return c.auth.signOut({ scope: 'local' }); }).catch(function () {}).then(function () { location.href = '/customer-auth/Auth.html'; });
   }
   function initials(name) { return String(name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w[0].toUpperCase(); }).join(''); }
@@ -525,6 +526,71 @@
     document.querySelectorAll('[data-user-avatar]').forEach(function (el) { el.innerHTML = avatarHtml(u, el.offsetWidth || 40); });
     document.querySelectorAll('[data-demo-only],[data-guest-only]').forEach(function (el) { el.classList.toggle('hidden', !u.demo); });
     document.querySelectorAll('[data-auth-only]').forEach(function (el) { el.classList.toggle('hidden', !!u.demo); });
+  }
+
+  // ---------- Olahraga favorit ----------
+  // Tamu: disimpan di perangkat (localStorage). Sudah masuk: disimpan di akun (user_metadata.favorite_sports)
+  // sehingga ikut ke perangkat lain; pilihan yang dibuat sebelum masuk dipindahkan ke akun saat login.
+  var FAV_KEY = 'courty.sportFavs';
+  function isSport(n) { return SPORTS.some(function (s) { return s.name === n; }); }
+  function cleanFavs(list) { var out = []; (Array.isArray(list) ? list : []).forEach(function (n) { if (isSport(n) && out.indexOf(n) < 0) out.push(n); }); return out; }
+  function localFavs() { try { var v = JSON.parse(localStorage.getItem(FAV_KEY)); return Array.isArray(v) ? cleanFavs(v) : null; } catch (e) { return null; } }
+  function writeLocalFavs(list) {
+    var before = JSON.stringify(localFavs() || []);
+    try { localStorage.setItem(FAV_KEY, JSON.stringify(list)); } catch (e) {}
+    if (before !== JSON.stringify(list)) { try { window.dispatchEvent(new CustomEvent('courty-sport-favs', { detail: list })); } catch (e) {} }
+  }
+  function sportFavs() { return localFavs() || []; }
+  function isFavSport(name) { return sportFavs().indexOf(name) >= 0; }
+  // Urutkan daftar agar olahraga favorit di depan (urutan lain tetap).
+  function favFirst(list, sportOf) {
+    var f = sportFavs(); if (!f.length) return list.slice();
+    function rank(x) { var i = f.indexOf(sportOf(x)); return i < 0 ? f.length : i; }
+    return list.map(function (x, i) { return [x, i]; }).sort(function (a, b) { return rank(a[0]) - rank(b[0]) || a[1] - b[1]; }).map(function (p) { return p[0]; });
+  }
+  function setSportFavs(list) {
+    list = cleanFavs(list); writeLocalFavs(list);
+    return session().then(function (s) {
+      if (!s) return 'device';
+      return client().then(function (c) { return c.auth.updateUser({ data: { favorite_sports: list } }); })
+        .then(function (r) { if (r.error) throw r.error; return 'account'; });
+    });
+  }
+  var favSynced = false;
+  function syncSportFavs() {
+    if (favSynced) return Promise.resolve(); favSynced = true;
+    return client().then(function (c) { return c.auth.getUser(); }).then(function (r) {
+      var u = r && r.data && r.data.user; if (!u) return;
+      var acc = (u.user_metadata || {}).favorite_sports, loc = localFavs();
+      if (Array.isArray(acc)) writeLocalFavs(cleanFavs(acc));                       // akun yang berlaku
+      else if (loc && loc.length) return setSportFavs(loc);                           // pindahkan pilihan tamu ke akun
+    }).catch(function () { favSynced = false; });
+  }
+  function favChipClass(on) { return 'inline-flex items-center gap-1 min-h-[40px] px-3 rounded-full border font-label text-label-md transition-colors ' + (on ? 'bg-light-primary text-light-on-primary border-light-primary' : 'border-light-outline-variant text-light-on-surface'); }
+  function openSportFavs(onSaved) {
+    var sel = sportFavs();
+    var w = sheet('Olahraga Favorit',
+      '<p class="font-body text-body-md text-light-on-surface-variant -mt-2">Pilih satu atau lebih. Venue dan sesi Blind Game cabang favoritmu akan ditampilkan lebih dulu.</p>' +
+      '<div class="flex flex-wrap gap-2">' + SPORTS.filter(function (s) { return s.ready; }).map(function (s) {
+        var on = sel.indexOf(s.name) >= 0;
+        return '<button type="button" data-s="' + esc(s.name) + '" aria-pressed="' + on + '" class="' + favChipClass(on) + '"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">' + s.icon + '</span>' + esc(s.label) + '</button>';
+      }).join('') + '</div>' +
+      '<p data-fav-note class="font-body text-label-sm text-light-on-surface-variant"></p>' +
+      '<button type="button" data-save class="w-full min-h-[48px] rounded-full bg-light-primary text-light-on-primary font-label text-label-lg">Simpan</button>');
+    session().then(function (s) { var n = w.querySelector('[data-fav-note]'); if (n) n.textContent = s ? 'Tersimpan di akunmu, jadi ikut di perangkat lain.' : 'Tersimpan di perangkat ini. Masuk agar tersimpan di akunmu.'; });
+    w.querySelectorAll('[data-s]').forEach(function (b) {
+      b.onclick = function () { var on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); b.className = favChipClass(on); };
+    });
+    var save = w.querySelector('[data-save]');
+    save.onclick = function () {
+      var list = Array.prototype.map.call(w.querySelectorAll('[data-s][aria-pressed=true]'), function (b) { return b.getAttribute('data-s'); });
+      btnBusy(save, true, 'Menyimpan…');
+      setSportFavs(list).then(function (where) {
+        closeLayer(); toast(list.length ? (where === 'account' ? 'Olahraga favorit disimpan ke akunmu' : 'Olahraga favorit disimpan') : 'Olahraga favorit dikosongkan');
+        if (onSaved) onSaved(list);
+      }).catch(function () { btnBusy(save, false); toast('Gagal menyimpan ke akun. Coba lagi.', 'error'); });
+    };
+    return w;
   }
 
   // ---------- UI helpers ----------
@@ -963,12 +1029,13 @@
     });
     syncBadges(); handleOAuthReturn();
     if (page) {
-      getUser().then(function (u) { bindUser(u); if (!u.demo) loadUserNotifs(u.id); if (!u.demo) isMaster().then(function (m) { if (m) document.querySelectorAll('[data-master-only]').forEach(function (el) { el.classList.remove('hidden'); }); }); });
+      getUser().then(function (u) { bindUser(u); if (!u.demo) syncSportFavs(); if (!u.demo) loadUserNotifs(u.id); if (!u.demo) isMaster().then(function (m) { if (m) document.querySelectorAll('[data-master-only]').forEach(function (el) { el.classList.remove('hidden'); }); }); });
       // Ikuti status login dari tab lain (masuk/keluar/perpanjang sesi) tanpa perlu muat ulang.
       client().then(function (c) {
         c.auth.onAuthStateChange(function (ev, sess) {
           if (ev === 'INITIAL_SESSION') return;
           var u = toProfile(sess && sess.user) || DEMO_USER;
+          if (ev === 'SIGNED_IN' && !u.demo) { favSynced = false; syncSportFavs(); }
           if (!currentUser || u.id !== currentUser.id || u.name !== currentUser.name) { currentUser = u; bindUser(u); }
         });
       }).catch(function () {});
@@ -977,7 +1044,7 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 
   window.Courty = {
-    SUPABASE_URL: SUPABASE_URL, SPORTS: SPORTS, REGIONS: REGIONS, TIMES: TIMES, IMG: IMG, FALLBACK_VENUES: FALLBACK_VENUES,
+    SUPABASE_URL: SUPABASE_URL, SPORTS: SPORTS, sportFavs: sportFavs, setSportFavs: setSportFavs, openSportFavs: openSportFavs, favFirst: favFirst, isFavSport: isFavSport, REGIONS: REGIONS, TIMES: TIMES, IMG: IMG, FALLBACK_VENUES: FALLBACK_VENUES,
     client: client, rest: rest, getVenues: getVenues, getUser: getUser, signOut: signOut, bindUser: bindUser, avatarHtml: avatarHtml,
     sportByName: sportByName, sportLabel: sportLabel, rp: rp, dots: dots, moneyInputs: moneyInputs, esc: esc, todayISO: todayISO, fmtDate: fmtDate, slotsLeft: slotsLeft,
     toast: toast, sheet: sheet, getVenue: getVenue, getCourts: getCourts, bookedSlots: bookedSlots, session: session, priceQuote: priceQuote,
