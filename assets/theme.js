@@ -1,6 +1,15 @@
 /* Courty — tema terang/gelap. Dimuat di <head> agar tidak berkedip saat halaman dibuka. */
 (function () {
   var KEY = 'courty-theme', root = document.documentElement;
+  // Halaman aplikasi pelanggan: tutup layar sejak awal agar isi halaman tidak tampil sebelum layar loading.
+  // courty.js menggantinya dengan overlay loading beranimasi; animasi CSS di bawah jadi pengaman bila skrip gagal.
+  if (/^\/customer-(home|explore|blind-game|bookings|profile|venue|booking|checkout)\//.test(location.pathname)) {
+    root.classList.add('courty-boot');
+    var bs = document.createElement('style');
+    bs.textContent = 'html.courty-boot::before{content:"";position:fixed;inset:0;z-index:89;background:rgb(var(--c-light-surface,247 250 245));animation:courtyBootOut 0s 8s forwards}' +
+      '@keyframes courtyBootOut{to{visibility:hidden}}';
+    document.head.appendChild(bs);
+  }
   var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
   function stored() { try { var v = localStorage.getItem(KEY); return v === 'dark' || v === 'light' ? v : null; } catch (e) { return null; } }
   function current() { return stored() || (mq && mq.matches ? 'dark' : 'light'); }

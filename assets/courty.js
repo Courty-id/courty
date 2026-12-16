@@ -763,6 +763,7 @@
     '@keyframes clDots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}' +
     '#courty-loading{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:rgb(var(--c-light-surface,247 250 245) / .82);backdrop-filter:blur(3px);opacity:0;transition:opacity 220ms;pointer-events:none}' +
     '#courty-loading.is-on{opacity:1;pointer-events:auto}' +
+    '#courty-loading.is-boot{background:rgb(var(--c-light-surface,247 250 245));backdrop-filter:none}' +
     '.courty-btn-busy{pointer-events:none;opacity:.85}' +
     '@media (prefers-reduced-motion:reduce){.courty-loader .cl-arc,.courty-loader .cl-bar,.courty-loader .cl-ball,.courty-loader .cl-bg{animation-duration:3s}}' +
     '.courty-dock-ind{position:absolute;z-index:0;border-radius:9999px;background:rgb(var(--c-light-primary,0 81 55) / .14);transition:transform 320ms cubic-bezier(.3,1.4,.5,1),width 320ms;pointer-events:none}' +
@@ -802,7 +803,12 @@
     document.body.appendChild(overlay); return overlay;
   }
   function showLoading(label) { ensureOverlay(); overlay.querySelector('.cl-dots').textContent = label || 'Memuat'; requestAnimationFrame(function () { overlay.classList.add('is-on'); }); }
-  function hideLoading() { clearTimeout(overlayTimer); if (overlay) overlay.classList.remove('is-on'); firstLoad = false; }
+  function hideLoading() {
+    clearTimeout(overlayTimer); firstLoad = false; document.documentElement.classList.remove('courty-boot');
+    if (!overlay) return;
+    overlay.classList.remove('is-on');
+    setTimeout(function () { overlay.classList.remove('is-boot'); }, 240);   // muatan berikutnya (showLoading) kembali semi-transparan
+  }
   function settle() {
     clearTimeout(settleTimer);
     settleTimer = setTimeout(function () { if (pending <= 0 && document.readyState === 'complete' && firstLoad) hideLoading(); }, 180);
@@ -820,8 +826,11 @@
     f.__courty = true; window.fetch = f;
   })();
   function startPageLoading() {
-    ensureOverlay();
-    overlayTimer = setTimeout(function () { if (firstLoad) overlay.classList.add('is-on'); }, 250);
+    // Layar loading langsung tampil penuh (tanpa jeda & tanpa fade-in) menggantikan penutup dari theme.js,
+    // jadi isi halaman tidak sempat terlihat sebelum loading muncul.
+    ensureOverlay(); overlay.classList.add('is-boot');
+    overlay.style.transition = 'none'; overlay.classList.add('is-on'); void overlay.offsetWidth; overlay.style.transition = '';
+    document.documentElement.classList.remove('courty-boot');
     setTimeout(hideLoading, 8000);
     addEventListener('load', settle);
     settle();
