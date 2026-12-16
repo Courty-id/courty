@@ -123,13 +123,24 @@
 
   // ---------- Booking ----------
   // Booking akun tersimpan di Supabase (tabel bookings). Tanpa login, booking disimpan di perangkat ini (localStorage).
+  var SPORT_NAMES = { badminton: 'Badminton', futsal: 'Futsal', basketball: 'Basket', padel: 'Padel', tennis: 'Tenis', volleyball: 'Voli', 'mini-soccer': 'Mini Soccer' };
+  // Add-on tanpa batasan cabang cocok untuk semua lapangan; selain itu hanya untuk cabang yang dipilih pemilik.
+  function addonFits(a, sport) { return !a.sports || !a.sports.length || !sport || a.sports.indexOf(sport) >= 0; }
+  function courtSport(venueId, courtId) {
+    var cs = /^\d+$/.test(String(courtId)) ? rest('courts?select=sport_slug&id=eq.' + courtId).catch(function () { return []; }) : Promise.resolve([]);
+    return Promise.all([cs, getVenue(venueId)]).then(function (r) { return (r[0][0] && r[0][0].sport_slug) || (r[1] && r[1].sport_slug) || null; });
+  }
+  // Add-on yang relevan untuk lapangan tertentu (mis. lapangan padel → raket padel, bukan raket badminton)
+  function addonsFor(venueId, courtId) {
+    return Promise.all([getAddons(venueId), courtSport(venueId, courtId)]).then(function (r) { return r[0].filter(function (a) { return addonFits(a, r[1]); }); });
+  }
   var LOCAL_KEY = 'courty.localBookings';
   // Tambah add-on ke booking yang sudah ada. Server menghitung harga dari katalog venue booking itu.
   function addBookingAddons(b, items) {
     items = (items || []).filter(function (x) { return x.qty > 0; });
     if (!items.length) return Promise.reject(new Error('Pilih minimal satu add-on.'));
     if (!b.local) return rpc('add_booking_addons', { p_id: b.id, p_addons: items.map(function (x) { return { id: x.id, qty: x.qty }; }) }).then(normBooking);
-    return getAddons(b.venue_id).then(function (cat) {
+    return addonsFor(b.venue_id, b.court_id).then(function (cat) {
       var list = localBookings(), x = list.filter(function (y) { return y.id === b.id; })[0];
       if (!x) throw new Error('Booking tidak ditemukan.');
       var cur = x.addons || [], added = 0;
@@ -178,7 +189,7 @@
     return cfgPromise;
   }
   function venuePromos(venueId) { return rest('venue_promos?select=code,title,discount_pct,max_discount,from_hour,to_hour,valid_until,max_uses,used_count&is_active=eq.true&venue_id=eq.' + encodeURIComponent(venueId)).catch(function () { return []; }); }
-  function getAddons(venueId) { if (!venueId) return Promise.resolve([]); return rest('addons?select=id,name,category,price,icon,image_url&is_active=eq.true&venue_id=eq.' + encodeURIComponent(venueId) + '&order=sort_order,id').catch(function () { return []; }); }
+  function getAddons(venueId) { if (!venueId) return Promise.resolve([]); return rest('addons?select=id,name,category,price,icon,image_url,sports&is_active=eq.true&venue_id=eq.' + encodeURIComponent(venueId) + '&order=sort_order,id').catch(function () { return []; }); }
   // ctx (opsional): { promos: [...promo venue], start: jam mulai desimal, date: 'YYYY-MM-DD' }
   function quote(sub, promo, isFirst, ctx) { return priceQuote(sub, 1, promo, isFirst, ctx); }
   function priceQuote(pricePerHour, hours, promo, isFirst, ctx) {
@@ -785,7 +796,7 @@
     sportByName: sportByName, sportLabel: sportLabel, rp: rp, esc: esc, todayISO: todayISO, fmtDate: fmtDate, slotsLeft: slotsLeft,
     toast: toast, sheet: sheet, getVenue: getVenue, getCourts: getCourts, bookedSlots: bookedSlots, session: session, priceQuote: priceQuote,
     setRemember: setRemember, isMaster: isMaster, getConfig: getConfig, CFG: CFG, venuePromos: venuePromos, getAddons: getAddons, qrPayload: qrPayload, isWeekend: isWeekend, loaderHTML: loaderHTML, loaderBlock: loaderBlock, btnBusy: btnBusy, showLoading: showLoading, hideLoading: hideLoading, remembered: remembered, createBooking: createBooking, normBooking: normBooking, splitStart: splitStart, mountGallery: mountGallery, hourPrice: hourPrice, courtSubtotal: courtSubtotal, courtPriceLabel: courtPriceLabel, isNight: isNight, nightStartOf: nightStartOf, quote: quote, reschedulePolicy: reschedulePolicy, rescheduleBooking: rescheduleBooking, venuePhotos: venuePhotos, venueReviews: venueReviews, submitReview: submitReview, refundDestination: refundDestination, myBookings: myBookings, findBooking: findBooking, cancelBooking: cancelBooking, refundPolicy: refundPolicy, bookingState: bookingState,
-    startDate: startDate, endDate: endDate, hourLabel: hourLabel, timeRange: timeRange, METHOD_LABEL: METHOD_LABEL, rpc: rpc, addBookingAddons: addBookingAddons,
+    startDate: startDate, endDate: endDate, hourLabel: hourLabel, timeRange: timeRange, METHOD_LABEL: METHOD_LABEL, rpc: rpc, addBookingAddons: addBookingAddons, addonsFor: addonsFor, addonFits: addonFits, SPORT_NAMES: SPORT_NAMES,
     loadLeaflet: loadLeaflet, makeMap: makeMap, priceMarker: priceMarker, gmapsUrl: gmapsUrl, goBack: goBack, closeNotifications: closeNotifications, closeLayer: closeLayer, openSportsSheet: openSportsSheet, openNotifications: openNotifications, syncBadges: syncBadges
   };
 })();

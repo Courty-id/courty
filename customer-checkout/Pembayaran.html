@@ -405,6 +405,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         V = r[0]; court = (r[1] || []).filter(function (c) { return String(c.id) === String(order.court); })[0]; sess = r[2];
         isFirst = !r[3].some(function (b) { return b.status !== 'cancelled'; });
         if (!V || !court) return errorView('Venue atau lapangan tidak ditemukan.');
+        var sportNow = court.sport_slug || V.sport_slug; ADDONS = ADDONS.filter(function (a) { return C.addonFits(a, sportNow); });
         if (C.startDate({ play_date: order.date, start_hour: order.start }) <= new Date()) return errorView('Jam main sudah lewat. Pilih jadwal lain.', '/customer-booking/Pesan.html?venue=' + encodeURIComponent(V.id));
         renderSummary();
       });

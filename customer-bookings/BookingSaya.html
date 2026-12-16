@@ -267,8 +267,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       function openAddons(b) {
         if (!b) return;
         var w = C.sheet('Tambah add-on', '<div data-ab class="flex flex-col gap-gutter-md">' + C.loaderBlock('Memuat add-on venue') + '</div>'), box = w.querySelector('[data-ab]'), qty = {};
-        C.getAddons(b.venue_id).then(function (list) {
-          if (!list.length) { box.innerHTML = '<p class="font-body text-body-md text-light-on-surface-variant">Venue ini belum menyediakan add-on.</p>'; return; }
+        C.addonsFor(b.venue_id, b.court_id).then(function (list) {
+          if (!list.length) { box.innerHTML = '<p class="font-body text-body-md text-light-on-surface-variant">Belum ada add-on untuk lapangan ini.</p>'; return; }
           function draw() {
             var sum = list.reduce(function (s, a) { return s + a.price * (qty[a.id] || 0); }, 0), n = Object.keys(qty).reduce(function (s, k) { return s + qty[k]; }, 0);
             box.innerHTML = '<p class="font-body text-body-md text-light-on-surface-variant">' + esc((b.venues || {}).name || '') + ' • ' + dateShort(b.play_date) + ' ' + C.timeRange(b) + '. Disiapkan venue saat kamu datang.</p>' +
