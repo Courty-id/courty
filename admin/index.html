@@ -343,7 +343,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       function statusChip(b) {
         var st = b.status === 'confirmed' && C.endDate(b) < new Date() ? 'lewat' : b.status;
-        var m = { confirmed: ['Terkonfirmasi', 'bg-info-container text-on-info-container'], checked_in: ['Check-in', 'bg-success-container text-on-success-container'], completed: ['Selesai', 'bg-light-surface-container-high'], cancelled: ['Dibatalkan', 'bg-light-error-container text-light-on-error-container'], lewat: ['Belum check-in', 'bg-warning-container text-on-warning-container'] }[st];
+        var m = { pending_payment: ['Menunggu bayar', 'bg-warning-container text-on-warning-container'], confirmed: ['Terkonfirmasi', 'bg-info-container text-on-info-container'], checked_in: ['Check-in', 'bg-success-container text-on-success-container'], completed: ['Selesai', 'bg-light-surface-container-high'], cancelled: ['Dibatalkan', 'bg-light-error-container text-light-on-error-container'], lewat: ['Belum check-in', 'bg-warning-container text-on-warning-container'] }[st];
         return '<span class="shrink-0 px-2 py-0.5 rounded-full font-label text-label-sm ' + m[1] + '">' + m[0] + '</span>';
       }
 
@@ -633,7 +633,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           if (listF.q && (b.code + ' ' + (b.customer_name || '')).toLowerCase().indexOf(listF.q.toLowerCase()) < 0) return false;
           return true;
         }).slice().sort(function (a, b) { return C.startDate(b) - C.startDate(a); });
-        var F = [['', 'Semua'], ['confirmed', 'Terkonfirmasi'], ['checked_in', 'Sudah check-in'], ['completed', 'Selesai'], ['cancelled', 'Dibatalkan']];
+        var F = [['', 'Semua'], ['pending_payment', 'Menunggu bayar'], ['confirmed', 'Terkonfirmasi'], ['checked_in', 'Sudah check-in'], ['completed', 'Selesai'], ['cancelled', 'Dibatalkan']];
         main.innerHTML =
           '<div class="flex flex-col gap-gutter-md">' +
           '<div class="flex flex-wrap items-center gap-2">' + F.map(function (f) {

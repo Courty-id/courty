@@ -343,6 +343,25 @@
       return remote.then(function (rem) { return rem.concat(localBookings()); });
     });
   }
+  // ---------- Pembayaran PayKita (QRIS) ----------
+  function paykitaEnabled() { return getConfig().then(function (c) { return Number(c.paykita_enabled) === 1; }).catch(function () { return false; }); }
+  // Minta tagihan QRIS ke server (Edge Function); API key PayKita tidak pernah ada di browser.
+  function paykitaOrder(bookingId) {
+    return client().then(function (c) { return c.functions.invoke('paykita-create-order', { body: { booking_id: bookingId } }); }).then(function (r) {
+      if (r.error) {
+        var ctx = r.error.context;
+        return (ctx && ctx.json ? ctx.json() : Promise.resolve(null)).catch(function () { return null; }).then(function (j) {
+          var e = new Error((j && j.message) || 'Tagihan QRIS gagal dibuat. Coba lagi.'); e.code = j && j.error; throw e;
+        });
+      }
+      if (!r.data || !r.data.ok) { var e = new Error((r.data && r.data.message) || 'Tagihan QRIS gagal dibuat.'); e.code = r.data && r.data.error; throw e; }
+      return r.data.data;
+    });
+  }
+  function bookingStatus(id) {
+    return client().then(function (c) { return c.from('bookings').select('id,status,paid_at,payment_expires_at').eq('id', id).maybeSingle(); }).then(function (r) { if (r.error) throw r.error; return r.data; });
+  }
+  function cancelPending(id) { return rpc('cancel_pending_booking', { p_id: id }); }
   function findBooking(id) { return myBookings().then(function (l) { return l.filter(function (b) { return String(b.id) === String(id) || b.code === id; })[0] || null; }); }
   function cancelBooking(b, reason) {
     if (!b.local) return rpc('cancel_booking', { p_id: b.id, p_reason: reason });
@@ -446,8 +465,10 @@
       : 'rekening ' + (b.payment_method === 'va_bca' ? 'BCA' : b.payment_method === 'va_mandiri' ? 'Mandiri' : '') + ' yang dipakai untuk membayar Virtual Account';
   }
 
+  // Booking menunggu pembayaran QRIS (PayKita) yang lewat batas waktu dianggap batal.
+  function paymentExpired(b) { return b.status === 'pending_payment' && b.payment_expires_at && new Date(b.payment_expires_at) <= new Date(); }
   function bookingState(b) {
-    if (b.status === 'cancelled') return 'cancelled';
+    if (b.status === 'cancelled' || paymentExpired(b)) return 'cancelled';
     if (b.status === 'completed' || endDate(b) < new Date()) return 'completed';
     return 'upcoming';
   }
@@ -1078,6 +1099,7 @@
     sportByName: sportByName, sportLabel: sportLabel, rp: rp, dots: dots, moneyInputs: moneyInputs, esc: esc, todayISO: todayISO, fmtDate: fmtDate, slotsLeft: slotsLeft,
     toast: toast, sheet: sheet, getVenue: getVenue, getCourts: getCourts, bookedSlots: bookedSlots, session: session, priceQuote: priceQuote,
     setRemember: setRemember, isMaster: isMaster, getConfig: getConfig, CFG: CFG, venuePromos: venuePromos, getAddons: getAddons, qrPayload: qrPayload, isWeekend: isWeekend, loaderHTML: loaderHTML, loaderBlock: loaderBlock, btnBusy: btnBusy, showLoading: showLoading, hideLoading: hideLoading, remembered: remembered, createBooking: createBooking, normBooking: normBooking, splitStart: splitStart, mountGallery: mountGallery, hourPrice: hourPrice, courtSubtotal: courtSubtotal, courtPriceLabel: courtPriceLabel, isNight: isNight, nightStartOf: nightStartOf, quote: quote, reschedulePolicy: reschedulePolicy, rescheduleBooking: rescheduleBooking, venuePhotos: venuePhotos, venueReviews: venueReviews, submitReview: submitReview, refundDestination: refundDestination, myBookings: myBookings, findBooking: findBooking, cancelBooking: cancelBooking, refundPolicy: refundPolicy, bookingState: bookingState,
+    paykitaEnabled: paykitaEnabled, paykitaOrder: paykitaOrder, bookingStatus: bookingStatus, cancelPending: cancelPending, paymentExpired: paymentExpired,
     startDate: startDate, endDate: endDate, hourLabel: hourLabel, timeRange: timeRange, METHOD_LABEL: METHOD_LABEL, rpc: rpc, addBookingAddons: addBookingAddons, identities: identities, linkGoogle: linkGoogle, unlinkIdentity: unlinkIdentity, authErrorText: authErrorText, checkSlot: checkSlot, slotTakenMessage: slotTakenMessage, addonsFor: addonsFor, addonFits: addonFits, SPORT_NAMES: SPORT_NAMES,
     loadLeaflet: loadLeaflet, makeMap: makeMap, priceMarker: priceMarker, gmapsUrl: gmapsUrl, goBack: goBack, closeNotifications: closeNotifications, closeLayer: closeLayer, openSportsSheet: openSportsSheet, openNotifications: openNotifications, syncBadges: syncBadges
   };

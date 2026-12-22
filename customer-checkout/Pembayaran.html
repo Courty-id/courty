@@ -197,7 +197,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       var C = window.Courty, esc = C.esc, P = new URLSearchParams(location.search);
       var view = document.getElementById('view');
       var V = null, court = null, sess = null, order = null, isFirst = true;
-      var S = { method: 'qris', promo: '', addons: {} }, PROMOS = [], ADDONS = [];
+      var S = { method: 'qris', promo: '', addons: {} }, PROMOS = [], ADDONS = [], PK = false;   // PK: pembayaran QRIS asli lewat PayKita aktif
       document.getElementById('back-btn').onclick = function () { C.goBack('/customer-bookings/BookingSaya.html'); };
 
       function setStep(n) {
@@ -264,7 +264,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                   '<span class="shrink-0 flex items-center gap-1"><button type="button" data-ad="' + a.id + '" data-d="-1" aria-label="Kurangi ' + esc(a.name) + '" class="w-8 h-8 rounded-full border border-light-outline-variant ' + (q ? '' : 'opacity-40') + '">−</button><span class="w-6 text-center font-mono">' + q + '</span><button type="button" data-ad="' + a.id + '" data-d="1" aria-label="Tambah ' + esc(a.name) + '" class="w-8 h-8 rounded-full bg-light-primary text-light-on-primary">+</button></span></div>';
               }).join('') + '</div>') : '') +
             card('<h3 class="font-title text-title-md mb-gutter-sm">Metode pembayaran</h3><div class="flex flex-col gap-2">' +
-              [['qris', 'qr_code_2', 'QRIS', 'Semua e-wallet & m-banking'], ['va_bca', 'account_balance', 'Virtual Account BCA', 'Dicek otomatis'], ['va_mandiri', 'account_balance', 'Virtual Account Mandiri', 'Dicek otomatis']].map(function (m) {
+              (PK ? [['qris', 'qr_code_2', 'QRIS', 'Semua e-wallet & m-banking • terverifikasi otomatis']] : [['qris', 'qr_code_2', 'QRIS', 'Semua e-wallet & m-banking'], ['va_bca', 'account_balance', 'Virtual Account BCA', 'Dicek otomatis'], ['va_mandiri', 'account_balance', 'Virtual Account Mandiri', 'Dicek otomatis']]).map(function (m) {
                 return '<label class="flex items-center gap-gutter-md p-3 rounded-md border cursor-pointer ' + (S.method === m[0] ? 'border-light-primary bg-light-surface-variant/50' : 'border-light-outline-variant') + '">' +
                   '<input type="radio" name="method" value="' + m[0] + '"' + (S.method === m[0] ? ' checked' : '') + ' class="text-light-primary focus:ring-light-primary">' +
                   '<span class="material-symbols-outlined text-light-primary" aria-hidden="true">' + m[1] + '</span><span class="flex-1"><span class="block font-label text-label-lg">' + m[2] + '</span><span class="block font-body text-body-md text-light-on-surface-variant">' + m[3] + '</span></span></label>';
@@ -283,7 +283,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 '<div class="flex justify-between pt-2 mt-1 border-t border-light-outline-variant font-title text-title-lg"><dt>Total</dt><dd class="font-mono text-light-primary">' + C.rp(grand()) + '</dd></div></dl>' +
               '<button type="button" id="pay-btn" class="mt-gutter-md w-full min-h-[48px] rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container">' + (sess ? 'Bayar ' + C.rp(grand()) : 'Masuk untuk membayar ' + C.rp(grand())) + '</button>' +
               '<p class="mt-2 font-body text-label-md text-light-on-surface-variant text-center inline-flex items-start gap-1"><span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">bolt</span>Tanpa antrean: slot jadi milik yang lebih dulu membayar. Ketersediaan dicek ulang sebelum dan saat pembayaran.</p>' +
-              '<p class="mt-2 font-body text-label-md text-light-on-surface-variant text-center">Prototipe: pembayaran disimulasikan, tidak ada uang yang ditarik.</p>') +
+              (PK ? '' : '<p class="mt-2 font-body text-label-md text-light-on-surface-variant text-center">Prototipe: pembayaran disimulasikan, tidak ada uang yang ditarik.</p>')) +
           '</aside></div>';
         view.querySelectorAll('input[name=method]').forEach(function (r) { r.onchange = function () { S.method = r.value; renderSummary(); }; });
         view.querySelectorAll('[data-ad]').forEach(function (b) { b.onclick = function () { var id = b.getAttribute('data-ad'); S.addons[id] = Math.max(0, Math.min(20, (S.addons[id] || 0) + +b.getAttribute('data-d'))); renderSummary(); }; });
@@ -291,8 +291,85 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         document.getElementById('pay-btn').onclick = function () {
           if (!sess) { location.href = '/customer-auth/Auth.html?next=' + encodeURIComponent(location.pathname + location.search); return; }
           var b = this; C.btnBusy(b, true, 'Mengecek ketersediaan lapangan…');
-          ensureFree().then(function (ok) { if (!ok) return; if (quote().error) { S.promo = ''; } renderPay(); }).catch(function () { C.btnBusy(b, false); });
+          ensureFree().then(function (ok) { if (!ok) return; if (quote().error) { S.promo = ''; } if (PK) payReal(b); else renderPay(); }).catch(function () { C.btnBusy(b, false); });
         };
+      }
+
+      // ================= 2a. Bayar QRIS asli (PayKita) =================
+      // Booking dibuat berstatus "menunggu pembayaran" (slot dikunci sementara), lalu server membuat tagihan QRIS.
+      // Status berubah menjadi terkonfirmasi setelah webhook PayKita diterima server — bukan dari browser.
+      var poll = null, tick = null;
+      function stopPay() { clearInterval(poll); clearInterval(tick); poll = tick = null; }
+      function payReal(btn) {
+        C.btnBusy(btn, true, 'Mengunci slot & membuat QRIS…');
+        C.createBooking({ venue: V, court: court, date: order.date, start: order.start, hours: order.hours, method: 'qris', promo: quote().error ? '' : S.promo, promos: PROMOS, addons: chosenAddons() })
+          .then(function (bk) {
+            try { history.replaceState(null, '', location.pathname + '?ticket=' + encodeURIComponent(bk.id)); } catch (e) {}
+            if (bk.status !== 'pending_payment') return C.findBooking(bk.id).then(function (x) { renderTicket(x || bk, true); });
+            renderQris(bk);
+          })
+          .catch(function (e) {
+            var m = (e && e.message) || 'Pembayaran gagal.';
+            if (/SLOT_TAKEN|sudah dibooking/.test(m)) return slotTakenView(takenMsg('booking'));
+            if (/diblokir|maintenance/.test(m)) return slotTakenView(takenMsg('block'));
+            if (e.code === 'LOGIN_REQUIRED') { location.href = '/customer-auth/Auth.html?next=' + encodeURIComponent(location.pathname + location.search); return; }
+            C.btnBusy(btn, false); C.toast(m, 'error');
+          });
+      }
+      function mmss(ms) { var s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+      function expiredView(bk) {
+        stopPay(); setStep(2); document.getElementById('page-title').textContent = 'Waktu pembayaran habis';
+        var again = bk && bk.venue_id ? '/customer-booking/Pesan.html?' + new URLSearchParams({ venue: bk.venue_id, date: bk.play_date, court: bk.court_id }) : '/customer-explore/CariLapangan.html';
+        view.innerHTML = card('<div class="text-center flex flex-col items-center gap-gutter-md py-gutter-md" role="alert">' +
+          '<span class="w-16 h-16 rounded-full bg-warning-container text-on-warning-container flex items-center justify-center"><span class="material-symbols-outlined text-[34px]" aria-hidden="true">timer_off</span></span>' +
+          '<h2 class="font-headline text-title-lg">Waktu pembayaran habis</h2>' +
+          '<p class="font-body text-body-lg">Slot sudah dilepas karena pembayaran belum diterima. Kamu tidak ditagih apa pun.</p>' +
+          '<p class="font-body text-label-md text-light-on-surface-variant">Kalau kamu sudah terlanjur membayar, jangan khawatir: pembayaran tetap tercatat dan tiket otomatis terbit, atau dana dikembalikan bila slotnya sudah diambil pemain lain.</p>' +
+          '<a href="' + again + '" class="w-full min-h-[48px] inline-flex items-center justify-center gap-1 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg">Pesan ulang</a>' +
+          '<a href="/customer-bookings/BookingSaya.html" class="w-full min-h-[44px] inline-flex items-center justify-center rounded-full bg-light-surface-container-low font-label text-label-md">Lihat Booking Saya</a></div>', 'max-w-md mx-auto');
+      }
+      function renderQris(bk) {
+        stopPay(); setStep(2); document.getElementById('page-title').textContent = 'Bayar dengan QRIS';
+        view.innerHTML = card(C.loaderHTML('Membuat kode QRIS'), 'max-w-md mx-auto flex justify-center py-gutter-xl');
+        C.paykitaOrder(bk.id).then(function (d) {
+          if (d.status !== 'pending_payment') return C.findBooking(bk.id).then(function (x) { renderTicket(x || bk, true); });
+          var qr = '';
+          if (window.qrcode && d.qris) { var g = qrcode(0, 'M'); g.addData(d.qris); g.make(); qr = g.createSvgTag({ cellSize: 5, margin: 2, scalable: true }); }
+          var exp = new Date(d.expires_at).getTime();
+          view.innerHTML = card('<div class="flex flex-col items-center text-center gap-gutter-md">' +
+            '<p class="w-full rounded-md bg-success-container text-on-success-container px-3 py-2 font-body text-label-md text-left inline-flex items-start gap-1.5"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">lock_clock</span><span>Slot <b>dikunci untukmu</b> selama <b id="qr-left" class="font-mono">' + mmss(exp - Date.now()) + '</b>. Selesaikan pembayaran sebelum waktunya habis.</span></p>' +
+            (qr ? '<div class="w-64 h-64 p-2 rounded-lg border border-light-outline-variant bg-white [&>svg]:w-full [&>svg]:h-full" role="img" aria-label="Kode QRIS pembayaran">' + qr + '</div>' : '') +
+            '<p class="font-body text-body-md text-light-on-surface-variant">Scan dengan e-wallet atau m-banking apa saja (GoPay, OVO, DANA, ShopeePay, BCA, dll.).</p>' +
+            '<div class="w-full rounded-lg border-2 border-light-primary p-gutter-md"><p class="font-label text-label-md text-light-on-surface-variant">Bayar persis</p>' +
+              '<p class="font-mono text-headline-md text-light-primary tabular-nums">' + C.rp(d.pay_amount) + '</p>' +
+              (Number(d.pay_amount) !== Number(bk.total) ? '<p class="font-body text-label-sm text-light-on-surface-variant">Termasuk ' + C.rp(Number(d.pay_amount) - Number(bk.total)) + ' kode unik agar pembayaranmu terdeteksi otomatis. Jangan dibulatkan.</p>' : '') + '</div>' +
+            '<p class="inline-flex items-center gap-2 font-label text-label-md text-light-on-surface-variant" aria-live="polite"><span class="w-2 h-2 rounded-full bg-success animate-pulse"></span><span id="qr-status">Menunggu pembayaran… halaman ini akan berpindah otomatis.</span></p>' +
+            (d.checkout_url ? '<a href="' + esc(d.checkout_url) + '" target="_blank" rel="noopener" class="w-full min-h-[44px] inline-flex items-center justify-center gap-1 rounded-full border border-light-outline-variant font-label text-label-md"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">open_in_new</span>Buka halaman pembayaran</a>' : '') +
+            '<button type="button" id="qr-cancel" class="w-full min-h-[44px] rounded-full text-light-error font-label text-label-md">Batalkan pesanan</button></div>', 'max-w-md mx-auto');
+          tick = setInterval(function () { var el = document.getElementById('qr-left'); if (!el) return stopPay(); var left = exp - Date.now(); el.textContent = mmss(left); if (left <= 0) check(true); }, 1000);
+          function check(final) {
+            C.bookingStatus(bk.id).then(function (x) {
+              if (!x) return;
+              if (x.status === 'confirmed' || x.status === 'checked_in' || x.status === 'completed') { stopPay(); return C.findBooking(bk.id).then(function (f) { renderTicket(f || bk, true); }); }
+              if (x.status === 'cancelled' || (final && x.status === 'pending_payment' && new Date(x.payment_expires_at) <= new Date())) expiredView(bk);
+            }).catch(function () {});
+          }
+          poll = setInterval(function () { if (!document.hidden) check(false); }, 4000);
+          document.addEventListener('visibilitychange', function () { if (!document.hidden && poll) check(false); });
+          document.getElementById('qr-cancel').onclick = function () {
+            if (!confirm('Batalkan pesanan ini? Slot akan dilepas. Jangan batalkan bila kamu sudah membayar.')) return;
+            var b2 = this; C.btnBusy(b2, true, 'Membatalkan…');
+            C.cancelPending(bk.id).then(function () { stopPay(); C.toast('Pesanan dibatalkan'); location.href = '/customer-booking/Pesan.html?' + new URLSearchParams({ venue: bk.venue_id, date: bk.play_date, court: bk.court_id }); })
+              .catch(function (e) { C.btnBusy(b2, false); C.toast(e.message || 'Gagal membatalkan', 'error'); check(false); });
+          };
+        }).catch(function (e) {
+          if (e.code === 'expired') return expiredView(bk);
+          view.innerHTML = card('<div class="text-center flex flex-col items-center gap-gutter-md py-gutter-md" role="alert"><span class="material-symbols-outlined text-[40px] text-light-error" aria-hidden="true">error</span>' +
+            '<p class="font-title text-title-lg">' + esc(e.message || 'Tagihan QRIS gagal dibuat.') + '</p>' +
+            '<p class="font-body text-body-md text-light-on-surface-variant">Slot tetap dikunci untukmu sampai batas waktu. Coba lagi sebentar lagi.</p>' +
+            '<button type="button" id="qr-retry" class="w-full min-h-[48px] rounded-full bg-light-primary text-light-on-primary font-label text-label-lg">Coba lagi</button></div>', 'max-w-md mx-auto');
+          document.getElementById('qr-retry').onclick = function () { renderQris(bk); };
+        });
       }
 
       // ================= 2. Bayar (simulasi) =================
@@ -428,13 +505,18 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       if (P.get('ticket') || P.get('mode') === 'ticket') {
         var id = P.get('ticket');
         (id ? C.findBooking(id) : C.myBookings().then(function (l) { return l.filter(function (b) { return C.bookingState(b) === 'upcoming'; }).sort(function (a, b) { return C.startDate(a) - C.startDate(b); })[0]; }))
-          .then(function (b) { if (!b) return errorView(id ? 'Tiket tidak ditemukan.' : 'Belum ada booking mendatang.', '/customer-bookings/BookingSaya.html'); renderTicket(b, false); });
+          .then(function (b) {
+            if (!b) return errorView(id ? 'Tiket tidak ditemukan.' : 'Belum ada booking mendatang.', '/customer-bookings/BookingSaya.html');
+            if (b.status === 'pending_payment') return C.paymentExpired(b) ? expiredView(b) : renderQris(b);
+            renderTicket(b, false);
+          });
         return;
       }
       order = { venue: P.get('venue'), court: P.get('court'), date: P.get('date'), start: Math.round(parseFloat(P.get('start')) * 2) / 2, hours: parseInt(P.get('hours') || '1', 10) };
       if (!order.venue || !order.court || !order.date || isNaN(order.start)) return errorView('Pilih venue, lapangan, dan jam dulu.');
       Promise.all([C.getVenue(order.venue), C.getCourts(order.venue), C.session(), C.myBookings().catch(function () { return []; }), C.venuePromos(order.venue), C.getAddons(order.venue), C.getConfig()]).then(function (r) {
         PROMOS = r[4] || []; ADDONS = r[5] || [];
+        PK = Number((r[6] || {}).paykita_enabled) === 1; if (PK) S.method = 'qris';
         V = r[0]; court = (r[1] || []).filter(function (c) { return String(c.id) === String(order.court); })[0]; sess = r[2];
         isFirst = !r[3].some(function (b) { return b.status !== 'cancelled'; });
         if (!V || !court) return errorView('Venue atau lapangan tidak ditemukan.');
