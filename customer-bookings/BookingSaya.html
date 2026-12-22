@@ -219,13 +219,32 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           : st === 'cancelled' ? '<span class="px-2.5 py-0.5 rounded-full bg-light-error-container text-light-on-error-container font-label text-label-sm">Dibatalkan</span>'
           : st === 'completed' ? '<span class="px-2.5 py-0.5 rounded-full bg-light-surface-container-high font-label text-label-sm">Selesai</span>'
           : '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm"><span class="material-symbols-outlined text-[14px]" aria-hidden="true">check_circle</span>Terkonfirmasi</span>';
-        var actions = unpaid
-          ? '<button type="button" data-cancel-pending="' + esc(b.id) + '" class="min-h-[40px] px-3 rounded-full text-light-error font-label text-label-md hover:bg-light-error-container">Batalkan</button><a href="/customer-checkout/Pembayaran.html?ticket=' + encodeURIComponent(b.id) + '" class="min-h-[40px] px-5 inline-flex items-center gap-1 rounded-full bg-light-primary text-light-on-primary font-label text-label-md"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">qr_code_2</span>Bayar sekarang</a>'
-          : st === 'upcoming'
-          ? '<button type="button" data-cancel="' + esc(b.id) + '" class="min-h-[40px] px-3 rounded-full text-light-error font-label text-label-md hover:bg-light-error-container">Batalkan</button><button type="button" data-addon="' + esc(b.id) + '" class="min-h-[40px] px-3 rounded-full border border-light-primary text-light-primary font-label text-label-md hover:bg-light-surface-variant inline-flex items-center gap-1"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_shopping_cart</span>Add-on</button><button type="button" data-resched="' + esc(b.id) + '" class="min-h-[40px] px-4 rounded-full bg-light-surface-container-low font-label text-label-md hover:bg-light-surface-variant">Ubah jadwal</button><a href="/customer-checkout/Pembayaran.html?ticket=' + encodeURIComponent(b.id) + '" class="min-h-[40px] px-5 inline-flex items-center rounded-full bg-light-primary text-light-on-primary font-label text-label-md">Tiket QR</a>'
-          : st === 'completed'
-          ? '<button type="button" data-review="' + esc(b.id) + '" class="min-h-[40px] px-4 rounded-full bg-light-surface-container-low font-label text-label-md">' + (reviewed(b) ? 'Ulasan terkirim ✓' : 'Beri ulasan') + '</button><a href="/customer-venue/DetailVenue.html?venue=' + encodeURIComponent(b.venue_id) + '" class="min-h-[40px] px-5 inline-flex items-center rounded-full bg-light-primary text-light-on-primary font-label text-label-md">Pesan lagi</a>'
-          : '<a href="/customer-checkout/Pembayaran.html?ticket=' + encodeURIComponent(b.id) + '" class="min-h-[40px] px-4 inline-flex items-center rounded-full bg-light-surface-container-low font-label text-label-md">Detail</a><a href="/customer-venue/DetailVenue.html?venue=' + encodeURIComponent(b.venue_id) + '" class="min-h-[40px] px-5 inline-flex items-center rounded-full bg-light-primary text-light-on-primary font-label text-label-md">Pesan lagi</a>';
+        // Tombol aksi: grid dua kolom sama lebar; "Batalkan" tombol penuh terpisah di paling bawah.
+        var B = 'min-h-[44px] w-full px-3 inline-flex items-center justify-center gap-1 rounded-full font-label text-label-md text-center';
+        function ic(n) { return '<span class="material-symbols-outlined text-[18px]" aria-hidden="true">' + n + '</span>'; }
+        var qr = '/customer-checkout/Pembayaran.html?ticket=' + encodeURIComponent(b.id), again = '/customer-venue/DetailVenue.html?venue=' + encodeURIComponent(b.venue_id);
+        var issue = !b.local && !b.dispute_status ? '<button type="button" data-issue="' + esc(b.id) + '" class="' + B + ' bg-light-surface-container-low text-light-on-surface-variant">' + ic('report') + 'Laporkan</button>' : '';
+        var grid = [], cancelBtn = '';
+        if (unpaid) {
+          grid = ['<a href="' + qr + '" class="' + B + ' col-span-2 bg-light-primary text-light-on-primary">' + ic('qr_code_2') + 'Bayar sekarang</a>'];
+          cancelBtn = '<button type="button" data-cancel-pending="' + esc(b.id) + '" class="' + B + ' border border-light-error text-light-error">' + ic('close') + 'Batalkan pesanan</button>';
+        } else if (st === 'upcoming') {
+          grid = ['<a href="' + qr + '" class="' + B + ' col-span-2 bg-light-primary text-light-on-primary">' + ic('qr_code_2') + 'Tiket QR</a>',
+            '<button type="button" data-resched="' + esc(b.id) + '" class="' + B + ' bg-light-surface-container-low">' + ic('event_repeat') + 'Ubah jadwal</button>',
+            '<button type="button" data-addon="' + esc(b.id) + '" class="' + B + ' border border-light-primary text-light-primary">' + ic('add_shopping_cart') + 'Add-on</button>'];
+          if (issue) grid.push(issue.replace(B, B + ' col-span-2'));
+          cancelBtn = '<button type="button" data-cancel="' + esc(b.id) + '" class="' + B + ' border border-light-error text-light-error">' + ic('event_busy') + 'Batalkan booking</button>';
+        } else if (st === 'completed') {
+          grid = ['<button type="button" data-review="' + esc(b.id) + '" class="' + B + ' bg-light-surface-container-low">' + ic('star') + (reviewed(b) ? 'Ulasan terkirim ✓' : 'Beri ulasan') + '</button>',
+            '<a href="' + again + '" class="' + B + ' bg-light-primary text-light-on-primary">' + ic('replay') + 'Pesan lagi</a>'];
+          if (issue) grid.push(issue.replace(B, B + ' col-span-2'));
+        } else {
+          grid = ['<a href="' + qr + '" class="' + B + ' bg-light-surface-container-low">' + ic('receipt_long') + 'Detail</a>', '<a href="' + again + '" class="' + B + ' bg-light-primary text-light-on-primary">' + ic('replay') + 'Pesan lagi</a>'];
+          if (issue) grid.push(issue.replace(B, B + ' col-span-2'));
+        }
+        var footer = '<div class="mt-auto flex flex-col gap-gutter-sm px-gutter-lg py-gutter-md border-t border-light-outline-variant">' +
+          '<div class="flex items-baseline justify-between gap-2"><span class="font-label text-label-md text-light-on-surface-variant">' + (unpaid ? 'Total tagihan' : 'Total dibayar') + '</span><span class="font-mono text-mono-md text-light-primary">' + C.rp(b.total) + '</span></div>' +
+          '<div class="grid grid-cols-2 gap-2">' + grid.join('') + '</div>' + cancelBtn + '</div>';
         var autoCancel = st === 'cancelled' && (b.status === 'pending_payment' || b.cancelled_by === 'system') && !(b.refund_amount > 0);
         var refund = autoCancel ? '<div class="rounded-md bg-light-surface-container-low p-3 font-body text-body-md">Dibatalkan otomatis: pembayaran tidak diselesaikan sebelum batas waktu. Tidak ada dana yang ditarik.</div>'
           : st === 'cancelled' ? '<div class="rounded-md bg-light-surface-container-low p-3 font-body text-body-md"><p><span class="text-light-on-surface-variant">Alasan:</span> ' + esc(b.cancel_reason || '-') + (b.cancelled_by === 'venue' ? ' <span class="text-light-on-surface-variant">(dibatalkan venue)</span>' : '') + '</p>' +
@@ -243,7 +262,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           ((b.addons || []).length ? '<div class="px-gutter-lg pb-gutter-md"><div class="rounded-md bg-light-surface-container-low px-3 py-2 font-body text-body-md flex items-start gap-2"><span class="material-symbols-outlined text-[18px] text-light-primary mt-0.5" aria-hidden="true">local_mall</span><span class="min-w-0"><span class="font-label text-label-md">Add-on:</span> ' + b.addons.map(function (a) { return esc(a.name) + ' ×' + a.qty; }).join(', ') + ' <span class="font-mono text-mono-sm text-light-primary">(' + C.rp(b.addons_total || 0) + ')</span></span></div></div>' : '') +
           (refund ? '<div class="px-gutter-lg pb-gutter-md">' + refund + '</div>' : '') +
           (b.dispute_status ? '<div class="px-gutter-lg pb-gutter-md"><div class="rounded-md p-3 font-body text-body-md ' + (b.dispute_status === 'open' ? 'bg-warning-container text-on-warning-container' : 'bg-success-container text-on-success-container') + '"><p class="font-label text-label-md">' + (b.dispute_status === 'open' ? 'Laporan sedang ditinjau Admin Courty' : 'Laporan selesai ditangani') + '</p><p>' + esc(b.dispute || '') + '</p>' + (b.dispute_note ? '<p class="mt-1"><b>Tanggapan:</b> ' + esc(b.dispute_note) + '</p>' : '') + '</div></div>' : '') +
-          '<div class="mt-auto flex items-center justify-between gap-2 px-gutter-lg py-gutter-md border-t border-light-outline-variant"><span class="font-mono text-mono-md text-light-primary">' + C.rp(b.total) + '</span><div class="flex flex-wrap justify-end gap-2">' + actions + (!b.local && !b.dispute_status ? '<button type="button" data-issue="' + esc(b.id) + '" title="Laporkan masalah booking ini" class="min-h-[40px] px-3 rounded-full text-light-on-surface-variant font-label text-label-md hover:bg-light-surface-container-low inline-flex items-center gap-1"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">report</span><span class="hidden sm:inline">Laporkan</span></button>' : '') + '</div></div></article>';
+          footer + '</article>';
       }
       function reviewed(b) { try { return (JSON.parse(localStorage.getItem('courty.reviews') || '{}'))[b.id]; } catch (e) { return false; } }
 
@@ -390,8 +409,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       function openReschedule(b) {
         if (!b) return;
         var pol = C.reschedulePolicy(b), v = b.venues || {};
-        var st = { step: 1, date: b.play_date, court: null, start: null, courts: [], taken: [], agree: false, venue: null };
-        C.getVenue(b.venue_id).then(function (vv) { st.venue = vv; });
+        var st = { step: 1, date: b.play_date, court: null, start: null, courts: [], taken: [], agree: false, venue: null, hours: b.hours };
+        // Mitra bisa mengizinkan penambahan durasi saat reschedule (tidak pernah pengurangan).
+        function canExtend() { return !!(st.venue && st.venue.reschedule_extend) && b.hours < 4; }
+        C.getVenue(b.venue_id).then(function (vv) { st.venue = vv; if (st.step === 1) draw(); });
         var w = C.sheet('Ubah Jadwal (Reschedule)', '<div data-rbody></div>', { wide: true });
         var body = w.querySelector('[data-rbody]');
         var minD = C.todayISO(0), maxD = pol.maxDate;
@@ -403,11 +424,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         }
         function own(t) { return st.date === b.play_date && String(t.court_id) === String(b.court_id) && t.start_hour === b.start_hour && t.hours === b.hours; }
         function free(court, h) {
-          if (st.taken.some(function (t) { return !own(t) && String(t.court_id) === String(court.id) && h < t.start_hour + t.hours && t.start_hour < h + b.hours; })) return false;
+          if (st.taken.some(function (t) { return !own(t) && String(t.court_id) === String(court.id) && h < t.start_hour + t.hours && t.start_hour < h + st.hours; })) return false;
           return C.startDate({ play_date: st.date, start_hour: h }) > new Date(Date.now() + 3600000);
         }
         function load() { return C.bookedSlots(b.venue_id, st.date).then(function (t) { st.taken = t; draw(); }); }
-        function quote() { var diff = st.court && st.start != null ? Math.max(0, C.courtSubtotal(st.court, st.venue, st.start, b.hours, st.date) - b.subtotal) : 0; return { fee: pol.fee, diff: diff, extra: pol.fee + diff }; }
+        function quote() { var diff = st.court && st.start != null ? Math.max(0, C.courtSubtotal(st.court, st.venue, st.start, st.hours, st.date) - b.subtotal) : 0; return { fee: pol.fee, diff: diff, extra: pol.fee + diff }; }
         function draw() {
           if (!pol.allowed) {
             body.innerHTML = '<div class="flex flex-col items-center text-center gap-gutter-md"><span class="material-symbols-outlined text-[40px] text-light-error" aria-hidden="true">event_busy</span><p class="font-title text-title-lg">Tidak bisa diubah</p><p class="font-body text-body-md text-light-on-surface-variant">' + esc(pol.reason) + '</p><button type="button" data-close class="w-full min-h-[48px] rounded-full bg-light-primary text-light-on-primary font-label text-label-lg">Tutup</button></div>';
@@ -418,7 +439,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             body.innerHTML = stepper() +
               '<div class="rounded-md border border-light-outline-variant p-gutter-md font-body text-body-md"><p class="font-label text-label-lg">' + esc(v.name || '') + ' • ' + esc(b.code) + '</p><p class="text-light-on-surface-variant">Jadwal sekarang: ' + dateShort(b.play_date) + ' • ' + C.timeRange(b) + ' • ' + esc((b.courts || {}).name || '') + '</p></div>' +
               '<ul class="flex flex-col gap-2 font-body text-body-md">' +
-                '<li class="flex gap-2"><span class="material-symbols-outlined text-light-primary" aria-hidden="true">counter_1</span>Reschedule hanya bisa <b>1 kali</b> per booking, di venue yang sama dengan durasi yang sama (' + b.hours + ' jam).</li>' +
+                '<li class="flex gap-2"><span class="material-symbols-outlined text-light-primary" aria-hidden="true">counter_1</span>Reschedule hanya bisa <b>1 kali</b> per booking, di venue yang sama. ' + (canExtend() ? 'Durasi <b>boleh ditambah</b> (maks. 4 jam) tapi <b>tidak bisa dikurangi</b> dari ' + b.hours + ' jam; jam tambahan dibayar sesuai tarif.' : 'Durasinya tetap ' + b.hours + ' jam.') + '</li>' +
                 '<li class="flex gap-2"><span class="material-symbols-outlined text-light-primary" aria-hidden="true">schedule</span>≥ 24 jam sebelum main: <b>gratis</b>. 6–24 jam: biaya <b>Rp 10.000</b>. Kurang dari 6 jam: tidak bisa reschedule.</li>' +
                 '<li class="flex gap-2"><span class="material-symbols-outlined text-light-primary" aria-hidden="true">date_range</span>Jadwal baru maksimal 30 hari dari jadwal awal (sampai ' + dateShort(maxD) + ').</li>' +
                 '<li class="flex gap-2"><span class="material-symbols-outlined text-light-primary" aria-hidden="true">payments</span>Pindah ke lapangan yang lebih mahal: bayar selisihnya. Lebih murah: selisih tidak dikembalikan.</li>' +
@@ -430,7 +451,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             function dim(y, m) { return new Date(y, m, 0).getDate(); }
             var dayOpts = ''; for (var d = 1; d <= dim(p[0], p[1]); d++) { var iso = p[0] + '-' + String(p[1]).padStart(2, '0') + '-' + String(d).padStart(2, '0'); dayOpts += '<option value="' + d + '"' + (d === p[2] ? ' selected' : '') + (iso < minD || iso > maxD ? ' disabled' : '') + '>' + d + '</option>'; }
             var monOpts = MONTHS.map(function (n, i) { var first = p[0] + '-' + String(i + 1).padStart(2, '0') + '-01', last = p[0] + '-' + String(i + 1).padStart(2, '0') + '-' + dim(p[0], i + 1); return '<option value="' + (i + 1) + '"' + (i + 1 === p[1] ? ' selected' : '') + (last < minD || first > maxD ? ' disabled' : '') + '>' + n + '</option>'; }).join('');
-            var hrs = []; for (var h = 6; h + b.hours <= 24; h += 0.5) hrs.push(h);
+            var hrs = []; for (var h = 6; h + st.hours <= 24; h += 0.5) hrs.push(h);
+            var durBox = canExtend() ? '<div><p class="font-label text-label-lg mb-1">Durasi</p><div class="flex flex-wrap gap-2">' + [1, 2, 3, 4].filter(function (n) { return n >= b.hours; }).map(function (n) {
+                return '<button type="button" data-hours="' + n + '" aria-pressed="' + (st.hours === n) + '" class="min-h-[40px] px-4 rounded-full border font-label text-label-md ' + (st.hours === n ? 'bg-light-primary text-light-on-primary border-light-primary' : 'border-light-outline-variant') + '">' + n + ' jam' + (n === b.hours ? ' (sekarang)' : ' (+' + (n - b.hours) + ')') + '</button>';
+              }).join('') + '</div><p class="mt-1 font-body text-label-md text-light-on-surface-variant">Durasi hanya bisa ditambah, tidak bisa dikurangi.</p></div>' : '';
             body.innerHTML = stepper() +
               '<div class="grid lg:grid-cols-2 gap-gutter-lg"><div class="flex flex-col gap-gutter-md">' +
                 '<div><p class="font-label text-label-lg mb-1">Tanggal baru</p><div class="grid grid-cols-[1fr_1.4fr_1.1fr] gap-2">' +
@@ -438,11 +462,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                   '<select data-dm class="min-h-[44px] rounded border-light-outline-variant">' + monOpts + '</select>' +
                   '<select data-dy class="min-h-[44px] rounded border-light-outline-variant">' + [y0, y0 + 1].map(function (y) { return '<option' + (y === p[0] ? ' selected' : '') + '>' + y + '</option>'; }).join('') + '</select></div>' +
                   '<p class="mt-1 font-body text-body-md text-light-on-surface-variant">' + new Date(st.date + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + '</p></div>' +
-                '<div><p class="font-label text-label-lg mb-1">Lapangan</p><div class="grid grid-cols-2 gap-2">' + st.courts.map(function (c) {
+                durBox + '<div><p class="font-label text-label-lg mb-1">Lapangan</p><div class="grid grid-cols-2 gap-2">' + st.courts.map(function (c) {
                   var on = st.court && String(st.court.id) === String(c.id);
                   return '<button type="button" data-c="' + esc(c.id) + '" class="text-left p-2.5 rounded-md border ' + (on ? 'border-light-primary bg-light-surface-variant ring-1 ring-light-primary' : 'border-light-outline-variant') + '"><span class="block font-label text-label-lg">' + esc(c.name) + '</span><span class="block font-mono text-mono-sm text-light-primary">' + C.rp(c.price_per_hour) + '/jam</span></button>';
                 }).join('') + '</div></div></div>' +
-              '<div><p class="font-label text-label-lg mb-1">Jam mulai (' + b.hours + ' jam)</p><div class="grid grid-cols-4 gap-2">' + hrs.map(function (h) {
+              '<div><p class="font-label text-label-lg mb-1">Jam mulai (' + st.hours + ' jam)</p><div class="grid grid-cols-4 gap-2">' + hrs.map(function (h) {
                   var ok = st.court && free(st.court, h), on = st.start === h;
                   return '<button type="button" data-h="' + h + '"' + (ok ? '' : ' disabled') + ' class="min-h-[40px] rounded-md font-mono text-mono-sm border ' + (on ? 'bg-light-primary text-light-on-primary border-light-primary' : ok ? 'border-light-outline-variant hover:border-light-primary' : 'bg-light-surface-container-high text-light-on-surface-variant/50 border-transparent cursor-not-allowed') + '">' + C.hourLabel(h) + '</button>';
                 }).join('') + '</div></div></div>' +
@@ -456,14 +480,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             ['[data-dd]', '[data-dm]', '[data-dy]'].forEach(function (k) { body.querySelector(k).onchange = setDate; });
             body.querySelectorAll('[data-c]').forEach(function (x) { x.onclick = function () { st.court = st.courts.filter(function (c) { return String(c.id) === x.getAttribute('data-c'); })[0]; st.start = null; draw(); }; });
             body.querySelectorAll('[data-h]:not([disabled])').forEach(function (x) { x.onclick = function () { st.start = parseFloat(x.getAttribute('data-h')); draw(); }; });
+            body.querySelectorAll('[data-hours]').forEach(function (x) { x.onclick = function () { st.hours = Math.max(b.hours, +x.getAttribute('data-hours')); if (st.start != null && (st.start + st.hours > 24 || !free(st.court, st.start))) st.start = null; draw(); }; });
           } else if (st.step === 3) {
             body.innerHTML = stepper() +
               '<div class="grid sm:grid-cols-2 gap-gutter-sm font-body text-body-md">' +
                 '<div class="rounded-md border border-light-outline-variant p-gutter-md"><p class="font-label text-label-sm text-light-on-surface-variant">Jadwal lama</p><p class="line-through text-light-on-surface-variant">' + dateShort(b.play_date) + ' • ' + C.timeRange(b) + '</p><p class="text-light-on-surface-variant">' + esc((b.courts || {}).name || '') + '</p></div>' +
-                '<div class="rounded-md border border-light-primary bg-light-surface-variant/40 p-gutter-md"><p class="font-label text-label-sm text-light-primary">Jadwal baru</p><p class="font-label text-label-lg">' + dateShort(st.date) + ' • ' + C.hourLabel(st.start) + '–' + C.hourLabel(st.start + b.hours) + ' WIB</p><p>' + esc(st.court.name) + '</p></div></div>' +
+                '<div class="rounded-md border border-light-primary bg-light-surface-variant/40 p-gutter-md"><p class="font-label text-label-sm text-light-primary">Jadwal baru</p><p class="font-label text-label-lg">' + dateShort(st.date) + ' • ' + C.hourLabel(st.start) + '–' + C.hourLabel(st.start + st.hours) + ' WIB' + (st.hours > b.hours ? ' (' + st.hours + ' jam, +' + (st.hours - b.hours) + ')' : '') + '</p><p>' + esc(st.court.name) + '</p></div></div>' +
               '<div class="rounded-md bg-light-surface-container-low p-gutter-md flex flex-col gap-1 font-body text-body-md">' +
                 '<div class="flex justify-between"><span class="text-light-on-surface-variant">Biaya reschedule</span><span class="font-mono">' + (q.fee ? C.rp(q.fee) : 'Gratis') + '</span></div>' +
-                '<div class="flex justify-between"><span class="text-light-on-surface-variant">Selisih harga lapangan</span><span class="font-mono">' + C.rp(q.diff) + '</span></div>' +
+                '<div class="flex justify-between"><span class="text-light-on-surface-variant">' + (st.hours > b.hours ? 'Jam tambahan & selisih harga' : 'Selisih harga lapangan') + '</span><span class="font-mono">' + C.rp(q.diff) + '</span></div>' +
                 '<div class="flex justify-between pt-1 border-t border-light-outline-variant font-title text-title-md"><span>Yang perlu dibayar</span><span class="font-mono text-light-primary">' + C.rp(q.extra) + '</span></div>' +
                 (q.extra ? '<p class="text-label-md text-light-on-surface-variant">Dibayar dengan ' + (C.METHOD_LABEL[b.payment_method] || 'metode yang sama') + ' seperti booking awal (simulasi).</p>' : '') + '</div>' +
               '<label class="flex items-start gap-2 font-body text-body-md cursor-pointer"><input type="checkbox" data-agree' + (st.agree ? ' checked' : '') + ' class="mt-1 rounded text-light-primary focus:ring-light-primary"><span>Saya mengerti jadwal hanya bisa diubah 1 kali, dan slot lama akan dilepas untuk pemain lain.</span></label>' +
@@ -473,12 +498,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             var cf = body.querySelector('[data-confirm]');
             cf.onclick = function () {
               C.btnBusy(cf, true, 'Memproses…');
-              C.rescheduleBooking(b, st.court, st.date, st.start).then(function (res) { st.result = res; st.step = 4; draw(); loadAll(); })
+              C.rescheduleBooking(b, st.court, st.date, st.start, st.hours).then(function (res) { st.result = res; st.step = 4; draw(); loadAll(); })
                 .catch(function (e) { var er = body.querySelector('[data-err]'); er.textContent = e.message; er.classList.remove('hidden'); C.btnBusy(cf, false); });
             };
           } else {
             body.innerHTML = '<div class="flex flex-col items-center text-center gap-gutter-md"><span class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-success-container text-success"><span class="material-symbols-outlined text-[32px]" aria-hidden="true">event_available</span></span>' +
-              '<p class="font-title text-title-lg">Jadwal berhasil diubah</p><p class="font-body text-body-md text-light-on-surface-variant">Jadwal baru: <b>' + dateShort(st.date) + ' • ' + C.hourLabel(st.start) + '–' + C.hourLabel(st.start + b.hours) + ' WIB</b> di ' + esc(st.court.name) + '. Tiket QR sudah diperbarui.</p>' +
+              '<p class="font-title text-title-lg">Jadwal berhasil diubah</p><p class="font-body text-body-md text-light-on-surface-variant">Jadwal baru: <b>' + dateShort(st.date) + ' • ' + C.hourLabel(st.start) + '–' + C.hourLabel(st.start + st.hours) + ' WIB</b> di ' + esc(st.court.name) + '. Tiket QR sudah diperbarui.</p>' +
               '<a href="/customer-checkout/Pembayaran.html?ticket=' + encodeURIComponent(b.id) + '" class="w-full min-h-[48px] inline-flex items-center justify-center rounded-full bg-light-primary text-light-on-primary font-label text-label-lg">Lihat tiket baru</a>' +
               '<button type="button" data-close class="w-full min-h-[44px] rounded-full bg-light-surface-container-low font-label text-label-md">Tutup</button></div>';
           }

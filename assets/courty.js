@@ -153,7 +153,7 @@
         return { id: x.id, name: x.name, area: x.area, region: x.region || '', distance: Number(x.distance_km), price: x.price_per_hour,
           rating: Number(x.rating), reviews: x.review_count || 0, sport: bySlug[x.sport_slug] || x.sport_slug, env: x.environment,
           img: x.image_url, courts: x.court_count || 1, open: x.open_hours || '', facilities: x.facilities || [],
-          lat: x.lat, lng: x.lng, address: x.address || x.area, description: x.description || '', nightStart: x.night_start == null ? 18 : x.night_start, layout: x.layout || null, sport_slug: x.sport_slug };
+          lat: x.lat, lng: x.lng, address: x.address || x.area, description: x.description || '', nightStart: x.night_start == null ? 18 : x.night_start, layout: x.layout || null, sport_slug: x.sport_slug, reschedule_extend: !!x.reschedule_extend };
       });
     }).catch(function () { return FALLBACK_VENUES; });
     return venuesPromise;
@@ -379,17 +379,19 @@
     if (hrs < 6) return { allowed: false, reason: hrs > 0 ? 'Reschedule ditutup 6 jam sebelum jadwal main.' : 'Jadwal main sudah lewat.' };
     return { allowed: true, fee: hrs >= 24 ? 0 : RESCHEDULE_FEE, hrs: hrs, maxDate: (function () { var d = new Date(b.play_date + 'T00:00:00'); d.setDate(d.getDate() + 30); return d.toISOString().slice(0, 10); })() };
   }
-  function rescheduleBooking(b, court, dateISO, start) {
-    if (!b.local) { var ss = splitStart(start); return rpc('reschedule_booking', { p_id: b.id, p_court: Number(court.id), p_date: dateISO, p_start: ss.hour, p_minute: ss.minute }).then(normBooking); }
+  // hours: durasi baru (hanya boleh sama atau lebih panjang; server yang menegakkan aturannya).
+  function rescheduleBooking(b, court, dateISO, start, hours) {
+    hours = Math.max(b.hours, hours || b.hours);
+    if (!b.local) { var ss = splitStart(start); return rpc('reschedule_booking', { p_id: b.id, p_court: Number(court.id), p_date: dateISO, p_start: ss.hour, p_minute: ss.minute, p_hours: hours }).then(normBooking); }
     var pol = reschedulePolicy(b); if (!pol.allowed) return Promise.reject(new Error(pol.reason));
     return Promise.all([bookedSlots(b.venue_id, dateISO), getVenue(b.venue_id)]).then(function (rr) {
       var taken = rr[0], venue = rr[1];
       var clash = taken.some(function (t) { return !(dateISO === b.play_date && String(t.court_id) === String(b.court_id) && t.start_hour === b.start_hour) && String(t.court_id) === String(court.id) && start < t.start_hour + t.hours && t.start_hour < start + b.hours; });
       if (clash) throw new Error('Slot baru sudah terisi. Pilih jam atau lapangan lain.');
       var list = localBookings(), x = list.filter(function (y) { return y.id === b.id; })[0];
-      var newSub = courtSubtotal(court, venue, start, x.hours, dateISO), diff = Math.max(0, newSub - x.subtotal);
+      var newSub = courtSubtotal(court, venue, start, hours, dateISO), diff = Math.max(0, newSub - x.subtotal);
       Object.assign(x, { rescheduled_from: { court_id: x.court_id, play_date: x.play_date, start_hour: x.start_hour, court_name: (x.courts || {}).name }, court_id: court.id, play_date: dateISO, start_hour: start,
-        price_per_hour: Math.max(x.price_per_hour, Math.round(newSub / x.hours)), reschedule_count: 1, reschedule_fee: pol.fee, extra_paid: diff, total: x.total + pol.fee + diff, rescheduled_at: new Date().toISOString(),
+        hours: hours, price_per_hour: Math.max(x.price_per_hour, Math.round(newSub / hours)), reschedule_count: 1, reschedule_fee: pol.fee, extra_paid: diff, total: x.total + pol.fee + diff, rescheduled_at: new Date().toISOString(),
         courts: { name: court.name, position_note: court.position_note } });
       saveLocal(list); return x;
     });
@@ -836,6 +838,26 @@
     '.courty-pin{display:inline-block;transform:translate(-50%,-100%);white-space:nowrap;padding:4px 10px;border-radius:9999px;background:rgb(var(--c-light-surface-container-lowest,255 255 255));color:rgb(var(--c-light-on-surface,24 29 26));border:1px solid rgb(var(--c-light-outline-variant,190 201 193));font:600 12px/1.4 "Source Code Pro",monospace;box-shadow:0 2px 6px rgba(0,0,0,.18);cursor:pointer}' +
     '.courty-pin.is-active{background:rgb(var(--c-light-primary,0 81 55));color:rgb(var(--c-light-on-primary,255 255 255));border-color:rgb(var(--c-light-on-primary,255 255 255));z-index:2}' +
     '.leaflet-container{font-family:"Instrument Sans",sans-serif;z-index:0}' +
+    // Dropdown Courty: daftar pilihan bergaya Courty menggantikan daftar bawaan sistem (lihat mountSelects).
+    '.cs-back{position:fixed;inset:0;z-index:96;background:rgb(0 0 0 / .4);opacity:0;transition:opacity 180ms}.cs-back.is-on{opacity:1}' +
+    '.cs-pop{position:fixed;z-index:97;display:flex;flex-direction:column;background:rgb(var(--c-light-surface-container-lowest,255 255 255));color:rgb(var(--c-light-on-surface,24 29 26));border:1px solid rgb(var(--c-light-outline-variant,190 201 193));box-shadow:0 12px 32px rgb(0 0 0 / .18);opacity:0;transition:opacity 160ms,transform 200ms cubic-bezier(.2,0,0,1)}' +
+    '.cs-pop.is-on{opacity:1;transform:none}' +
+    '.cs-pop.cs-sheet{left:0;right:0;bottom:0;max-height:min(72vh,560px);border-radius:24px 24px 0 0;transform:translateY(24px);padding-bottom:env(safe-area-inset-bottom)}' +
+    '.cs-pop.cs-drop{border-radius:16px;max-height:340px;transform:translateY(-6px)}' +
+    '.cs-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 16px 8px;font:700 16px/1.3 Mulish,sans-serif}' +
+    '.cs-head::before{content:"";position:absolute;left:50%;top:6px;width:36px;height:4px;margin-left:-18px;border-radius:9px;background:rgb(var(--c-light-outline-variant,190 201 193))}' +
+    '.cs-x{width:36px;height:36px;border-radius:9999px;display:inline-flex;align-items:center;justify-content:center;background:rgb(var(--c-light-surface-container-low,241 245 240))}' +
+    '.cs-list{overflow-y:auto;overscroll-behavior:contain;padding:6px;outline:none}' +
+    '.cs-group{padding:10px 12px 4px;font:600 12px/1.2 "Instrument Sans",sans-serif;letter-spacing:.02em;text-transform:uppercase;color:rgb(var(--c-light-on-surface-variant,63 73 67))}' +
+    '.cs-opt{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:10px 12px;border-radius:12px;text-align:left;font:500 15px/1.35 "Instrument Sans",sans-serif;color:inherit;background:none;border:0;cursor:pointer}' +
+    '.cs-sheet .cs-opt{min-height:52px;font-size:16px}' +
+    '.cs-opt .cs-tick{margin-left:auto;font-size:20px;color:rgb(var(--c-light-primary,0 81 55));visibility:hidden}' +
+    '.cs-opt[aria-selected=true]{background:rgb(var(--c-light-primary,0 81 55) / .1);color:rgb(var(--c-light-primary,0 81 55));font-weight:600}.cs-opt[aria-selected=true] .cs-tick{visibility:visible}' +
+    '.cs-opt.is-active{outline:2px solid rgb(var(--c-light-primary,0 81 55) / .5);outline-offset:-2px}' +
+    '@media (hover:hover){.cs-opt:not([aria-disabled=true]):hover{background:rgb(var(--c-light-surface-container-low,241 245 240))}.cs-opt[aria-selected=true]:hover{background:rgb(var(--c-light-primary,0 81 55) / .14)}}' +
+    '.cs-opt[aria-disabled=true]{opacity:.4;cursor:not-allowed}' +
+    'select:not([multiple]):not([size]){cursor:pointer}' +
+    '@media (prefers-reduced-motion:reduce){.cs-pop,.cs-back{transition:none}}' +
     '.courty-loader{display:inline-flex;flex-direction:column;align-items:center;gap:10px;color:rgb(var(--c-light-on-surface-variant,64 73 63))}' +
     '.courty-loader svg{overflow:visible}' +
     '.courty-loader .cl-bg{transform-origin:12px 12px;animation:clPulse 1.6s ease-in-out infinite}' +
@@ -1056,6 +1078,133 @@
     });
   }
 
+  // ---------- Dropdown Courty ----------
+  // Semua <select> tetap elemen asli (nilai & event 'change' tetap dipakai kode halaman), tetapi daftar pilihannya
+  // diganti panel bergaya Courty: lembar dari bawah di HP, panel dropdown di desktop. Pakai data-native untuk mengecualikan.
+  var csOpen = null;
+  function csLabel(sel) {
+    var t = sel.getAttribute('aria-label') || '';
+    if (!t && sel.id) { var l = document.querySelector('label[for="' + sel.id + '"]'); if (l) t = l.textContent; }
+    if (!t) { var lab = sel.closest('label'); if (lab) { var c = lab.cloneNode(true); c.querySelectorAll('select,option').forEach(function (x) { x.remove(); }); t = c.textContent; } }
+    if (!t) { var prev = sel.parentElement && sel.parentElement.querySelector('span,p'); if (prev && !prev.contains(sel)) t = prev.textContent; }
+    t = String(t || '').replace(/\s+/g, ' ').trim();
+    return t.length > 60 ? t.slice(0, 60) + '…' : (t || 'Pilih');
+  }
+  function csClose(focusBack) {
+    if (!csOpen) return; var o = csOpen; csOpen = null;
+    o.pop.classList.remove('is-on'); if (o.back) o.back.classList.remove('is-on');
+    document.removeEventListener('keydown', o.onKey, true); window.removeEventListener('resize', o.onResize); window.removeEventListener('scroll', o.onScroll, true);
+    setTimeout(function () { o.pop.remove(); if (o.back) o.back.remove(); }, 220);
+    if (o.sheet) document.body.style.overflow = o.prevOverflow;
+    if (focusBack) try { o.sel.focus({ preventScroll: true }); } catch (e) {}
+  }
+  function csChoose(sel, idx) {
+    var op = sel.options[idx]; if (!op || op.disabled) return;
+    if (sel.selectedIndex !== idx) {
+      sel.selectedIndex = idx;
+      sel.dispatchEvent(new Event('input', { bubbles: true }));
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    csClose(true);
+  }
+  function csOpenFor(sel) {
+    if (csOpen) { var same = csOpen.sel === sel; csClose(false); if (same) return; }
+    if (sel.disabled || !sel.options.length) return;
+    var sheet = !matchMedia('(min-width:900px)').matches;
+    var pop = document.createElement('div'); pop.className = 'cs-pop ' + (sheet ? 'cs-sheet' : 'cs-drop');
+    var listId = 'cs-list-' + Math.random().toString(36).slice(2, 8);
+    var html = '', i = 0;
+    Array.prototype.forEach.call(sel.children, function (ch) {
+      function opt(o) {
+        var k = o.index;
+        html += '<button type="button" role="option" class="cs-opt" data-i="' + k + '" id="' + listId + '-' + k + '" aria-selected="' + (o.selected) + '"' + (o.disabled ? ' aria-disabled="true" tabindex="-1"' : ' tabindex="-1"') + '>' +
+          '<span>' + esc(o.textContent.trim() || '—') + '</span><span class="material-symbols-outlined cs-tick" aria-hidden="true">check</span></button>';
+      }
+      if (ch.tagName === 'OPTGROUP') { html += '<div class="cs-group" role="presentation">' + esc(ch.label) + '</div>'; Array.prototype.forEach.call(ch.children, opt); }
+      else if (ch.tagName === 'OPTION' && !ch.hidden) opt(ch);
+    });
+    pop.innerHTML = (sheet ? '<div class="cs-head" style="position:relative"><span>' + esc(csLabel(sel)) + '</span><button type="button" class="cs-x" data-cs-x aria-label="Tutup"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span></button></div>' : '') +
+      '<div class="cs-list" role="listbox" id="' + listId + '" aria-label="' + esc(csLabel(sel)) + '" tabindex="0">' + html + '</div>';
+    var back = null;
+    if (sheet) { back = document.createElement('div'); back.className = 'cs-back'; document.body.appendChild(back); back.addEventListener('click', function () { csClose(true); }); }
+    document.body.appendChild(pop);
+    var list = pop.querySelector('.cs-list');
+    function place() {
+      if (sheet) return;
+      var r = sel.getBoundingClientRect(), w = Math.max(r.width, 200), left = Math.min(Math.max(8, r.left), innerWidth - w - 8);
+      pop.style.width = w + 'px'; pop.style.left = left + 'px';
+      var below = innerHeight - r.bottom - 12, above = r.top - 12, h = Math.min(340, pop.scrollHeight);
+      if (below < Math.min(h, 220) && above > below) { pop.style.top = ''; pop.style.bottom = (innerHeight - r.top + 6) + 'px'; pop.style.maxHeight = Math.min(340, above) + 'px'; }
+      else { pop.style.bottom = ''; pop.style.top = (r.bottom + 6) + 'px'; pop.style.maxHeight = Math.min(340, below) + 'px'; }
+    }
+    place();
+    var opts = Array.prototype.slice.call(pop.querySelectorAll('.cs-opt'));
+    var active = Math.max(0, opts.findIndex(function (b) { return +b.getAttribute('data-i') === sel.selectedIndex; }));
+    function setActive(n, scroll) {
+      if (!opts.length) return; active = (n + opts.length) % opts.length;
+      opts.forEach(function (b, k) { b.classList.toggle('is-active', k === active); });
+      list.setAttribute('aria-activedescendant', opts[active].id);
+      if (scroll) opts[active].scrollIntoView({ block: 'nearest' });
+    }
+    function step(d) { for (var t = 0; t < opts.length; t++) { setActive(active + d, true); if (opts[active].getAttribute('aria-disabled') !== 'true') return; } }
+    var typed = '', typedT = null;
+    var o = { sel: sel, pop: pop, back: back, sheet: sheet, prevOverflow: document.body.style.overflow,
+      onKey: function (e) {
+        if (e.key === 'Escape') { e.preventDefault(); csClose(true); }
+        else if (e.key === 'ArrowDown') { e.preventDefault(); step(1); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); step(-1); }
+        else if (e.key === 'Home') { e.preventDefault(); setActive(0, true); }
+        else if (e.key === 'End') { e.preventDefault(); setActive(opts.length - 1, true); }
+        else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (opts[active]) csChoose(sel, +opts[active].getAttribute('data-i')); }
+        else if (e.key === 'Tab') { csClose(false); }
+        else if (e.key.length === 1 && /\S/.test(e.key)) {
+          typed += e.key.toLowerCase(); clearTimeout(typedT); typedT = setTimeout(function () { typed = ''; }, 600);
+          var hit = opts.findIndex(function (b) { return b.textContent.trim().toLowerCase().indexOf(typed) === 0 && b.getAttribute('aria-disabled') !== 'true'; });
+          if (hit >= 0) setActive(hit, true);
+        }
+      },
+      onResize: function () { if (!sheet) place(); },
+      onScroll: function (e) { if (!sheet && !pop.contains(e.target)) csClose(false); } };
+    csOpen = o;
+    if (sheet) document.body.style.overflow = 'hidden';
+    pop.addEventListener('click', function (e) {
+      if (e.target.closest('[data-cs-x]')) return csClose(true);
+      var b = e.target.closest('.cs-opt'); if (b && b.getAttribute('aria-disabled') !== 'true') csChoose(sel, +b.getAttribute('data-i'));
+    });
+    document.addEventListener('keydown', o.onKey, true);
+    window.addEventListener('resize', o.onResize); window.addEventListener('scroll', o.onScroll, true);
+    setActive(active, false);
+    requestAnimationFrame(function () {
+      pop.classList.add('is-on'); if (back) back.classList.add('is-on');
+      if (opts[active]) opts[active].scrollIntoView({ block: sheet ? 'center' : 'nearest' });
+      try { list.focus({ preventScroll: true }); } catch (e) {}
+    });
+  }
+  function csEligible(t) { return t && t.tagName === 'SELECT' && !t.multiple && !(t.size > 1) && !t.hasAttribute('data-native') && !t.disabled; }
+  function mountSelects() {
+    // Tangkap sebelum browser membuka daftar bawaannya.
+    function down(e) {
+      var t = e.target; if (!csEligible(t)) return;
+      if (e.type === 'mousedown' && e.button !== 0) return;
+      e.preventDefault(); t.focus({ preventScroll: true }); csOpenFor(t);
+    }
+    document.addEventListener('mousedown', down, true);
+    // Sentuhan: buka hanya bila jari tidak bergeser (bukan gerakan menggulir halaman).
+    var t0 = null;
+    document.addEventListener('touchstart', function (e) { var t = e.touches[0]; t0 = csEligible(e.target) && t ? { x: t.clientX, y: t.clientY, el: e.target } : null; }, { capture: true, passive: true });
+    document.addEventListener('touchend', function (e) {
+      if (!t0 || !csEligible(e.target) || e.target !== t0.el) return;
+      var t = e.changedTouches[0], moved = t ? Math.hypot(t.clientX - t0.x, t.clientY - t0.y) : 0; t0 = null;
+      e.preventDefault();
+      if (moved < 10) csOpenFor(e.target);
+    }, { capture: true, passive: false });
+    document.addEventListener('keydown', function (e) {
+      var t = e.target; if (!csEligible(t) || csOpen) return;
+      if (e.key === 'Enter' || e.key === ' ' || ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && e.altKey) || e.key === 'F4') { e.preventDefault(); csOpenFor(t); }
+    }, true);
+    document.addEventListener('mousedown', function (e) { if (csOpen && !csOpen.pop.contains(e.target) && e.target !== csOpen.sel) csClose(false); }, true);
+  }
+
   // ---------- Page boot ----------
   // <body data-app-page="home|explore|blind|bookings|profile|venue|checkout">
   function boot() {
@@ -1071,6 +1220,7 @@
       mountDock();
     }
     mountMotion();
+    mountSelects();
     document.addEventListener('click', function (e) {
       var t = e.target.closest('[data-open-notif]'); if (t) { e.preventDefault(); openNotifications(t); return; }
       t = e.target.closest('[data-logo]'); if (t && location.pathname === '/customer-home/Beranda.html') { e.preventDefault(); location.reload(); return; }

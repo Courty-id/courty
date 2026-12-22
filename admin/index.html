@@ -790,6 +790,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             '<div class="flex-1 min-w-[220px]"><h2 class="font-title text-title-md">Tarif siang & malam</h2><p class="font-body text-body-md text-light-on-surface-variant">Jam mulai tarif malam berlaku untuk semua lapangan. Kosongkan harga malam di lapangan jika harganya sama sepanjang hari.</p></div>' +
             '<label class="flex items-center gap-2 font-label text-label-lg">Malam mulai<select id="night-start" class="min-h-[44px] rounded-full border-light-outline-variant font-mono">' + opts + '</select></label>' +
             '<button type="button" id="save-night" class="min-h-[44px] px-5 rounded-full bg-light-primary text-light-on-primary font-label text-label-md">Simpan</button></section>' +
+          '<section class="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-gutter-lg mb-gutter-lg flex flex-wrap items-center gap-gutter-md">' +
+            '<span class="w-11 h-11 rounded-full bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true">event_repeat</span></span>' +
+            '<div class="flex-1 min-w-[220px]"><h2 class="font-title text-title-md">Aturan ubah jadwal (reschedule)</h2><p class="font-body text-body-md text-light-on-surface-variant">Bila aktif, pelanggan boleh <b>menambah jam</b> saat reschedule (maks. 4 jam) dan membayar jam tambahannya. Durasi <b>tidak pernah bisa dikurangi</b>.</p></div>' +
+            '<label class="inline-flex items-center gap-3 font-label text-label-lg cursor-pointer">Izinkan tambah jam' +
+              '<span class="relative inline-flex"><input id="resched-extend" type="checkbox"' + (V.reschedule_extend ? ' checked' : '') + ' class="peer sr-only"><span class="w-11 h-6 rounded-full bg-light-outline-variant peer-checked:bg-light-primary transition-colors"></span><span class="absolute left-0.5 top-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5"></span></span></label></section>' +
           '<div class="grid md:grid-cols-2 2xl:grid-cols-3 gap-gutter-lg">' + courts.map(function (c) {
             var noPhoto = !c.image_url;
             return '<form data-c="' + c.id + '" class="bg-light-surface-container-lowest rounded-xl border ' + (noPhoto ? 'border-warning' : 'border-light-outline-variant') + ' overflow-hidden flex flex-col">' +
@@ -810,6 +815,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           }).join('') +
           '<button type="button" id="add-court" class="min-h-[200px] rounded-xl border-2 border-dashed border-light-outline-variant hover:border-light-primary text-light-primary flex flex-col items-center justify-center gap-1 font-label text-label-lg"><span class="material-symbols-outlined text-[32px]" aria-hidden="true">add</span>Tambah lapangan<span class="font-body text-label-sm text-light-on-surface-variant">Lapangan baru nonaktif sampai fotonya diunggah</span></button></div>' +
           '<p class="mt-gutter-md font-body text-label-md text-light-on-surface-variant">Harga baru berlaku untuk booking berikutnya. Lapangan tanpa foto otomatis nonaktif dan tidak tampil ke pelanggan.</p>';
+        document.getElementById('resched-extend').onchange = function () {
+          var el = this, on = el.checked; el.disabled = true;
+          sb.from('venues').update({ reschedule_extend: on }).eq('id', state.venueId).select().single()
+            .then(function (r) { if (r.error) throw r.error; V = r.data; C.toast(on ? 'Pelanggan kini bisa menambah jam saat reschedule' : 'Penambahan jam saat reschedule dimatikan'); })
+            .catch(function (e) { el.checked = !on; C.toast('Gagal: ' + e.message, 'error'); })
+            .then(function () { el.disabled = false; });
+        };
         document.getElementById('save-night').onclick = function () {
           var v = +document.getElementById('night-start').value;
           sb.from('venues').update({ night_start: v }).eq('id', state.venueId).select().single().then(function (r) { if (r.error) throw r.error; V = r.data; C.toast('Tarif malam mulai ' + C.hourLabel(v)); })
