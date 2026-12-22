@@ -183,7 +183,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <main class="flex-1 px-page-margin lg:px-6 pt-gutter-lg flex flex-col gap-gutter-lg">
       <div class="flex items-start gap-gutter-sm p-gutter-md rounded-md bg-light-surface-container-low border border-light-outline-variant font-body text-body-md text-light-on-surface-variant">
         <span class="material-symbols-outlined text-light-primary" aria-hidden="true">verified_user</span>
-        <p>Nomor telepon dan alamat pribadi tidak ditampilkan. Semua sesi selalu di venue resmi, dan biaya dibayar lewat Courty.</p>
+        <p><b class="text-light-on-surface">Main bareng tanpa harus kenal.</b> Setiap sesi dibuat dari booking lapangan yang sudah dibayar host, jadi lapangan & jamnya pasti. Kamu cukup bayar bagianmu lewat QRIS Courty. Kontak pribadi tidak pernah ditampilkan.</p>
       </div>
       <section id="list" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-gutter-md"></section>
     </main>
@@ -198,148 +198,239 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </nav>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
   <script src="/assets/courty.js"></script>
   <script>
     (function () {
+      // Blind Game: sesi dibuat host dari booking lapangannya yang sudah dibayar. Venue, lapangan, tanggal & jam diambil
+      // dari booking itu. Peserta membayar bagiannya lewat QRIS Courty; uang patungan diteruskan Courty ke host.
       var C = window.Courty, esc = C.esc, P = new URLSearchParams(location.search);
-      var DAY = { Min: 0, Sen: 1, Sel: 2, Rab: 3, Kam: 4, Jum: 5, Sab: 6 };
-      var NAMES = ['Dimas', 'Bagas', 'Nadia', 'Rara', 'Fajar', 'Putri', 'Yoga', 'Sinta', 'Arif', 'Mega', 'Rizal', 'Dewi'];
-      var sessions = [], venues = [], sport = 'Semua', me = null;
+      var sessions = [], sport = 'Semua', sess = null, poll = null, tick = null;
+      var SPORT_NAME = { badminton: 'Badminton', futsal: 'Futsal', basketball: 'Basketball', padel: 'Padel', tennis: 'Tennis', volleyball: 'Volleyball', 'mini-soccer': 'Mini Soccer' };
+      var DEFAULT_MAX = { badminton: 8, futsal: 12, basketball: 10, padel: 4, tennis: 4, volleyball: 12, 'mini-soccer': 14 };
+      function sportName(slug) { return SPORT_NAME[slug] || slug || 'Olahraga'; }
+      function stopPay() { clearInterval(poll); clearInterval(tick); poll = tick = null; }
+      function startOf(s) { return s.start_hour + s.start_minute / 60; }
+      function range(s) { var a = startOf(s); return C.hourLabel(a) + '–' + C.hourLabel(a + s.hours) + ' WIB'; }
+      function dur(h) { return h + ' jam'; }
+      function dateLong(iso) { return new Date(iso + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' }); }
+      function dateShort(iso) { return new Date(iso + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short' }); }
+      function hoursUntil(s) { return (C.startDate({ play_date: s.play_date, start_hour: startOf(s) }) - Date.now()) / 3600000; }
+      function rpc(name, args) { return C.rpc(name, args || {}, !sess); }
+      function loginUrl() { return '/customer-auth/Auth.html?next=' + encodeURIComponent(location.pathname + location.search); }
 
-      function store(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
-      function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
-      function joinedSet() { return store('courty.joined', []); }
-      function nextDate(label) {
-        var d = DAY[String(label || '').slice(0, 3)], now = new Date(C.todayISO(0) + 'T00:00:00');
-        if (d == null) return C.todayISO(1);
-        var add = (d - now.getDay() + 7) % 7 || 7; return C.todayISO(add);
+      // ---------- Daftar ----------
+      function load() {
+        return rpc('bg_list_sessions', { p_session: null }).then(function (rows) { sessions = rows || []; render(); return sessions; })
+          .catch(function () { sessions = []; render(); return sessions; });
       }
-      function normalize(x, venueMap) {
-        var v = venueMap[x.venue_id] || {};
-        var time = String(x.schedule_label || '').match(/(\d{2}:\d{2})/);
-        return { id: String(x.id), title: x.title, sport: x.sport_slug, level: x.level, venueId: x.venue_id, venueName: v.name || x.venue_name, address: v.address || x.venue_name,
-          lat: v.lat, lng: v.lng, img: x.image_url || v.img, court: x.court_name || 'Ditentukan host', position: x.position_note || '',
-          date: nextDate(x.schedule_label), start: x.start_time || (time ? time[1] : '19:00'), end: x.end_time || '', joined: x.joined, max: x.max_players,
-          price: x.price_per_person, host: x.host, details: x.details || '', mine: false };
-      }
-      function sportName(slug) { var m = { badminton: 'Badminton', futsal: 'Futsal', basketball: 'Basketball', padel: 'Padel', tennis: 'Tennis', volleyball: 'Volleyball', 'mini-soccer': 'Mini Soccer' }; return m[slug] || slug; }
-      function count(s) { return s.joined + (joinedSet().indexOf(s.id) >= 0 ? 1 : 0); }
-      function dateLabel(iso) { return new Date(iso + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' }); }
-
       function renderChips() {
-        var sports = ['Semua'].concat(sessions.map(function (s) { return sportName(s.sport); }).filter(function (v, i, a) { return a.indexOf(v) === i; }));
+        var sports = ['Semua'].concat(sessions.map(function (s) { return sportName(s.sport_slug); }).filter(function (v, i, a) { return a.indexOf(v) === i; }));
         document.getElementById('chips').innerHTML = sports.map(function (n) {
           var on = n === sport;
           return '<button type="button" data-sp="' + esc(n) + '" class="shrink-0 min-h-[36px] px-4 rounded-full font-label text-label-md ' + (on ? 'bg-light-primary text-light-on-primary' : 'bg-light-surface-container-lowest border border-light-outline-variant') + '">' + esc(n === 'Semua' ? n : C.sportLabel(n)) + '</button>';
         }).join('');
         document.querySelectorAll('[data-sp]').forEach(function (b) { b.onclick = function () { sport = b.getAttribute('data-sp'); render(); }; });
       }
+      function badge(s) {
+        if (s.is_host) return '<span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm">Sesi kamu</span>';
+        if (s.my_status === 'joined') return '<span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Kamu ikut ✓</span>';
+        if (s.my_status === 'pending_payment') return '<span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">Menunggu bayar</span>';
+        return '';
+      }
       function render() {
         renderChips();
-        var list = sessions.filter(function (s) { return sport === 'Semua' || sportName(s.sport) === sport; });
-        list = C.favFirst(list, function (s) { return sportName(s.sport); });   // sesi cabang favorit di atas
+        var list = sessions.filter(function (s) { return sport === 'Semua' || sportName(s.sport_slug) === sport; });
+        list = C.favFirst(list, function (s) { return sportName(s.sport_slug); });
         document.getElementById('list').innerHTML = list.map(function (s) {
-          var n = count(s), left = s.max - n, joined = joinedSet().indexOf(s.id) >= 0;
-          return '<article tabindex="0" role="button" data-open="' + esc(s.id) + '" aria-label="Lihat rincian ' + esc(s.title) + '" class="cursor-pointer bg-light-surface-container-lowest rounded-lg border border-light-outline-variant overflow-hidden hover:border-light-primary hover:shadow-md transition flex flex-col">' +
-            '<div class="relative h-32"><img src="' + esc(s.img) + '" alt="" class="w-full h-full object-cover">' +
-              '<span class="absolute top-3 left-3 px-2.5 py-1 rounded-full font-label text-label-sm ' + (left <= 2 ? 'bg-light-tertiary-container text-light-on-tertiary-container' : 'bg-light-secondary-container text-light-on-secondary-container') + '">' + (left > 0 ? left + ' slot sisa' : 'Penuh') + '</span>' +
-              (s.mine ? '<span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm">Sesi kamu</span>' : joined ? '<span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Kamu ikut ✓</span>' : '') + '</div>' +
+          var left = s.max_players - s.taken;
+          return '<article tabindex="0" role="button" data-open="' + esc(s.id) + '" aria-label="Lihat rincian ' + esc(s.title) + '" class="cursor-pointer bg-light-surface-container-lowest rounded-lg border border-light-outline-variant overflow-hidden flex flex-col">' +
+            '<div class="relative h-32 bg-light-surface-variant">' + (s.image_url ? '<img src="' + esc(s.image_url) + '" alt="" loading="lazy" class="w-full h-full object-cover">' : '') +
+              '<span class="absolute top-3 left-3 px-2.5 py-1 rounded-full font-label text-label-sm ' + (left <= 0 ? 'bg-light-surface-container-highest text-light-on-surface' : left <= 2 ? 'bg-light-tertiary-container text-light-on-tertiary-container' : 'bg-light-secondary-container text-light-on-secondary-container') + '">' + (left > 0 ? left + ' kursi tersisa' : 'Penuh') + '</span>' + badge(s) + '</div>' +
             '<div class="p-gutter-lg flex flex-col gap-1 flex-1">' +
-              '<span class="font-label text-label-sm text-light-on-surface-variant">' + esc(C.sportLabel(sportName(s.sport))) + ' • ' + esc(s.level) + '</span>' +
+              '<span class="font-label text-label-sm text-light-on-surface-variant">' + esc(C.sportLabel(sportName(s.sport_slug))) + ' • ' + esc(s.level) + '</span>' +
               '<h2 class="font-title text-title-lg">' + esc(s.title) + '</h2>' +
-              '<p class="flex items-center gap-1 font-body text-body-md text-light-on-surface-variant"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">location_on</span>' + esc(s.venueName) + ' • ' + esc(s.court) + '</p>' +
-              '<p class="flex items-center gap-1 font-label text-label-lg"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">schedule</span>' + new Date(s.date + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short' }) + ' • ' + s.start + (s.end ? '–' + s.end : '') + ' WIB</p>' +
-              '<div class="mt-2 h-1.5 rounded-full bg-light-surface-container-high overflow-hidden"><span class="block h-full bg-light-secondary" style="width:' + Math.round(n / s.max * 100) + '%"></span></div>' +
-              '<div class="flex items-center justify-between pt-2 mt-auto"><span class="font-label text-label-sm text-light-on-surface-variant">' + n + '/' + s.max + ' pemain • host ' + esc(s.host) + '</span><span class="font-mono text-mono-md text-light-primary">' + C.rp(s.price) + '/org</span></div>' +
+              '<p class="flex items-center gap-1 font-body text-body-md text-light-on-surface-variant"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">location_on</span>' + esc(s.venue_name) + ' • ' + esc(s.court_name) + '</p>' +
+              '<p class="flex items-center gap-1 font-label text-label-lg"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">schedule</span>' + dateShort(s.play_date) + ' • ' + range(s) + ' <span class="font-body text-label-md text-light-on-surface-variant">(' + dur(s.hours) + ')</span></p>' +
+              '<div class="mt-2 h-1.5 rounded-full bg-light-surface-container-high overflow-hidden"><span class="block h-full bg-light-secondary" style="width:' + Math.min(100, Math.round(s.taken / s.max_players * 100)) + '%"></span></div>' +
+              '<div class="flex items-center justify-between pt-2 mt-auto"><span class="font-label text-label-sm text-light-on-surface-variant">' + s.taken + '/' + s.max_players + ' pemain • host ' + esc(s.host_name) + '</span><span class="font-mono text-mono-md text-light-primary">' + (s.price_per_person ? C.rp(s.price_per_person) + '/org' : 'Gratis') + '</span></div>' +
             '</div></article>';
-        }).join('') || '<p class="col-span-full text-center py-section text-light-on-surface-variant">Belum ada sesi untuk cabang ini. Buat sesi pertama!</p>';
+        }).join('') || '<div class="col-span-full text-center py-section flex flex-col items-center gap-gutter-md"><span class="material-symbols-outlined text-[44px] text-light-on-surface-variant" aria-hidden="true">groups</span>' +
+          '<p class="font-title text-title-lg">Belum ada sesi' + (sport === 'Semua' ? '' : ' ' + esc(C.sportLabel(sport))) + ' yang terbuka</p>' +
+          '<p class="font-body text-body-md text-light-on-surface-variant max-w-sm">Sudah booking lapangan? Buka slot kosongnya untuk pemain lain dan bagi biayanya.</p>' +
+          '<button type="button" data-create-empty class="min-h-[44px] px-5 rounded-full bg-light-primary text-light-on-primary font-label text-label-md">Buat sesi dari booking-mu</button></div>';
         document.querySelectorAll('[data-open]').forEach(function (a) {
           a.onclick = function () { openDetail(a.getAttribute('data-open')); };
           a.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDetail(a.getAttribute('data-open')); } };
         });
+        var ce = document.querySelector('[data-create-empty]'); if (ce) ce.onclick = function () { openCreate(); };
       }
 
+      // ---------- Rincian ----------
+      function row(ic, k, v) { return '<div class="flex gap-gutter-sm"><span class="material-symbols-outlined text-light-primary" aria-hidden="true">' + ic + '</span><div><dt class="font-label text-label-sm text-light-on-surface-variant">' + k + '</dt><dd>' + v + '</dd></div></div>'; }
+      function refundText(s) {
+        var h = hoursUntil(s);
+        return h >= 24 ? 'Keluar sekarang: refund penuh ' + C.rp(s.price_per_person) + '.' : h >= 2 ? 'Keluar sekarang: refund 50% (' + C.rp(Math.round(s.price_per_person * 0.5)) + ').' : 'Kurang dari 2 jam sebelum main: tidak bisa keluar.';
+      }
       function openDetail(id) {
-        var s = sessions.filter(function (x) { return x.id === id; })[0]; if (!s) return;
-        var joined = joinedSet().indexOf(s.id) >= 0, n = count(s), left = s.max - n;
-        var players = []; for (var i = 0; i < s.joined; i++) players.push(i === 0 ? s.host : NAMES[(i * 5 + s.id.length) % NAMES.length]);
-        if (joined) players.push((me && me.name) || 'Kamu');
-        var html =
-          '<img src="' + esc(s.img) + '" alt="" class="w-full h-44 lg:h-56 object-cover rounded-md -mt-2">' +
-          '<div><span class="font-label text-label-md text-light-on-surface-variant">' + esc(C.sportLabel(sportName(s.sport))) + ' • ' + esc(s.level) + '</span><h3 class="font-headline text-headline-md">' + esc(s.title) + '</h3></div>' +
-          '<div class="grid sm:grid-cols-2 gap-gutter-md">' +
-            '<dl class="flex flex-col gap-gutter-sm font-body text-body-md">' +
-              row('location_on', 'Venue', esc(s.venueName) + '<span class="block text-light-on-surface-variant">' + esc(s.address) + '</span>') +
-              row('grid_view', 'Lapangan', '<b>' + esc(s.court) + '</b>' + (s.position ? '<span class="block text-light-on-surface-variant">' + esc(s.position) + '</span>' : '')) +
-              row('event', 'Tanggal & jam', dateLabel(s.date) + '<span class="block">' + s.start + (s.end ? '–' + s.end : '') + ' WIB • datang 15 menit lebih awal</span>') +
-              row('payments', 'Biaya', C.rp(s.price) + ' per orang, dibayar saat bergabung') +
-            '</dl>' +
-            '<div class="flex flex-col gap-gutter-sm">' +
-              '<div id="bg-map" class="h-44 rounded-md border border-light-outline-variant overflow-hidden bg-light-surface-variant"></div>' +
-              (s.lat ? '<a target="_blank" rel="noopener" href="' + C.gmapsUrl(s) + '" class="inline-flex items-center gap-1 font-label text-label-md text-light-primary hover:underline"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">directions</span>Petunjuk arah ke venue</a>' : '') +
-            '</div></div>' +
-          (s.details ? '<div class="rounded-md bg-light-surface-container-low p-gutter-md"><p class="font-label text-label-lg mb-1">Rincian & aturan main</p><p class="font-body text-body-md text-light-on-surface-variant">' + esc(s.details) + '</p></div>' : '') +
-          '<div><p class="font-label text-label-lg mb-2">Peserta ' + n + '/' + s.max + '</p><div class="flex flex-wrap gap-2">' + players.map(function (p, i) {
-            return '<span class="inline-flex items-center gap-1.5 pl-1 pr-3 py-1 rounded-full bg-light-surface-container-low font-label text-label-md"><span class="w-6 h-6 rounded-full bg-light-primary text-light-on-primary text-[10px] flex items-center justify-center">' + esc(p.split(' ').map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase()) + '</span>' + esc(p) + (i === 0 ? ' (host)' : '') + '</span>';
-          }).join('') + Array(Math.max(0, left) + 1).join('<span class="w-8 h-8 rounded-full border border-dashed border-light-outline" aria-hidden="true"></span>') + '</div></div>' +
-          '<div class="flex items-center justify-between gap-gutter-md pt-gutter-md border-t border-light-outline-variant">' +
-            '<span class="font-mono text-mono-lg text-light-primary">' + C.rp(s.price) + '<span class="font-label text-label-sm text-light-on-surface-variant">/org</span></span>' +
-            (s.mine ? '<button type="button" data-del class="min-h-[48px] px-6 rounded-full border border-light-error text-light-error font-label text-label-lg">Hapus sesi</button>'
-              : joined ? '<button type="button" data-leave class="min-h-[48px] px-6 rounded-full border border-light-error text-light-error font-label text-label-lg">Keluar dari sesi</button>'
-              : '<button type="button" data-join ' + (left > 0 ? '' : 'disabled') + ' class="min-h-[48px] px-6 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg disabled:opacity-50">' + (left > 0 ? 'Gabung Sesi' : 'Sesi penuh') + '</button>') + '</div>';
-        function row(ic, k, v) { return '<div class="flex gap-gutter-sm"><span class="material-symbols-outlined text-light-primary" aria-hidden="true">' + ic + '</span><div><dt class="font-label text-label-sm text-light-on-surface-variant">' + k + '</dt><dd>' + v + '</dd></div></div>'; }
-        var w = C.sheet('Rincian Sesi', html, { wide: true });
-        try { history.replaceState(null, '', location.pathname + '?session=' + encodeURIComponent(s.id)); } catch (e) {}
-        if (s.lat) C.makeMap(w.querySelector('#bg-map'), [s.lat, s.lng], 15).then(function (m) { L.marker([s.lat, s.lng], { icon: C.priceMarker(L, esc(s.venueName), true) }).addTo(m); setTimeout(function () { m.invalidateSize(); }, 250); });
-        else w.querySelector('#bg-map').classList.add('hidden');
-        var j = w.querySelector('[data-join]'); if (j) j.onclick = function () { var a = joinedSet(); a.push(s.id); save('courty.joined', a); C.celebrate(); C.toast('Kamu bergabung! Sampai jumpa ' + dateLabel(s.date) + '.'); render(); openDetail(s.id); };
-        var l = w.querySelector('[data-leave]'); if (l) l.onclick = function () { save('courty.joined', joinedSet().filter(function (x) { return x !== s.id; })); C.toast('Kamu keluar dari sesi'); render(); openDetail(s.id); };
-        var d = w.querySelector('[data-del]'); if (d) d.onclick = function () { save('courty.mySessions', store('courty.mySessions', []).filter(function (x) { return x.id !== s.id; })); sessions = sessions.filter(function (x) { return x.id !== s.id; }); C.closeLayer(); C.toast('Sesi dihapus'); render(); };
+        stopPay();
+        return rpc('bg_list_sessions', { p_session: id }).then(function (rows) {
+          var s = rows && rows[0]; if (!s) { C.toast('Sesi tidak ditemukan', 'error'); return; }
+          var left = s.max_players - s.taken, past = hoursUntil(s) <= 0, closed = s.status !== 'open' || past;
+          var seats = s.players.map(function (n) { return '<span class="inline-flex items-center gap-1.5 pl-1 pr-3 py-1 rounded-full bg-light-surface-container-low font-label text-label-md"><span class="w-6 h-6 rounded-full bg-light-primary text-light-on-primary text-[10px] flex items-center justify-center">' + esc(String(n || '?').slice(0, 1).toUpperCase()) + '</span>' + esc(n) + '</span>'; }).join('') +
+            Array(Math.max(0, left) + 1).join('<span class="w-8 h-8 rounded-full border border-dashed border-light-outline" aria-hidden="true"></span>');
+          var action;
+          if (s.status !== 'open') action = '<p class="font-label text-label-lg text-light-error">Sesi ini sudah dibatalkan.</p>';
+          else if (past) action = '<p class="font-label text-label-lg text-light-on-surface-variant">Sesi sudah berlangsung.</p>';
+          else if (s.is_host) action = '<button type="button" data-host-cancel class="w-full min-h-[48px] rounded-full border border-light-error text-light-error font-label text-label-lg">Batalkan sesi (refund semua peserta)</button>';
+          else if (s.my_status === 'joined') action = '<div class="w-full flex flex-col gap-2"><p class="inline-flex items-center gap-1 font-label text-label-lg text-success"><span class="material-symbols-outlined" aria-hidden="true">check_circle</span>Kamu sudah tergabung. Datang 15 menit lebih awal.</p>' +
+            '<button type="button" data-leave class="w-full min-h-[48px] rounded-full border border-light-error text-light-error font-label text-label-lg">Keluar dari sesi</button><p class="font-body text-label-md text-light-on-surface-variant">' + refundText(s) + '</p></div>';
+          else if (s.my_status === 'pending_payment') action = '<button type="button" data-pay class="w-full min-h-[48px] rounded-full bg-light-primary text-light-on-primary font-label text-label-lg">Lanjutkan pembayaran ' + C.rp(s.price_per_person) + '</button>';
+          else action = '<button type="button" data-join ' + (left > 0 ? '' : 'disabled') + ' class="w-full min-h-[48px] rounded-full bg-light-primary text-light-on-primary font-label text-label-lg disabled:opacity-50">' +
+            (left <= 0 ? 'Sesi penuh' : !sess ? 'Masuk untuk bergabung' : s.price_per_person ? 'Gabung & bayar ' + C.rp(s.price_per_person) : 'Gabung gratis') + '</button>';
+          var html =
+            (s.image_url ? '<img src="' + esc(s.image_url) + '" alt="" class="w-full h-44 lg:h-56 object-cover rounded-md -mt-2">' : '') +
+            '<div><span class="font-label text-label-md text-light-on-surface-variant">' + esc(C.sportLabel(sportName(s.sport_slug))) + ' • ' + esc(s.level) + '</span><h3 class="font-headline text-headline-md">' + esc(s.title) + '</h3><p class="font-body text-body-md text-light-on-surface-variant">Host: ' + esc(s.host_name) + '</p></div>' +
+            '<p class="inline-flex items-start gap-2 rounded-md bg-success-container text-on-success-container px-3 py-2 font-body text-label-md"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">verified</span><span>Lapangan <b>sudah dibooking & dibayar host</b> lewat Courty (kode ' + esc(s.booking_code) + '). Jadwal di bawah sama persis dengan booking-nya.</span></p>' +
+            '<div class="grid sm:grid-cols-2 gap-gutter-md">' +
+              '<dl class="flex flex-col gap-gutter-sm font-body text-body-md">' +
+                row('location_on', 'Venue', esc(s.venue_name) + '<span class="block text-light-on-surface-variant">' + esc(s.venue_address || '') + '</span>') +
+                row('grid_view', 'Lapangan', '<b>' + esc(s.court_name) + '</b>' + (s.position_note ? '<span class="block text-light-on-surface-variant">' + esc(s.position_note) + '</span>' : '')) +
+                row('event', 'Tanggal & jam', dateLong(s.play_date) + '<span class="block"><b>' + range(s) + '</b> • ' + dur(s.hours) + '</span><span class="block text-light-on-surface-variant">Datang 15 menit lebih awal</span>') +
+                row('payments', 'Biaya per orang', (s.price_per_person ? '<b>' + C.rp(s.price_per_person) + '</b>, dibayar QRIS saat bergabung' : 'Gratis') + '<span class="block text-light-on-surface-variant">Kursi dikunci 10 menit selama kamu membayar.</span>') +
+              '</dl>' +
+              '<div class="flex flex-col gap-gutter-sm"><div id="bg-map" class="h-44 rounded-md border border-light-outline-variant overflow-hidden bg-light-surface-variant"></div>' +
+                (s.lat ? '<a target="_blank" rel="noopener" href="' + C.gmapsUrl({ lat: s.lat, lng: s.lng, name: s.venue_name }) + '" class="inline-flex items-center gap-1 font-label text-label-md text-light-primary hover:underline"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">directions</span>Petunjuk arah</a>' : '') + '</div></div>' +
+            (s.details ? '<div class="rounded-md bg-light-surface-container-low p-gutter-md"><p class="font-label text-label-lg mb-1">Rincian & aturan main</p><p class="font-body text-body-md text-light-on-surface-variant">' + esc(s.details) + '</p></div>' : '') +
+            '<details class="rounded-md border border-light-outline-variant p-gutter-md font-body text-body-md"><summary class="font-label text-label-lg cursor-pointer">Cara kerja & aturan refund</summary><ol class="mt-2 flex flex-col gap-1 list-decimal pl-5 text-light-on-surface-variant">' +
+              '<li>Host sudah membayar lapangan penuh saat booking.</li><li>Kamu membayar bagianmu lewat QRIS di Courty; biaya patungan diteruskan Courty ke host.</li><li>Setelah pembayaran terdeteksi, kamu otomatis masuk daftar peserta.</li>' +
+              '<li>Keluar ≥ 24 jam sebelum main: refund penuh. 2–24 jam: refund 50%. Kurang dari 2 jam: tidak bisa keluar.</li><li>Bila host membatalkan sesi atau booking lapangannya, semua peserta refund penuh.</li></ol></details>' +
+            '<div><p class="font-label text-label-lg mb-2">Peserta ' + s.taken + '/' + s.max_players + ' <span class="font-body text-label-md text-light-on-surface-variant">(termasuk host)</span></p><div class="flex flex-wrap gap-2">' + seats + '</div></div>' +
+            '<div id="bg-action" class="flex flex-col items-stretch gap-gutter-sm pt-gutter-md border-t border-light-outline-variant">' + action + '</div>';
+          var w = C.sheet('Rincian Sesi', html, { wide: true });
+          try { history.replaceState(null, '', location.pathname + '?session=' + encodeURIComponent(s.id)); } catch (e) {}
+          if (s.lat) C.makeMap(w.querySelector('#bg-map'), [s.lat, s.lng], 15).then(function (m) { L.marker([s.lat, s.lng], { icon: C.priceMarker(L, esc(s.venue_name), true) }).addTo(m); setTimeout(function () { m.invalidateSize(); }, 250); });
+          else w.querySelector('#bg-map').classList.add('hidden');
+          var box = w.querySelector('#bg-action');
+          var j = w.querySelector('[data-join]'); if (j) j.onclick = function () {
+            if (!sess) { location.href = loginUrl(); return; }
+            C.btnBusy(j, true, 'Mengunci kursi…');
+            C.rpc('bg_join', { p_session: s.id }).then(function (p) {
+              if (p.status === 'joined') return joinedDone(s);
+              payView(box, s, p.id);
+            }).catch(function (e) { C.btnBusy(j, false); C.toast(/SESSION_FULL/.test(e.message) ? 'Sesi sudah penuh.' : e.message, 'error'); load(); });
+          };
+          var pay = w.querySelector('[data-pay]'); if (pay) pay.onclick = function () { payView(box, s, s.my_participant_id); };
+          var lv = w.querySelector('[data-leave]'); if (lv) lv.onclick = function () {
+            if (!confirm('Keluar dari sesi "' + s.title + '"? ' + refundText(s))) return;
+            C.btnBusy(lv, true, 'Memproses…');
+            C.rpc('bg_leave', { p_participant: s.my_participant_id }).then(function (p) { C.toast(p.refund_amount ? 'Kamu keluar. Refund ' + C.rp(p.refund_amount) + ' diproses 1–3 hari kerja.' : 'Kamu keluar dari sesi'); C.closeLayer(); load(); })
+              .catch(function (e) { C.btnBusy(lv, false); C.toast(e.message, 'error'); });
+          };
+          var hc = w.querySelector('[data-host-cancel]'); if (hc) hc.onclick = function () {
+            var reason = prompt('Batalkan sesi ini? Semua peserta yang sudah bayar mendapat refund penuh.\n\nAlasan pembatalan (dibaca peserta):', 'Host berhalangan');
+            if (reason === null) return;
+            C.btnBusy(hc, true, 'Membatalkan…');
+            C.rpc('bg_cancel_session', { p_session: s.id, p_reason: reason }).then(function () { C.toast('Sesi dibatalkan. Peserta diberi tahu & di-refund.'); C.closeLayer(); load(); })
+              .catch(function (e) { C.btnBusy(hc, false); C.toast(e.message, 'error'); });
+          };
+          if (P.get('pay') === '1' && s.my_status === 'pending_payment') payView(box, s, s.my_participant_id);
+        });
+      }
+      function joinedDone(s) { stopPay(); C.closeLayer(); C.celebrate(); C.toast('Kamu bergabung! Sampai jumpa ' + dateLong(s.play_date) + '.'); load().then(function () { openDetail(s.id); }); }
+
+      // ---------- Bayar kursi (QRIS PayKita) ----------
+      function mmss(ms) { var x = Math.max(0, Math.round(ms / 1000)); return Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0'); }
+      function payView(box, s, pid) {
+        stopPay();
+        box.innerHTML = '<div class="flex justify-center py-gutter-md">' + C.loaderHTML('Membuat kode QRIS') + '</div>';
+        C.paykitaOrder(pid, 'participant').then(function (d) {
+          if (d.status === 'joined') return joinedDone(s);
+          var exp = new Date(d.expires_at).getTime(), qr = '';
+          if (window.qrcode && d.qris) { var g = qrcode(0, 'M'); g.addData(d.qris); g.make(); qr = g.createSvgTag({ cellSize: 5, margin: 2, scalable: true }); }
+          box.innerHTML = '<div class="flex flex-col items-center text-center gap-gutter-sm">' +
+            '<p class="w-full rounded-md bg-success-container text-on-success-container px-3 py-2 font-body text-label-md text-left">Kursimu dikunci selama <b id="bg-left" class="font-mono">' + mmss(exp - Date.now()) + '</b>. Selesaikan pembayaran sebelum waktunya habis.</p>' +
+            (qr ? '<div class="w-56 h-56 p-2 rounded-lg border border-light-outline-variant bg-white [&>svg]:w-full [&>svg]:h-full" role="img" aria-label="Kode QRIS pembayaran">' + qr + '</div>' : '') +
+            '<p class="font-label text-label-md text-light-on-surface-variant">Bayar persis</p><p class="font-mono text-headline-md text-light-primary tabular-nums">' + C.rp(d.pay_amount) + '</p>' +
+            (Number(d.pay_amount) !== Number(s.price_per_person) ? '<p class="font-body text-label-sm text-light-on-surface-variant">Termasuk ' + C.rp(Number(d.pay_amount) - Number(s.price_per_person)) + ' kode unik agar pembayaranmu terdeteksi otomatis. Jangan dibulatkan.</p>' : '') +
+            '<p class="inline-flex items-center gap-2 font-label text-label-md text-light-on-surface-variant" aria-live="polite"><span class="w-2 h-2 rounded-full bg-success animate-pulse"></span>Menunggu pembayaran…</p>' +
+            (d.checkout_url ? '<a href="' + esc(d.checkout_url) + '" target="_blank" rel="noopener" class="w-full min-h-[44px] inline-flex items-center justify-center gap-1 rounded-full border border-light-outline-variant font-label text-label-md"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">open_in_new</span>Buka halaman pembayaran</a>' : '') +
+            '<button type="button" data-pay-cancel class="w-full min-h-[44px] rounded-full text-light-error font-label text-label-md">Batal ikut</button></div>';
+          function check() {
+            C.client().then(function (c) { return c.from('bg_participants').select('status,payment_expires_at').eq('id', pid).maybeSingle(); }).then(function (r) {
+              var x = r && r.data; if (!x) return;
+              if (x.status === 'joined') joinedDone(s);
+              else if (x.status === 'cancelled' || new Date(x.payment_expires_at) <= new Date()) { stopPay(); box.innerHTML = '<p class="font-label text-label-lg text-light-error text-center">Waktu pembayaran habis dan kursimu dilepas. Kamu tidak ditagih.</p><button type="button" data-retry class="w-full min-h-[48px] rounded-full bg-light-primary text-light-on-primary font-label text-label-lg">Coba gabung lagi</button>'; box.querySelector('[data-retry]').onclick = function () { C.closeLayer(); openDetail(s.id); }; load(); }
+            }).catch(function () {});
+          }
+          tick = setInterval(function () { var el = document.getElementById('bg-left'); if (!el) return stopPay(); var l = exp - Date.now(); el.textContent = mmss(l); if (l <= 0) check(); }, 1000);
+          poll = setInterval(function () { if (!document.hidden) check(); }, 4000);
+          box.querySelector('[data-pay-cancel]').onclick = function () {
+            if (!confirm('Batal ikut sesi ini? Kursimu akan dilepas. Jangan batalkan bila kamu sudah membayar.')) return;
+            C.rpc('bg_leave', { p_participant: pid }).then(function () { stopPay(); C.toast('Kamu batal ikut'); C.closeLayer(); load(); }).catch(function (e) { C.toast(e.message, 'error'); check(); });
+          };
+        }).catch(function (e) {
+          box.innerHTML = '<p class="font-body text-body-md text-light-error text-center">' + esc(e.message || 'Tagihan QRIS gagal dibuat.') + '</p><button type="button" data-retry class="w-full min-h-[48px] rounded-full bg-light-primary text-light-on-primary font-label text-label-lg">Coba lagi</button>';
+          box.querySelector('[data-retry]').onclick = function () { payView(box, s, pid); };
+        });
       }
 
-      // ----- Buat sesi -----
-      document.getElementById('open-create').onclick = function () {
-        var ready = C.SPORTS.filter(function (s) { return s.ready; });
-        var w = C.sheet('Buat Sesi Blind Game',
-          '<form data-f class="grid grid-cols-2 gap-gutter-md">' +
-            fld('Judul sesi', '<input name="title" required maxlength="60" placeholder="Contoh: Mabar Jumat Malam" class="w-full min-h-[44px] rounded border-light-outline-variant">', 2) +
-            fld('Olahraga', '<select name="sport" class="w-full min-h-[44px] rounded border-light-outline-variant">' + ready.map(function (s) { return '<option value="' + esc(s.name) + '">' + esc(s.label) + '</option>'; }).join('') + '</select>') +
-            fld('Level', '<select name="level" class="w-full min-h-[44px] rounded border-light-outline-variant"><option>Semua Level</option><option>Pemula</option><option>Menengah</option><option>Mahir</option></select>') +
-            fld('Venue', '<select name="venue" class="w-full min-h-[44px] rounded border-light-outline-variant"></select>', 2) +
-            fld('Tanggal', '<input type="date" name="date" required min="' + C.todayISO(0) + '" max="' + C.todayISO(60) + '" value="' + C.todayISO(1) + '" class="w-full min-h-[44px] rounded border-light-outline-variant">') +
-            fld('Jam mulai', '<select name="start" class="w-full min-h-[44px] rounded border-light-outline-variant">' + C.TIMES.map(function (t) { return '<option' + (t === '19:00' ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select>') +
-            fld('Maks. pemain', '<input type="number" name="max" min="2" max="24" value="8" class="w-full min-h-[44px] rounded border-light-outline-variant">') +
-            fld('Biaya / orang (Rp)', '<input type="number" name="price" min="0" step="1000" value="40000" class="w-full min-h-[44px] rounded border-light-outline-variant">') +
-            fld('Catatan untuk peserta', '<textarea name="details" rows="2" placeholder="Format main, perlengkapan, dll." class="w-full rounded border-light-outline-variant"></textarea>', 2) +
-            '<button type="submit" class="col-span-2 min-h-[48px] rounded-full bg-light-primary text-light-on-primary font-label text-label-lg">Publikasikan Sesi</button></form>', { wide: true });
-        function fld(label, input, span) { return '<label class="flex flex-col gap-1 ' + (span === 2 ? 'col-span-2' : '') + '"><span class="font-label text-label-md">' + label + '</span>' + input + '</label>'; }
-        var f = w.querySelector('[data-f]');
-        function fillVenues() { var sp = f.sport.value; f.venue.innerHTML = venues.filter(function (v) { return v.sport === sp; }).map(function (v) { return '<option value="' + esc(v.id) + '">' + esc(v.name) + '</option>'; }).join('') || '<option value="">Belum ada venue</option>'; }
-        f.sport.onchange = fillVenues; fillVenues();
-        f.onsubmit = function (e) {
-          e.preventDefault(); var v = venues.filter(function (x) { return x.id === f.venue.value; })[0];
-          if (!v) return C.toast('Pilih venue dulu', 'error');
-          var slug = { 'Basketball': 'basketball', 'Mini Soccer': 'mini-soccer', 'Tennis': 'tennis', 'Volleyball': 'volleyball' }[f.sport.value] || f.sport.value.toLowerCase();
-          var h = parseInt(f.start.value, 10);
-          var s = { id: 'my-' + Date.now().toString(36), title: f.title.value.trim(), sport: slug, level: f.level.value, venueId: v.id, venueName: v.name, address: v.address, lat: v.lat, lng: v.lng,
-            img: v.img, court: 'Ditentukan saat booking', position: '', date: f.date.value, start: f.start.value, end: String(h + 2).padStart(2, '0') + ':00', joined: 1,
-            max: Math.max(2, +f.max.value || 8), price: +f.price.value || 0, host: ((me && me.name) || 'Kamu') + ' (kamu)', details: f.details.value.trim(), mine: true };
-          var mine = store('courty.mySessions', []); mine.unshift(s); save('courty.mySessions', mine);
-          sessions.unshift(s); C.closeLayer(); render(); C.celebrate(); C.toast('Sesi dipublikasikan'); openDetail(s.id);
-        };
-      };
+      // ---------- Buat sesi dari booking ----------
+      function openCreate(preselect) {
+        if (!sess) { location.href = '/customer-auth/Auth.html?next=' + encodeURIComponent('/customer-blind-game/BlindGame.html?create=1'); return; }
+        var w = C.sheet('Buat Sesi Blind Game', '<div data-cbody>' + C.loaderBlock('Memuat booking-mu') + '</div>', { wide: true });
+        var body = w.querySelector('[data-cbody]');
+        C.rpc('bg_my_bookable').then(function (list) {
+          list = list || [];
+          if (!list.length) {
+            body.innerHTML = '<div class="flex flex-col items-center text-center gap-gutter-md py-gutter-md"><span class="material-symbols-outlined text-[44px] text-light-primary" aria-hidden="true">event_available</span>' +
+              '<p class="font-title text-title-lg">Booking lapangan dulu</p><p class="font-body text-body-md text-light-on-surface-variant">Sesi Blind Game dibuat dari booking lapangan yang sudah kamu bayar, supaya lapangannya pasti tersedia. Booking yang bisa dipakai: terkonfirmasi, minimal 2 jam sebelum main, dan belum dijadikan sesi.</p>' +
+              '<a href="/customer-explore/CariLapangan.html" class="w-full min-h-[48px] inline-flex items-center justify-center rounded-full bg-light-primary text-light-on-primary font-label text-label-lg">Cari & booking lapangan</a></div>';
+            return;
+          }
+          var pick = list.filter(function (b) { return b.id === preselect; })[0] || list[0];
+          function form() {
+            var max = DEFAULT_MAX[pick.sport_slug] || 8, price = Math.ceil(pick.total / max / 1000) * 1000;
+            body.innerHTML = '<form data-f class="flex flex-col gap-gutter-md">' +
+              '<div><p class="font-label text-label-lg mb-1">1. Pilih booking lapangan</p><div class="grid sm:grid-cols-2 gap-2">' + list.map(function (b) {
+                var on = b.id === pick.id, a = b.start_hour + b.start_minute / 60;
+                return '<button type="button" data-b="' + esc(b.id) + '" aria-pressed="' + on + '" class="text-left p-3 rounded-md border ' + (on ? 'border-light-primary bg-light-surface-variant ring-1 ring-light-primary' : 'border-light-outline-variant') + '">' +
+                  '<span class="block font-label text-label-lg">' + esc(b.venue_name) + '</span><span class="block font-body text-body-md">' + esc(b.court_name) + ' • ' + esc(C.sportLabel(sportName(b.sport_slug))) + '</span>' +
+                  '<span class="block font-label text-label-md">' + dateShort(b.play_date) + ' • ' + C.hourLabel(a) + '–' + C.hourLabel(a + b.hours) + ' (' + b.hours + ' jam)</span><span class="block font-mono text-mono-sm text-light-on-surface-variant">' + esc(b.code) + ' • ' + C.rp(b.total) + '</span></button>';
+              }).join('') + '</div><p class="mt-1 font-body text-label-md text-light-on-surface-variant">Venue, lapangan, tanggal, dan jam sesi otomatis mengikuti booking ini.</p></div>' +
+              '<p class="font-label text-label-lg">2. Atur sesi</p>' +
+              '<div class="grid grid-cols-2 gap-gutter-md">' +
+                '<label class="col-span-2 flex flex-col gap-1"><span class="font-label text-label-md">Judul sesi</span><input name="title" required maxlength="60" value="' + esc('Mabar ' + C.sportLabel(sportName(pick.sport_slug)) + ' ' + new Date(pick.play_date + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'long' })) + '" class="w-full min-h-[44px] rounded border-light-outline-variant"></label>' +
+                '<label class="flex flex-col gap-1"><span class="font-label text-label-md">Level</span><select name="level" class="w-full min-h-[44px] rounded border-light-outline-variant"><option>Semua Level</option><option>Pemula</option><option>Menengah</option><option>Mahir</option></select></label>' +
+                '<label class="flex flex-col gap-1"><span class="font-label text-label-md">Jumlah pemain <span class="font-body text-light-on-surface-variant">(termasuk kamu)</span></span><input type="number" name="max" min="2" max="30" value="' + max + '" class="w-full min-h-[44px] rounded border-light-outline-variant"></label>' +
+                '<label class="col-span-2 flex flex-col gap-1"><span class="font-label text-label-md">Biaya per peserta (Rp)</span><input type="number" name="price" min="0" max="' + pick.total + '" step="1000" value="' + price + '" class="w-full min-h-[44px] rounded border-light-outline-variant"><span data-hint class="font-body text-label-md text-light-on-surface-variant"></span></label>' +
+                '<label class="col-span-2 flex flex-col gap-1"><span class="font-label text-label-md">Catatan untuk peserta</span><textarea name="details" rows="2" maxlength="500" placeholder="Format main, perlengkapan, dll." class="w-full rounded border-light-outline-variant"></textarea></label></div>' +
+              '<p data-err role="alert" class="hidden font-body text-body-md text-light-error"></p>' +
+              '<button type="submit" class="w-full min-h-[48px] rounded-full bg-light-primary text-light-on-primary font-label text-label-lg">Publikasikan sesi</button></form>';
+            var f = body.querySelector('[data-f]');
+            function hint() {
+              var m = Math.max(2, +f.max.value || 2), p = Math.max(0, +f.price.value || 0), back = p * (m - 1);
+              f.querySelector('[data-hint]').innerHTML = 'Jika penuh, ' + (m - 1) + ' peserta × ' + C.rp(p) + ' = <b>' + C.rp(back) + '</b> diteruskan Courty ke kamu (harga booking ' + C.rp(pick.total) + ').';
+            }
+            f.max.oninput = hint; f.price.oninput = hint; hint();
+            body.querySelectorAll('[data-b]').forEach(function (x) { x.onclick = function () { pick = list.filter(function (b) { return b.id === x.getAttribute('data-b'); })[0]; form(); }; });
+            f.onsubmit = function (e) {
+              e.preventDefault(); var btn = f.querySelector('[type=submit]'); C.btnBusy(btn, true, 'Mempublikasikan…');
+              C.rpc('bg_create_session', { p_booking: pick.id, p_title: f.title.value.trim(), p_level: f.level.value, p_max: +f.max.value, p_price: +f.price.value, p_details: f.details.value.trim() })
+                .then(function (sid) { C.closeLayer(); C.celebrate(); C.toast('Sesi dipublikasikan'); load().then(function () { openDetail(sid); }); })
+                .catch(function (er) { var el = f.querySelector('[data-err]'); el.textContent = er.message; el.classList.remove('hidden'); C.btnBusy(btn, false); });
+            };
+          }
+          form();
+        }).catch(function (e) { body.innerHTML = '<p class="font-body text-body-md text-light-error">' + esc(e.message) + '</p>'; });
+      }
+      document.getElementById('open-create').onclick = function () { openCreate(); };
 
-      window.addEventListener('courty-sport-favs', function () { if (sessions.length) render(); });
-
-      // ----- Muat data -----
-      C.getUser().then(function (u) { me = u; });
-      Promise.all([C.getVenues(), C.rest('blind_game_sessions?select=*&order=sort_order').catch(function () { return []; })]).then(function (r) {
-        venues = r[0]; var vm = {}; venues.forEach(function (v) { vm[v.id] = v; });
-        // sesi tanpa venue_id: cocokkan nama
-        r[1].forEach(function (x) { if (!x.venue_id) { var m = venues.filter(function (v) { return String(x.venue_name).indexOf(v.name) === 0; })[0]; if (m) x.venue_id = m.id; } });
-        sessions = store('courty.mySessions', []).filter(function (s) { return s.date >= C.todayISO(0); }).concat(r[1].map(function (x) { return normalize(x, vm); }));
-        render();
+      // ---------- Muat ----------
+      C.session().then(function (s) { sess = s; return load(); }).then(function () {
         if (P.get('session')) openDetail(P.get('session'));
+        else if (P.get('from')) openCreate(P.get('from'));
+        else if (P.get('create')) openCreate();
       });
     })();
   </script>

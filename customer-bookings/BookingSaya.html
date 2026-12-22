@@ -232,7 +232,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           grid = ['<a href="' + qr + '" class="' + B + ' col-span-2 bg-light-primary text-light-on-primary">' + ic('qr_code_2') + 'Tiket QR</a>',
             '<button type="button" data-resched="' + esc(b.id) + '" class="' + B + ' bg-light-surface-container-low">' + ic('event_repeat') + 'Ubah jadwal</button>',
             '<button type="button" data-addon="' + esc(b.id) + '" class="' + B + ' border border-light-primary text-light-primary">' + ic('add_shopping_cart') + 'Add-on</button>'];
-          if (issue) grid.push(issue.replace(B, B + ' col-span-2'));
+          if (!b.local && b.status === 'confirmed') grid.push('<a href="/customer-blind-game/BlindGame.html?from=' + encodeURIComponent(b.id) + '" class="' + B + (issue ? '' : ' col-span-2') + ' bg-light-secondary-container text-light-on-secondary-container">' + ic('groups') + 'Jadikan Blind Game</a>');
+          if (issue) grid.push(!b.local && b.status === 'confirmed' ? issue : issue.replace(B, B + ' col-span-2'));
           cancelBtn = '<button type="button" data-cancel="' + esc(b.id) + '" class="' + B + ' border border-light-error text-light-error">' + ic('event_busy') + 'Batalkan booking</button>';
         } else if (st === 'completed') {
           grid = ['<button type="button" data-review="' + esc(b.id) + '" class="' + B + ' bg-light-surface-container-low">' + ic('star') + (reviewed(b) ? 'Ulasan terkirim ✓' : 'Beri ulasan') + '</button>',

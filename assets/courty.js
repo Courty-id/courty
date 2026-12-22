@@ -346,8 +346,10 @@
   // ---------- Pembayaran PayKita (QRIS) ----------
   function paykitaEnabled() { return getConfig().then(function (c) { return Number(c.paykita_enabled) === 1; }).catch(function () { return false; }); }
   // Minta tagihan QRIS ke server (Edge Function); API key PayKita tidak pernah ada di browser.
-  function paykitaOrder(bookingId) {
-    return client().then(function (c) { return c.functions.invoke('paykita-create-order', { body: { booking_id: bookingId } }); }).then(function (r) {
+  // kind: 'booking' (default) atau 'participant' (kursi Blind Game)
+  function paykitaOrder(id, kind) {
+    var body = kind === 'participant' ? { participant_id: id } : { booking_id: id };
+    return client().then(function (c) { return c.functions.invoke('paykita-create-order', { body: body }); }).then(function (r) {
       if (r.error) {
         var ctx = r.error.context;
         return (ctx && ctx.json ? ctx.json() : Promise.resolve(null)).catch(function () { return null; }).then(function (j) {
@@ -688,7 +690,12 @@
   function isUnread(n) { return n.sid ? !n.read : readSet().indexOf(n.id) < 0; }
   function unreadCount() { return NOTIFS.filter(isUnread).length; }
   function agoLabel(t) { var m = Math.round((Date.now() - new Date(t)) / 60000); return m < 1 ? 'Baru saja' : m < 60 ? m + ' menit lalu' : m < 1440 ? Math.floor(m / 60) + ' jam lalu' : m < 2880 ? 'Kemarin' : new Date(t).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }); }
-  function mapUserNotif(n) { return { id: 'u' + n.id, sid: n.id, icon: n.kind === 'addon_paid' ? 'add_shopping_cart' : n.kind === 'booking_cancelled_venue' ? 'event_busy' : 'confirmation_number', title: n.title, body: n.body || '', time: agoLabel(n.created_at), href: '/customer-checkout/Pembayaran.html?ticket=' + encodeURIComponent(n.booking_id), read: !!n.read_at }; }
+  function mapUserNotif(n) {
+    var bg = /^bg_/.test(n.kind || '');
+    var icon = bg ? (n.kind === 'bg_cancelled' ? 'event_busy' : n.kind === 'bg_rescheduled' ? 'event_repeat' : 'groups') : n.kind === 'addon_paid' ? 'add_shopping_cart' : n.kind === 'booking_cancelled_venue' ? 'event_busy' : 'confirmation_number';
+    var href = bg ? '/customer-blind-game/BlindGame.html?session=' + encodeURIComponent(n.session_id || '') : '/customer-checkout/Pembayaran.html?ticket=' + encodeURIComponent(n.booking_id);
+    return { id: 'u' + n.id, sid: n.id, icon: icon, title: n.title, body: n.body || '', time: agoLabel(n.created_at), href: href, read: !!n.read_at };
+  }
   function markServerRead(ids) {
     ids = ids.filter(Boolean); if (!ids.length) return;
     NOTIFS.forEach(function (n) { if (ids.indexOf(n.sid) >= 0) n.read = true; });
