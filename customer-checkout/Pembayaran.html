@@ -173,6 +173,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     .animate-nav-flip { animation: navFlipIn 360ms cubic-bezier(0.22, 1, 0.36, 1); }
   </style>
 </head>
+<style>html.ticket-lock,html.ticket-lock body{height:100dvh;overflow:hidden;overscroll-behavior:none}html.ticket-lock #view{overflow:hidden;padding-bottom:0}html.ticket-lock body>div{min-height:0;padding-bottom:0}.tk-short{display:none}[data-ticket].tk-compact{gap:6px}[data-ticket].tk-compact .tk-hint,[data-ticket].tk-compact .tk-note,[data-ticket].tk-compact .tk-sub,[data-ticket].tk-compact .tk-long{display:none}[data-ticket].tk-compact .tk-short{display:inline}[data-ticket].tk-compact a,[data-ticket].tk-compact button{min-height:38px}[data-ticket].tk-compact dl{row-gap:2px}[data-ticket].tk-compact .tk-acts{grid-template-columns:repeat(var(--n),minmax(0,1fr))}[data-ticket].tk-compact .tk-acts>*{grid-column:auto!important;flex-direction:column;gap:0;min-height:46px;border-radius:14px;font-size:12px;line-height:1.1}[data-ticket].tk-compact [data-success-anim]{width:34px;height:34px}[data-ticket].tk-compact h2{font-size:16px}[data-ticket].tk-compact section>div:first-child{padding-top:6px;padding-bottom:6px}</style>
 <body data-app-page="checkout" class="bg-light-surface text-light-on-surface font-body antialiased">
   <div class="min-h-screen max-w-md lg:max-w-5xl mx-auto bg-light-surface flex flex-col pb-16">
 
@@ -264,7 +265,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                   '<span class="shrink-0 flex items-center gap-1"><button type="button" data-ad="' + a.id + '" data-d="-1" aria-label="Kurangi ' + esc(a.name) + '" class="w-8 h-8 rounded-full border border-light-outline-variant ' + (q ? '' : 'opacity-40') + '">−</button><span class="w-6 text-center font-mono">' + q + '</span><button type="button" data-ad="' + a.id + '" data-d="1" aria-label="Tambah ' + esc(a.name) + '" class="w-8 h-8 rounded-full bg-light-primary text-light-on-primary">+</button></span></div>';
               }).join('') + '</div>') : '') +
             card('<h3 class="font-title text-title-md mb-gutter-sm">Metode pembayaran</h3><div class="flex flex-col gap-2">' +
-              (PK ? [['qris', 'qr_code_2', 'QRIS', 'Semua e-wallet & m-banking • terverifikasi otomatis']] : [['qris', 'qr_code_2', 'QRIS', 'Semua e-wallet & m-banking'], ['va_bca', 'account_balance', 'Virtual Account BCA', 'Dicek otomatis'], ['va_mandiri', 'account_balance', 'Virtual Account Mandiri', 'Dicek otomatis']]).map(function (m) {
+              // Untuk saat ini pembayaran hanya lewat QRIS (Virtual Account dinonaktifkan).
+              [['qris', 'qr_code_2', 'QRIS', 'Semua e-wallet & m-banking (GoPay, OVO, DANA, ShopeePay, BCA, dll.)']].map(function (m) {
                 return '<label class="flex items-center gap-gutter-md p-3 rounded-md border cursor-pointer ' + (S.method === m[0] ? 'border-light-primary bg-light-surface-variant/50' : 'border-light-outline-variant') + '">' +
                   '<input type="radio" name="method" value="' + m[0] + '"' + (S.method === m[0] ? ' checked' : '') + ' class="text-light-primary focus:ring-light-primary">' +
                   '<span class="material-symbols-outlined text-light-primary" aria-hidden="true">' + m[1] + '</span><span class="flex-1"><span class="block font-label text-label-lg">' + m[2] + '</span><span class="block font-body text-body-md text-light-on-surface-variant">' + m[3] + '</span></span></label>';
@@ -464,40 +466,72 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           'SUMMARY:Main di ' + vname, 'DESCRIPTION:Kode booking ' + b.code, 'BEGIN:VALARM', 'TRIGGER:-PT2H', 'ACTION:DISPLAY', 'DESCRIPTION:Pengingat main', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
         var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([body], { type: 'text/calendar' })); a.download = 'courty-' + b.code + '.ics'; a.click();
       }
+      // Tiket tampil pas satu layar (tidak digulir): QR mengecil mengikuti tinggi layar.
+      // Bila layar terlalu pendek (mis. HP diputar) halaman tetap bisa digulir agar tidak ada yang terpotong.
+      var fitTicket = null;
+      function lockTicket(on) {
+        document.documentElement.classList.toggle('ticket-lock', !!on);
+        if (!on) { view.style.height = ''; window.removeEventListener('resize', fitTicket); fitTicket = null; }
+      }
       function renderTicket(b, fresh) {
         setStep(3); document.getElementById('page-title').textContent = 'Tiket Digital';
-        var v = b.venues || {}, c = b.courts || {}, state = C.bookingState(b);
+        var v = b.venues || {}, c = b.courts || {}, state = C.bookingState(b), up = state === 'upcoming';
         var qr = ''; if (window.qrcode) { var g = qrcode(0, 'M'); g.addData(C.qrPayload(b)); g.make(); qr = g.createSvgTag({ cellSize: 6, margin: 1, scalable: true }); }
         var statusChip = state === 'cancelled' ? '<span class="px-3 py-1 rounded-full bg-light-error-container text-light-on-error-container font-label text-label-md">Dibatalkan</span>'
           : state === 'completed' ? '<span class="px-3 py-1 rounded-full bg-light-surface-container-high font-label text-label-md">Selesai</span>'
           : '<span class="px-3 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-md">Terkonfirmasi</span>';
-        view.innerHTML = '<div class="max-w-md mx-auto flex flex-col gap-gutter-lg">' +
-          (fresh ? '<div class="text-center"><div data-success-anim class="w-28 h-28 mx-auto -mb-2 flex items-center justify-center" aria-hidden="true"><span class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-success-container text-success"><span class="material-symbols-outlined text-[32px]">check_circle</span></span></div><h2 class="font-headline text-headline-md">Booking Berhasil!</h2><p class="font-body text-body-md text-light-on-surface-variant">Tiket sudah masuk ke Booking Saya' + (b.local ? ' (tersimpan di perangkat ini)' : '') + '.</p></div>' : '') +
-          '<section class="rounded-xl overflow-hidden border border-light-outline-variant bg-light-surface-container-lowest">' +
-            '<div class="bg-light-primary text-light-on-primary p-gutter-lg flex items-start justify-between gap-2"><div><p class="font-label text-label-sm opacity-80">Kode booking</p><p class="font-mono text-mono-lg tracking-wider">' + esc(b.code) + '</p></div>' + statusChip + '</div>' +
-            '<div class="p-gutter-lg flex flex-col items-center gap-gutter-md">' +
-              (state === 'upcoming' ? '<div class="w-48 h-48 p-2 bg-white rounded-md border border-light-outline-variant [&>svg]:w-full [&>svg]:h-full">' + qr + '</div><button type="button" id="qr-dl" class="inline-flex items-center gap-1 min-h-[40px] px-4 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>Download QR</button><p class="font-body text-label-md text-light-on-surface-variant">Tunjukkan QR ini ke petugas venue saat datang.</p>' : '') +
-              '<dl class="w-full grid grid-cols-[auto_1fr] gap-x-gutter-md gap-y-1 font-body text-body-md">' +
-                '<dt class="text-light-on-surface-variant">Venue</dt><dd class="text-right font-label text-label-lg">' + esc(v.name || '') + '</dd>' +
-                '<dt class="text-light-on-surface-variant">Lapangan</dt><dd class="text-right">' + esc(c.name || '') + (c.position_note ? '<span class="block text-label-md text-light-on-surface-variant">' + esc(c.position_note) + '</span>' : '') + '</dd>' +
-                '<dt class="text-light-on-surface-variant">Tanggal</dt><dd class="text-right">' + dateLong(b.play_date) + '</dd>' +
-                '<dt class="text-light-on-surface-variant">Jam</dt><dd class="text-right">' + C.timeRange(b) + '</dd>' +
-                '<dt class="text-light-on-surface-variant">Pembayaran</dt><dd class="text-right">' + (C.METHOD_LABEL[b.payment_method] || b.payment_method) + '</dd>' +
-                ((b.addons || []).length ? '<dt class="text-light-on-surface-variant">Tambahan</dt><dd class="text-right">' + b.addons.map(function (a) { return esc(a.name) + ' × ' + a.qty; }).join('<br>') + '</dd>' : '') +
-                '<dt class="text-light-on-surface-variant">Total</dt><dd class="text-right font-mono text-light-primary">' + C.rp(b.total) + '</dd>' +
-                (state === 'cancelled' ? '<dt class="text-light-on-surface-variant">Refund</dt><dd class="text-right">' + C.rp(b.refund_amount || 0) + ' (' + (b.refund_status === 'selesai' ? 'selesai' : b.refund_status === 'tidak_ada' ? 'tidak ada' : 'diproses 1–3 hari kerja ke ' + C.refundDestination(b)) + ')</dd>' : '') +
-                (b.rescheduled_from ? '<dt class="text-light-on-surface-variant">Reschedule</dt><dd class="text-right">dari ' + new Date(b.rescheduled_from.play_date + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) + ' ' + C.hourLabel(b.rescheduled_from.start_hour) + (b.reschedule_fee || b.extra_paid ? ' • +' + C.rp((b.reschedule_fee || 0) + (b.extra_paid || 0)) : '') + '</dd>' : '') +
+        function cell(k, val, wide) { return '<div class="' + (wide ? 'col-span-2 ' : '') + 'min-w-0"><dt class="font-label text-label-sm text-light-on-surface-variant">' + k + '</dt><dd class="font-body text-body-md leading-snug">' + val + '</dd></div>'; }
+        var BTN = 'min-h-[42px] w-full px-2 rounded-full font-label text-label-md inline-flex items-center justify-center gap-1';
+        function ic(n) { return '<span class="material-symbols-outlined text-[18px]" aria-hidden="true">' + n + '</span>'; }
+        var acts = [];
+        if (up) acts.push('<button type="button" id="ics-btn" class="' + BTN + ' border border-light-outline-variant">' + ic('event') + '<span class="tk-long">Simpan ke kalender</span><span class="tk-short">Kalender</span></button>');
+        if (up && v.lat) acts.push('<a target="_blank" rel="noopener" href="' + C.gmapsUrl(v) + '" class="' + BTN + ' border border-light-outline-variant">' + ic('directions') + '<span class="tk-long">Petunjuk arah</span><span class="tk-short">Arah</span></a>');
+        if (up) acts.push('<a href="/customer-bookings/BookingSaya.html?reschedule=' + encodeURIComponent(b.id) + '" class="' + BTN + ' border border-light-outline-variant">' + ic('event_repeat') + '<span class="tk-long">Ubah jadwal</span><span class="tk-short">Ubah</span></a>');
+        acts.push('<a href="/customer-bookings/BookingSaya.html" class="' + BTN + ' bg-light-primary text-light-on-primary">' + ic('confirmation_number') + '<span class="tk-long">Lihat Booking Saya</span><span class="tk-short">Booking</span></a>');
+        if (acts.length % 2) acts[acts.length - 1] = acts[acts.length - 1].replace('class="' + BTN, 'class="col-span-2 ' + BTN);
+        var cancel = up ? '<a href="/customer-bookings/BookingSaya.html?cancel=' + encodeURIComponent(b.id) + '" class="' + BTN + ' border border-light-error text-light-error">' + ic('event_busy') + 'Batalkan booking</a>' : '';
+        view.innerHTML = '<div data-ticket class="max-w-md mx-auto h-full flex flex-col gap-gutter-sm">' +
+          (fresh ? '<div class="flex items-center justify-center gap-2"><div data-success-anim class="w-12 h-12 shrink-0 flex items-center justify-center" aria-hidden="true"><span class="material-symbols-outlined text-[32px] text-success">check_circle</span></div>' +
+            '<div><h2 class="font-headline text-title-lg leading-tight">Booking Berhasil!</h2><p class="tk-sub font-body text-label-md text-light-on-surface-variant">Tiket sudah masuk ke Booking Saya' + (b.local ? ' (tersimpan di perangkat ini)' : '') + '.</p></div></div>' : '') +
+          '<section class="rounded-xl overflow-hidden border border-light-outline-variant bg-light-surface-container-lowest flex flex-col min-h-0">' +
+            '<div class="bg-light-primary text-light-on-primary px-gutter-lg py-2.5 flex items-center justify-between gap-2"><div><p class="font-label text-label-sm opacity-80">Kode booking</p><p class="font-mono text-mono-lg tracking-wider leading-tight">' + esc(b.code) + '</p></div>' + statusChip + '</div>' +
+            '<div class="px-gutter-lg py-gutter-sm flex flex-col items-center gap-2">' +
+              (up ? '<div data-qr class="p-1.5 bg-white rounded-md border border-light-outline-variant [&>svg]:w-full [&>svg]:h-full" style="width:200px;height:200px">' + qr + '</div>' +
+                '<div class="flex items-center gap-2"><span class="tk-hint font-body text-label-md text-light-on-surface-variant">Tunjukkan QR ke petugas venue.</span><button type="button" id="qr-dl" class="shrink-0 inline-flex items-center gap-1 min-h-[32px] px-3 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">' + ic('download') + 'Unduh</button></div>' : '') +
+              '<dl class="w-full grid grid-cols-2 gap-x-gutter-md gap-y-1.5 pt-2 border-t border-light-outline-variant">' +
+                cell('Venue', '<b>' + esc(v.name || '') + '</b>', true) +
+                cell('Lapangan', esc(c.name || '') + (c.position_note ? '<span class="tk-note block text-label-sm text-light-on-surface-variant truncate">' + esc(c.position_note) + '</span>' : '')) +
+                cell('Total', '<span class="font-mono text-light-primary">' + C.rp(b.total) + '</span>') +
+                cell('Tanggal', new Date(b.play_date + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })) +
+                cell('Jam', C.timeRange(b)) +
+                ((b.addons || []).length ? cell('Tambahan', b.addons.map(function (a) { return esc(a.name) + ' × ' + a.qty; }).join(', '), true) : '') +
+                (state === 'cancelled' ? cell('Refund', C.rp(b.refund_amount || 0) + ' (' + (b.refund_status === 'selesai' ? 'selesai' : b.refund_status === 'tidak_ada' ? 'tidak ada' : 'diproses 1–3 hari kerja ke ' + C.refundDestination(b)) + ')', true) : '') +
+                (b.rescheduled_from ? cell('Reschedule', 'dari ' + new Date(b.rescheduled_from.play_date + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) + ' ' + C.hourLabel(b.rescheduled_from.start_hour) + (b.reschedule_fee || b.extra_paid ? ' • +' + C.rp((b.reschedule_fee || 0) + (b.extra_paid || 0)) : ''), true) : '') +
               '</dl></div></section>' +
-          '<div class="grid grid-cols-2 gap-gutter-sm">' +
-            (state === 'upcoming' ? '<button type="button" id="ics-btn" class="min-h-[44px] rounded-full border border-light-outline-variant font-label text-label-md inline-flex items-center justify-center gap-1"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">event</span>Simpan ke kalender</button>' : '') +
-            '<a href="/customer-bookings/BookingSaya.html" class="min-h-[44px] rounded-full bg-light-primary text-light-on-primary font-label text-label-md inline-flex items-center justify-center ' + (state === 'upcoming' ? '' : 'col-span-2') + '">Lihat Booking Saya</a>' +
-            (state === 'upcoming' && v.lat ? '<a target="_blank" rel="noopener" href="' + C.gmapsUrl(v) + '" class="min-h-[44px] rounded-full border border-light-outline-variant font-label text-label-md inline-flex items-center justify-center gap-1"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">directions</span>Petunjuk arah</a>' : '') +
-            (state === 'upcoming' ? '<a href="/customer-bookings/BookingSaya.html?reschedule=' + encodeURIComponent(b.id) + '" class="min-h-[44px] rounded-full border border-light-outline-variant font-label text-label-md inline-flex items-center justify-center gap-1"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">event_repeat</span>Ubah jadwal</a>' : '') +
-            (state === 'upcoming' ? '<a href="/customer-bookings/BookingSaya.html?cancel=' + encodeURIComponent(b.id) + '" class="min-h-[44px] rounded-full border border-light-error text-light-error font-label text-label-md inline-flex items-center justify-center">Batalkan booking</a>' : '') +
-          '</div></div>';
+          '<div class="tk-acts grid grid-cols-2 gap-2" style="--n:' + acts.length + '">' + acts.join('') + '</div>' + cancel +
+          '</div>';
         var ib = document.getElementById('ics-btn'); if (ib) ib.onclick = function () { ics(b, v.name || 'Courty'); C.toast('File kalender diunduh'); };
         var qd = document.getElementById('qr-dl'); if (qd) qd.onclick = function () { if (window.qrcode) downloadQr(b, v, c); };
         if (fresh) C.playSuccess(view.querySelector('[data-success-anim]'));   // centang + konfeti
+        // Pas satu layar: hitung ruang tersedia, kecilkan QR seperlunya (230 → 120 px).
+        lockTicket(true);
+        if (fitTicket) window.removeEventListener('resize', fitTicket);
+        fitTicket = function () {
+          var box = view.querySelector('[data-ticket]'), q = view.querySelector('[data-qr]'); if (!box) return;
+          var top = box.getBoundingClientRect().top, avail = window.innerHeight - top - 10;
+          view.style.height = (window.innerHeight - view.getBoundingClientRect().top) + 'px';
+          function setQr(n) { if (q) q.style.width = q.style.height = n + 'px'; }
+          function over() { return box.scrollHeight - avail; }
+          box.classList.remove('tk-compact'); setQr(230);
+          var o = over();
+          if (o > 0 && q) { setQr(Math.max(150, 230 - o)); o = over(); }
+          if (o > 0) { box.classList.add('tk-compact'); o = over(); }            // layar kecil: mode ringkas
+          if (o > 0 && q) { var cur = parseInt(q.style.width, 10); setQr(Math.max(96, cur - o)); o = over(); }
+          document.documentElement.classList.toggle('ticket-lock', o <= 0);       // masih terlalu tinggi: izinkan gulir
+          if (o > 0) view.style.height = '';
+        };
+        fitTicket(); requestAnimationFrame(fitTicket); setTimeout(fitTicket, 400);
+        window.addEventListener('resize', fitTicket);
       }
 
       // ================= Start =================
