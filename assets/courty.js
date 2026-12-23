@@ -478,7 +478,7 @@
   }
   function hourLabel(h) { return hm(Number(h)); }
   function timeRange(b) { return hourLabel(b.start_hour) + '–' + hourLabel(b.start_hour + b.hours) + ' WIB'; }
-  var METHOD_LABEL = { qris: 'QRIS', va_bca: 'Virtual Account BCA', va_mandiri: 'Virtual Account Mandiri' };
+  var METHOD_LABEL = { qris: 'QRIS', va_bca: 'Virtual Account BCA', va_mandiri: 'Virtual Account Mandiri', patungan: 'QRIS patungan (Blind Game)' };
 
   // ---------- Peta (Leaflet + OpenStreetMap) ----------
   var leafletPromise = null;
@@ -692,7 +692,7 @@
   function agoLabel(t) { var m = Math.round((Date.now() - new Date(t)) / 60000); return m < 1 ? 'Baru saja' : m < 60 ? m + ' menit lalu' : m < 1440 ? Math.floor(m / 60) + ' jam lalu' : m < 2880 ? 'Kemarin' : new Date(t).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }); }
   function mapUserNotif(n) {
     var bg = /^bg_/.test(n.kind || '');
-    var icon = bg ? (n.kind === 'bg_cancelled' ? 'event_busy' : n.kind === 'bg_rescheduled' ? 'event_repeat' : 'groups') : n.kind === 'addon_paid' ? 'add_shopping_cart' : n.kind === 'booking_cancelled_venue' ? 'event_busy' : 'confirmation_number';
+    var icon = bg ? ({ bg_cancelled: 'event_busy', bg_rescheduled: 'event_repeat', bg_pay_now: 'payments', bg_booked: 'verified', bg_claim: 'fact_check', bg_rejected: 'block', bg_payout: 'account_balance_wallet' }[n.kind] || 'groups') : n.kind === 'addon_paid' ? 'add_shopping_cart' : n.kind === 'booking_cancelled_venue' ? 'event_busy' : 'confirmation_number';
     var href = bg ? '/customer-blind-game/BlindGame.html?session=' + encodeURIComponent(n.session_id || '') : '/customer-checkout/Pembayaran.html?ticket=' + encodeURIComponent(n.booking_id);
     return { id: 'u' + n.id, sid: n.id, icon: icon, title: n.title, body: n.body || '', time: agoLabel(n.created_at), href: href, read: !!n.read_at };
   }

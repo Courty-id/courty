@@ -212,7 +212,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <script>
     (function () {
       var C = window.Courty, esc = C.esc, main = document.getElementById('main'), sb = null;
-      var SECTIONS = [['overview', 'monitoring', 'Overview & GMV'], ['verify', 'verified_user', 'Verifikasi Venue & User'], ['finance', 'tune', 'Keuangan, Config & Audit'], ['admins', 'admin_panel_settings', 'Admin Master'], ['backup', 'cloud_download', 'Backup Platform']];
+      var SECTIONS = [['overview', 'monitoring', 'Overview & GMV'], ['verify', 'verified_user', 'Verifikasi Venue & User'], ['finance', 'tune', 'Keuangan, Config & Audit'], ['payouts', 'account_balance_wallet', 'Payout Blind Game'], ['admins', 'admin_panel_settings', 'Admin Master'], ['backup', 'cloud_download', 'Backup Platform']];
       var state = { section: (location.hash || '#overview').slice(1), tab: 'venue', bf: 'all', me: null, ov: null };
       function rpc(n, a) { return sb.rpc(n, a || {}).then(function (r) { if (r.error) throw r.error; return r.data; }); }
       function rp(n) { return C.rp(Math.round(n || 0)); }
@@ -230,6 +230,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         overview: ['Dashboard Ekosistem Courty', 'Pemantauan GMV, pertumbuhan venue Surabaya, dan distribusi cabang olahraga.'],
         verify: ['Verifikasi Venue, Pengguna & Booking', 'Setujui atau tolak pendaftaran venue baru serta pantau akun pengguna dan sengketa booking.'],
         finance: ['Keuangan, Konfigurasi Platform & Audit Log', 'Atur komisi & hold slot, kelola kategori olahraga, lacak seluruh perubahan sistem.'],
+        payouts: ['Payout Blind Game', 'Patungan peserta yang dibayar lewat QRIS Courty dan harus ditransfer ke rekening host setelah jadwal main.'],
         admins: ['Admin Master', 'Kelola siapa saja yang punya akses penuh ke platform Courty.'],
         backup: ['Backup Platform', 'Unduh cadangan seluruh data Courty (tanpa kata sandi/rahasia akun).']
       };
@@ -247,9 +248,38 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         document.querySelectorAll('[data-tab]').forEach(function (b) { b.onclick = function () { state.tab = b.getAttribute('data-tab'); route(); }; });
         document.title = HEAD[state.section][0] + ' — Courty Admin Master';
         main.innerHTML = C.loaderBlock('Memuat');
-        ({ overview: overview, verify: verify, finance: finance, admins: admins, backup: backup })[state.section]();
+        ({ overview: overview, verify: verify, finance: finance, payouts: payouts, admins: admins, backup: backup })[state.section]();
       }
       window.addEventListener('hashchange', function () { state.section = (location.hash || '#overview').slice(1); route(); });
+
+      // ---------- Payout Blind Game ----------
+      // PayKita belum menyediakan API pencairan dana, jadi transfer ke host dilakukan manual lalu ditandai di sini.
+      function payouts() {
+        rpc('master_bg_payouts').then(function (rows) {
+          rows = rows || [];
+          var today = C.todayISO(0), due = rows.filter(function (r) { return !r.paid_out && r.play_date < today; }), sumDue = due.reduce(function (t, r) { return t + r.amount; }, 0);
+          main.innerHTML = '<div class="flex flex-col gap-gutter-lg"><section class="grid grid-cols-2 xl:grid-cols-3 gap-gutter-md">' +
+              kpi('Siap ditransfer', rp(sumDue), due.length + ' sesi sudah lewat jadwal main', !!due.length) +
+              kpi('Belum jatuh tempo', rp(rows.filter(function (r) { return !r.paid_out && r.play_date >= today; }).reduce(function (t, r) { return t + r.amount; }, 0)), 'Sesi belum dimainkan') +
+              kpi('Sudah ditransfer', rp(rows.filter(function (r) { return r.paid_out; }).reduce(function (t, r) { return t + r.amount; }, 0)), rows.filter(function (r) { return r.paid_out; }).length + ' sesi') + '</section>' +
+            card('<p class="font-body text-body-md text-light-on-surface-variant px-gutter-lg pt-gutter-lg pb-gutter-md">Transfer manual ke rekening host, lalu tekan <b>Tandai sudah ditransfer</b>. Host mendapat notifikasi. Nominal = patungan yang dibayar peserta lewat QRIS Courty dikurangi refund.</p>' +
+              table(['Host', 'Sesi', 'Main', 'Nominal', 'Rekening tujuan', 'Status'], rows.map(function (r) {
+                var ready = !r.paid_out && r.play_date < today;
+                return '<tr class="border-t border-light-outline-variant">' + td('<b>' + C.esc(r.host_name || '-') + '</b>') + td(C.esc(r.title)) + td(new Date(r.play_date + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })) +
+                  td('<span class="font-mono">' + rp(r.amount) + '</span>') +
+                  td(r.account_number ? C.esc(r.bank_name) + ' <span class="font-mono">' + C.esc(r.account_number) + '</span><span class="block text-label-sm text-light-on-surface-variant">a.n. ' + C.esc(r.account_name) + '</span>' : chip('Belum isi rekening', 'warn')) +
+                  td(r.paid_out ? chip('Ditransfer ' + when(r.paid_at), 'ok') : ready ? (r.account_number ? '<button type="button" data-po="' + r.session_id + '" class="min-h-[36px] px-4 rounded-full bg-light-primary text-light-on-primary font-label text-label-md">Tandai sudah ditransfer</button>' : chip('Tunggu rekening host', 'warn')) : chip('Belum jatuh tempo', 'info')) + '</tr>';
+              }), 'Belum ada patungan Blind Game lewat QRIS Courty.'), 'p-0 overflow-hidden') + '</div>';
+          main.querySelectorAll('[data-po]').forEach(function (b) {
+            b.onclick = function () {
+              if (!confirm('Sudah mentransfer patungan ini ke rekening host?')) return;
+              C.btnBusy(b, true, '…');
+              rpc('master_mark_bg_payout', { p_session: b.getAttribute('data-po') }).then(function () { C.toast('Ditandai sudah ditransfer'); payouts(); })
+                .catch(function (e) { C.btnBusy(b, false); C.toast(e.message, 'error'); });
+            };
+          });
+        }).catch(function (e) { main.innerHTML = card('<p class="text-light-error">' + C.esc(e.message) + '</p>'); });
+      }
 
       // ---------- Overview & GMV ----------
       function overview() {
